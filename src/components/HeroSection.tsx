@@ -1,111 +1,95 @@
-import { ArrowDownRight, FolderTree } from 'lucide-react';
-import { HERO_IMAGE, PROFILE_ACCESSION, TENURE_HIGHLIGHTS } from '../data/biographyData';
+import { ArrowDown } from 'lucide-react';
+import {
+  HERO_MISSION_STATEMENT,
+  HERO_PORTRAIT,
+  PERSONA_PILLS,
+  PersonaPill,
+} from '../data/biographyData';
 import { EditorialImage } from './EditorialImage';
 
 interface HeroSectionProps {
-  onJumpToRepository: () => void;
+  activePersona: PersonaPill['id'];
+  onSelectPersona: (pill: PersonaPill) => void;
 }
 
-export function HeroSection({ onJumpToRepository }: HeroSectionProps) {
+export function HeroSection({ activePersona, onSelectPersona }: HeroSectionProps) {
+  const currentPill =
+    PERSONA_PILLS.find((p) => p.id === activePersona) ?? PERSONA_PILLS[0];
+
+  const handleJumpToChapter = () => {
+    const el = document.getElementById(currentPill.targetChapterId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
-    <section id="profile" className="border-b border-[#D6CEBE] bg-[#FBF9F5]">
-      <div className="mx-auto max-w-[1200px] px-6 py-12 lg:py-16">
-        <div className="mb-6 flex flex-wrap items-center gap-2 text-xs text-[#57534E]">
-          <span className="font-medium tracking-wide text-[#9A3412]">
-            Official Biographical Showcase
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>Kilifi County &amp; National Leadership</span>
-          <span aria-hidden="true">·</span>
-          <span className="tabular-nums">1975–2026</span>
+    <section id="top" className="bg-[#FAF9F6] pt-6 pb-16 sm:pt-10 sm:pb-20">
+      <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+        <div className="mb-6 flex flex-col items-center text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
+            Kilifi County &amp; Republic of Kenya
+          </p>
+          <h1 className="mt-2 font-serif text-3xl font-bold tracking-tight text-[#1A1A1A] text-balance sm:text-5xl">
+            Hon. Aisha Jumwa Karisa Katana
+          </h1>
         </div>
 
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-stretch">
-          <div className="flex flex-col justify-between lg:col-span-6">
-            <div>
-              <h1 className="font-serif text-4xl font-semibold leading-[1.12] tracking-tight text-[#1C1917] text-balance sm:text-5xl">
-                Hon. Aisha Jumwa Katana
-              </h1>
-              <p className="mt-4 max-w-xl text-base leading-[1.7] text-[#44403C]">
-                From her roots in Takaungu village to Kenya’s national Cabinet—serving as Cabinet
-                Secretary for Public Service, Gender and Affirmative Action, Member of Parliament
-                for Malindi, Parliamentary Service Commissioner, and inaugural Woman Representative
-                for Kilifi County.
-              </p>
+        <EditorialImage
+          src={HERO_PORTRAIT.src}
+          alt={HERO_PORTRAIT.alt}
+          caption={HERO_PORTRAIT.caption}
+          aspectClass="aspect-[3/2] lg:aspect-[16/9]"
+          radiusClass="rounded-[24px]"
+          objectPositionClass="object-[center_20%]"
+          captionAlign="center"
+          priority
+        />
 
-              <div className="mt-8 flex flex-wrap items-center gap-4">
-                <a
-                  href="#dossiers"
-                  className="inline-flex items-center gap-2 bg-[#1C1917] px-5 py-2.5 text-sm font-medium text-[#FBF9F5] transition-colors duration-150 hover:bg-[#9A3412] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A3412]"
-                >
-                  <span>Explore Leadership Record</span>
-                  <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
-                </a>
+        <div className="mx-auto mt-10 max-w-[880px] text-center sm:mt-12">
+          <p className="font-serif text-[20px] italic leading-[1.4] text-[#1A1A1A] sm:text-[26px] lg:text-[31px]">
+            {HERO_MISSION_STATEMENT}
+          </p>
+        </div>
+
+        <div className="mt-10 flex flex-col items-center">
+          <div
+            role="tablist"
+            aria-label="Leadership identity focus"
+            className="flex flex-wrap items-center justify-center gap-3"
+          >
+            {PERSONA_PILLS.map((pill) => {
+              const isActive = pill.id === activePersona;
+              return (
                 <button
+                  key={pill.id}
                   type="button"
-                  onClick={onJumpToRepository}
-                  className="inline-flex items-center gap-2 border border-[#D6CEBE] bg-[#F2EDE4] px-5 py-2.5 text-sm font-medium text-[#1C1917] transition-colors duration-150 hover:border-[#9A3412] hover:text-[#9A3412] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A3412]"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => onSelectPersona(pill)}
+                  className={`relative rounded-full px-5 py-2.5 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1C24] ${
+                    isActive
+                      ? 'bg-[#7A1C24] text-white shadow-sm ring-2 ring-[#D99B26]/60'
+                      : 'border border-[#E4E0D8] bg-white text-[#1A1A1A] hover:border-[#7A1C24] hover:text-[#7A1C24]'
+                  }`}
                 >
-                  <FolderTree className="h-4 w-4" aria-hidden="true" />
-                  <span>Open Dossier Files</span>
+                  {pill.label}
                 </button>
-              </div>
-            </div>
-
-            <div className="mt-10 border-t border-[#D6CEBE] pt-6">
-              <h2 className="mb-4 text-xs font-semibold tracking-wide text-[#57534E]">
-                Executive &amp; Biographical Profile
-              </h2>
-              <dl className="divide-y divide-[#E7E0D3] text-sm">
-                {PROFILE_ACCESSION.map((item) => (
-                  <div
-                    key={item.label}
-                    className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-12 sm:gap-4"
-                  >
-                    <dt className="font-medium text-[#57534E] sm:col-span-4">{item.label}</dt>
-                    <dd className="text-[#1C1917] sm:col-span-8">{item.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
+              );
+            })}
           </div>
 
-          <div className="flex flex-col justify-between gap-6 lg:col-span-6">
-            <EditorialImage
-              src={HERO_IMAGE.src}
-              alt={HERO_IMAGE.alt}
-              caption={HERO_IMAGE.caption}
-              aspectClass="aspect-[3/2]"
-              priority
-            />
-
-            <div className="border border-[#D6CEBE] bg-[#F2EDE4] p-6">
-              <p className="text-xs font-semibold tracking-wide text-[#57534E]">
-                Service &amp; Legacy
-              </p>
-              <p className="mt-2 font-serif text-lg leading-relaxed text-[#292524]">
-                Dedicated to citizen-first public service, women’s economic empowerment, girl-child
-                education, and inclusive grassroots development across Kilifi County and Kenya.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-12 grid grid-cols-1 border-t border-l border-[#D6CEBE] sm:grid-cols-2 lg:grid-cols-4">
-          {TENURE_HIGHLIGHTS.map((tenure) => (
-            <div
-              key={tenure.period}
-              className="border-r border-b border-[#D6CEBE] bg-[#FBF9F5] p-5"
+          <div className="mt-5 flex flex-col items-center gap-3 text-center">
+            <p className="max-w-2xl text-sm text-[#52525B]">{currentPill.tagline}</p>
+            <button
+              type="button"
+              onClick={handleJumpToChapter}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24] underline decoration-[#D99B26] decoration-2 underline-offset-4 transition-colors hover:text-[#1A1A1A]"
             >
-              <p className="font-mono text-xs font-medium tabular-nums text-[#9A3412]">
-                {tenure.period}
-              </p>
-              <p className="mt-1.5 font-serif text-lg font-semibold text-[#1C1917]">
-                {tenure.role}
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-[#57534E]">{tenure.context}</p>
-            </div>
-          ))}
+              <span>Read Her Full Story</span>
+              <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
     </section>
