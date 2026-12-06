@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react';
 import { BIOGRAPHY_CHAPTERS, PageId, WorkPillarFilter } from '../data/biographyData';
 import { EditorialImage } from '../components/EditorialImage';
 import { GrassrootsSignupBanner } from '../components/GrassrootsSignupBanner';
+import { NextStepCountdown } from '../components/NextStepCountdown';
 import { ParallaxFrame, Reveal } from '../components/Reveal';
 
 interface BiographyPageProps {
@@ -37,6 +38,11 @@ export function BiographyPage({
   const prevChapter = activeIndex > 0 ? BIOGRAPHY_CHAPTERS[activeIndex - 1] : null;
   const nextChapter =
     activeIndex < BIOGRAPHY_CHAPTERS.length - 1 ? BIOGRAPHY_CHAPTERS[activeIndex + 1] : null;
+
+  const handleSelectChapter = (chapterId: string) => {
+    onSelectChapter(chapterId);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <div>
@@ -90,7 +96,7 @@ export function BiographyPage({
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
-                  onClick={() => onSelectChapter(chapter.id)}
+                  onClick={() => handleSelectChapter(chapter.id)}
                   className={`relative min-h-[48px] max-w-full inline-flex items-center text-xs font-semibold uppercase tracking-[0.11em] transition-colors duration-150 whitespace-nowrap truncate focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
                     isSelected
                       ? 'text-[#5C1319]'
@@ -150,7 +156,7 @@ export function BiographyPage({
                 {prevChapter ? (
                   <button
                     type="button"
-                    onClick={() => onSelectChapter(prevChapter.id)}
+                    onClick={() => handleSelectChapter(prevChapter.id)}
                     className="group inline-flex min-h-[48px] items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#52525B] transition-colors hover:text-[#5C1319]"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -163,7 +169,7 @@ export function BiographyPage({
                 {nextChapter ? (
                   <button
                     type="button"
-                    onClick={() => onSelectChapter(nextChapter.id)}
+                    onClick={() => handleSelectChapter(nextChapter.id)}
                     className="group inline-flex min-h-[48px] items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] transition-colors hover:text-[#1A1A1A]"
                   >
                     <span className={GOLD_UNDERLINE_LINK}>Next: {nextChapter.tabLabel}</span>
@@ -223,6 +229,17 @@ export function BiographyPage({
           </article>
         </div>
       </section>
+
+      <NextStepCountdown
+        eyebrow={nextChapter ? 'Up Next · Biography Chapter' : 'Up Next · Delivery Record'}
+        targetTitle={nextChapter ? nextChapter.tabLabel : 'Our Work & Impact'}
+        onContinue={() =>
+          nextChapter
+            ? handleSelectChapter(nextChapter.id)
+            : onNavigate('work', { pillarFilter: 'all' })
+        }
+        resetKey={activeChapter.id}
+      />
 
       <GrassrootsSignupBanner sectionId="biography-grassroots" />
     </div>

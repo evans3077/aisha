@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Check,
@@ -24,6 +24,7 @@ import {
 } from '../data/biographyData';
 import { EditorialImage } from '../components/EditorialImage';
 import { GrassrootsSignupBanner } from '../components/GrassrootsSignupBanner';
+import { NextStepCountdown } from '../components/NextStepCountdown';
 import { Reveal } from '../components/Reveal';
 import { ShareQuoteModal, ShareableQuote } from '../components/ShareQuoteModal';
 import { copyTextToClipboard } from '../utils/clipboard';
@@ -67,6 +68,7 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
   const [activeArticle, setActiveArticle] = useState<ArchivedArticle | null>(null);
   const [activeSpeech, setActiveSpeech] = useState<FeaturedSpeech | null>(null);
   const [shareQuote, setShareQuote] = useState<ShareableQuote | null>(null);
+  const articleDrawerScrollRef = useRef<HTMLDivElement | null>(null);
 
   // Media & Press Kit interactive state
   const [activeKitId, setActiveKitId] = useState<PressKitSection['id']>('short-bio');
@@ -122,6 +124,15 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
       article.transcriptBody.toLowerCase().includes(normalizedQuery)
     );
   });
+
+  const articleQueue = filteredArticles.length > 1 ? filteredArticles : ARCHIVED_ARTICLES;
+  const activeArticleIndex = activeArticle
+    ? articleQueue.findIndex((item) => item.id === activeArticle.id)
+    : -1;
+  const nextArticle =
+    activeArticle && articleQueue.length > 1
+      ? articleQueue[(activeArticleIndex >= 0 ? activeArticleIndex + 1 : 0) % articleQueue.length]
+      : null;
 
   return (
     <div>
@@ -527,6 +538,13 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
 
       <GrassrootsSignupBanner sectionId="media-grassroots" />
 
+      <NextStepCountdown
+        eyebrow="Up Next · Constituent Portal"
+        targetTitle="Kilifi Hub"
+        onContinue={() => onNavigate('kilifi-hub')}
+        resetKey="media"
+      />
+
       {/* Slide-over Article Reader Drawer */}
       {activeArticle && (
         <div
@@ -561,7 +579,10 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-5 py-6 sm:px-8">
+            <div
+              ref={articleDrawerScrollRef}
+              className="flex-1 overflow-y-auto px-5 py-6 sm:px-8"
+            >
               <EditorialImage
                 src={activeArticle.image.src}
                 alt={activeArticle.image.alt}
@@ -587,6 +608,24 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                     </p>
                   ))}
               </div>
+
+              {nextArticle && (
+                <div className="mt-10 border-t border-[#E4E0D8] pt-8">
+                  <NextStepCountdown
+                    variant="compact"
+                    eyebrow="Next Press Dispatch"
+                    targetTitle={nextArticle.headline}
+                    scrollContainerRef={articleDrawerScrollRef}
+                    resetKey={activeArticle.id}
+                    onContinue={() => {
+                      setActiveArticle(nextArticle);
+                      if (articleDrawerScrollRef.current) {
+                        articleDrawerScrollRef.current.scrollTop = 0;
+                      }
+                    }}
+                  />
+                </div>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E4E0D8] bg-[#F3EFEA] px-5 py-4 sm:px-8">

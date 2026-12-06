@@ -28,6 +28,7 @@ import {
 } from '../data/biographyData';
 import { EditorialImage } from '../components/EditorialImage';
 import { GrassrootsSignupBanner } from '../components/GrassrootsSignupBanner';
+import { NextStepCountdown } from '../components/NextStepCountdown';
 import { Reveal } from '../components/Reveal';
 import { SubCountyExplorer } from '../components/SubCountyExplorer';
 import { copyTextToClipboard } from '../utils/clipboard';
@@ -752,6 +753,13 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
       </section>
 
       <GrassrootsSignupBanner sectionId="grassroots-network" />
+
+      <NextStepCountdown
+        eyebrow="Continue Exploring"
+        targetTitle="Home Overview"
+        onContinue={() => onNavigate('home')}
+        resetKey="kilifi-hub"
+      />
 
       {/* Town Hall RSVP Modal */}
       {activeRsvpEvent && (

@@ -102,7 +102,11 @@ export function App() {
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip bg-[#FAF9F6] text-[#1A1A1A]">
-      <Navbar currentPage={currentPage} onNavigate={handleNavigate} />
+      <Navbar
+        currentPage={currentPage}
+        forceVisible={dossierModalOpen}
+        onNavigate={handleNavigate}
+      />
 
       <main className="flex-1">
         <div key={currentPage} className="animate-page-enter">

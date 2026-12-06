@@ -7,7 +7,10 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-export function useReveal(threshold = 0.1) {
+export function useReveal(
+  threshold = 0.01,
+  rootMargin = '0px 0px -10px 0px'
+) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState<boolean>(() => prefersReducedMotion());
 
@@ -30,12 +33,12 @@ export function useReveal(threshold = 0.1) {
           }
         }
       },
-      { threshold }
+      { threshold, rootMargin }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [threshold, visible]);
+  }, [threshold, rootMargin, visible]);
 
   return { ref, visible };
 }
@@ -47,19 +50,19 @@ interface RevealProps {
 }
 
 export function Reveal({ children, delay = 0, className = '' }: RevealProps) {
-  const { ref, visible } = useReveal(0.1);
+  const { ref, visible } = useReveal(0.01, '0px 0px -10px 0px');
 
   return (
     <div
       ref={ref}
       style={{
         transitionProperty: 'opacity, transform',
-        transitionDuration: '800ms',
+        transitionDuration: '420ms',
         transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
         transitionDelay: `${delay}ms`,
       }}
       className={`${
-        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
       } ${className}`}
     >
       {children}

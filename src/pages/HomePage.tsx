@@ -14,6 +14,7 @@ import {
 } from '../data/biographyData';
 import { EditorialImage } from '../components/EditorialImage';
 import { GrassrootsSignupBanner } from '../components/GrassrootsSignupBanner';
+import { NextStepCountdown } from '../components/NextStepCountdown';
 import { ParallaxFrame, Reveal } from '../components/Reveal';
 
 interface HomePageProps {
@@ -385,7 +386,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
           </Reveal>
 
           {/* Mission & 2027 Vision Statement Banner */}
-          <Reveal delay={100}>
+          <Reveal delay={0}>
             <div className="bg-[#5C1319] p-5 text-white sm:p-8">
               <div className="grid grid-cols-1 gap-6 divide-y divide-white/15 md:grid-cols-2 md:divide-x md:divide-y-0">
                 <div className="pb-5 md:pb-0 md:pr-8">
@@ -811,6 +812,13 @@ export function HomePage({ onNavigate }: HomePageProps) {
       </section>
 
       <GrassrootsSignupBanner sectionId="home-grassroots" />
+
+      <NextStepCountdown
+        eyebrow="Up Next · Chaptered Story"
+        targetTitle="Biography"
+        onContinue={() => onNavigate('biography')}
+        resetKey="home"
+      />
     </div>
   );
 }

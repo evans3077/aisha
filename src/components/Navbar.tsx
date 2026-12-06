@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
 import {
   POLICY_DELIVERY_DETAILS,
@@ -8,6 +8,7 @@ import {
 
 interface NavbarProps {
   currentPage: PageId;
+  forceVisible?: boolean;
   onNavigate: (
     page: PageId,
     options?: {
@@ -18,10 +19,14 @@ interface NavbarProps {
   ) => void;
 }
 
-export function Navbar({ currentPage, onNavigate }: NavbarProps) {
+export function Navbar({ currentPage, forceVisible = false, onNavigate }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [workMenuOpen, setWorkMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [navHidden, setNavHidden] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const lastScrollYRef = useRef(0);
+  const idleTimerRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     let rafId = 0;
@@ -75,6 +80,73 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileOpen]);
 
+  // Detect any open modal/drawer anywhere in the app so the nav stays visible while dialogs are open
+  useEffect(() => {
+    const syncModalState = () => {
+      setModalOpen(Boolean(document.querySelector('[aria-modal="true"]')));
+    };
+
+    syncModalState();
+
+    if (typeof MutationObserver === 'undefined') return;
+    const observer = new MutationObserver(syncModalState);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
+
+  // Always reveal navbar when changing pages
+  useEffect(() => {
+    setNavHidden(false);
+    lastScrollYRef.current = typeof window !== 'undefined' ? Math.max(0, window.scrollY) : 0;
+  }, [currentPage]);
+
+  // Smart auto-hiding navbar: hides on scroll down > 80px, reveals on scroll up, < 80px, or 650ms idle stop
+  useEffect(() => {
+    const keepVisible = forceVisible || modalOpen || mobileOpen || workMenuOpen;
+    if (keepVisible) {
+      setNavHidden(false);
+      if (idleTimerRef.current) {
+        window.clearTimeout(idleTimerRef.current);
+        idleTimerRef.current = undefined;
+      }
+      return;
+    }
+
+    lastScrollYRef.current = Math.max(0, window.scrollY);
+
+    const handleNavScroll = () => {
+      const currentY = Math.max(0, window.scrollY);
+      const deltaY = currentY - lastScrollYRef.current;
+      lastScrollYRef.current = currentY;
+
+      if (idleTimerRef.current) {
+        window.clearTimeout(idleTimerRef.current);
+      }
+
+      if (currentY < 80) {
+        setNavHidden(false);
+      } else if (deltaY > 4) {
+        setNavHidden(true);
+      } else if (deltaY < -2) {
+        setNavHidden(false);
+      }
+
+      idleTimerRef.current = window.setTimeout(() => {
+        setNavHidden(false);
+        idleTimerRef.current = undefined;
+      }, 650);
+    };
+
+    window.addEventListener('scroll', handleNavScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleNavScroll);
+      if (idleTimerRef.current) {
+        window.clearTimeout(idleTimerRef.current);
+        idleTimerRef.current = undefined;
+      }
+    };
+  }, [forceVisible, modalOpen, mobileOpen, workMenuOpen]);
+
   const handleNav = (
     page: PageId,
     options?: {
@@ -85,6 +157,7 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
   ) => {
     setMobileOpen(false);
     setWorkMenuOpen(false);
+    setNavHidden(false);
     onNavigate(page, options);
   };
 
@@ -95,12 +168,14 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
         : 'text-[#52525B] hover:text-[#1A1A1A]'
     }`;
 
+  const isHeaderHidden = navHidden && !forceVisible && !modalOpen && !mobileOpen && !workMenuOpen;
+
   return (
     <>
-      {/* Fixed-Position Top Window Scroll Progress Bar (#D99B26 Gold) */}
+      {/* Fixed-Position Top Window Scroll Progress Bar (#D99B26 Gold) — Always Visible */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 z-[45] h-[3px] bg-transparent"
+        className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px] bg-transparent"
       >
         <div
           style={{ transform: `scaleX(${scrollProgress})` }}
@@ -108,7 +183,13 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
         />
       </div>
 
-      <header className="sticky top-0 z-40 border-b border-[#E4E0D8] bg-[#FAF9F6]/95 backdrop-blur-md">
+      <header
+        className={`sticky top-0 z-40 border-b border-[#E4E0D8] bg-[#FAF9F6]/95 backdrop-blur-md transition-all duration-300 ease-out will-change-transform motion-reduce:transition-none ${
+          isHeaderHidden
+            ? '-translate-y-full opacity-0 pointer-events-none'
+            : 'translate-y-0 opacity-100'
+        }`}
+      >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-1.5 sm:gap-6 sm:px-6 lg:gap-8 lg:px-8">
           {/* Left: Clean Typographic Wordmark */}
           <button
@@ -280,7 +361,7 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
       {/* Full-Screen Touch-Friendly Mobile Overlay Menu (Closed by Default) */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-50 flex flex-col justify-between bg-[#FAF9F6] px-4 py-4 sm:px-6 lg:hidden"
+          className="fixed inset-0 z-[60] flex flex-col justify-between bg-[#FAF9F6] px-4 py-4 sm:px-6 lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"

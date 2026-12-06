@@ -6,6 +6,7 @@ import {
 } from '../data/biographyData';
 import { EditorialImage } from '../components/EditorialImage';
 import { GrassrootsSignupBanner } from '../components/GrassrootsSignupBanner';
+import { NextStepCountdown } from '../components/NextStepCountdown';
 import { ParallaxFrame, Reveal } from '../components/Reveal';
 import { SubCountyExplorer } from '../components/SubCountyExplorer';
 
@@ -261,6 +262,13 @@ export function WorkImpactPage({
       />
 
       <GrassrootsSignupBanner sectionId="work-grassroots" />
+
+      <NextStepCountdown
+        eyebrow="Up Next · Official Newsroom"
+        targetTitle="Highlights & Press"
+        onContinue={() => onNavigate('media')}
+        resetKey="work"
+      />
     </div>
   );
 }
