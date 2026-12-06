@@ -255,105 +255,99 @@ export function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      {/* 3. In Her Own Words — Personal Message with Strengthened Pull Quote & Progressive Disclosure */}
+      {/* 3. In Her Own Words — Personal Message with Sticky Left Rail & Progressive Disclosure */}
       <section
         id="personal-message"
         aria-label="In Her Own Words — A Personal Message"
         className="border-b border-[#E4E0D8] bg-[#FAF9F6] py-12 md:py-16"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
-            {/* Left Column: Candid Community Portrait + Highlighted Pull Quote */}
-            <div className="lg:col-span-5">
-              <Reveal>
-                <ParallaxFrame range={10}>
-                  <div className="group overflow-hidden rounded-sm border border-[#D99B26]/55 bg-[#F3EFEA] p-1.5">
-                    <EditorialImage
-                      src={PERSONAL_LETTER.portrait.src}
-                      alt={PERSONAL_LETTER.portrait.alt}
-                      aspectClass="aspect-[3/2]"
-                      radiusClass="rounded-sm"
-                      objectPositionClass="object-[center_18%]"
-                      zoomOnHover
-                    />
-                  </div>
-                </ParallaxFrame>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
+            {/* Sticky Left Column: Candid Community Portrait + Highlighted Pull Quote */}
+            <div className="lg:col-span-5 lg:sticky lg:top-28 self-start">
+              <div className="group overflow-hidden rounded-sm border border-[#D99B26]/55 bg-[#F3EFEA] p-1.5">
+                <EditorialImage
+                  src={PERSONAL_LETTER.portrait.src}
+                  alt={PERSONAL_LETTER.portrait.alt}
+                  aspectClass="aspect-[3/2]"
+                  radiusClass="rounded-sm"
+                  objectPositionClass="object-[center_18%]"
+                  zoomOnHover
+                />
+              </div>
 
-                <blockquote className="mt-6 border border-[#E4E0D8] border-t-2 border-t-[#D99B26] bg-[#F3EFEA] p-5 sm:p-6">
-                  <p className="font-serif text-[clamp(1.15rem,2vw,1.375rem)] italic leading-[1.48] text-[#5C1319]">
-                    “{PERSONAL_LETTER.pullQuote}”
-                  </p>
-                  <footer className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
-                    Takaungu · Malindi · Kilifi County
-                  </footer>
-                </blockquote>
-              </Reveal>
+              <blockquote className="mt-6 border border-[#E4E0D8] border-t-2 border-t-[#D99B26] bg-[#F3EFEA] p-5 sm:p-6">
+                <p className="font-serif text-[clamp(1.15rem,2vw,1.375rem)] italic leading-[1.48] text-[#5C1319]">
+                  “{PERSONAL_LETTER.pullQuote}”
+                </p>
+                <footer className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
+                  Takaungu · Malindi · Kilifi County
+                </footer>
+              </blockquote>
             </div>
 
             {/* Right Column: First-Person Letter with Streamlined Read-More Toggle */}
             <div className="lg:col-span-7">
-              <Reveal delay={100}>
-                <div className="flex items-center gap-3">
-                  <span aria-hidden="true" className="h-[2px] w-10 bg-[#D99B26]" />
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
-                    {PERSONAL_LETTER.eyebrow}
-                  </p>
-                </div>
+              <div className="flex items-center gap-3">
+                <span aria-hidden="true" className="h-[2px] w-10 bg-[#D99B26]" />
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
+                  {PERSONAL_LETTER.eyebrow}
+                </p>
+              </div>
 
-                <h2 className="mt-2.5 font-serif text-[clamp(1.75rem,3.6vw,2.5rem)] font-bold leading-[1.12] tracking-tight text-[#1A1A1A] text-balance">
-                  {PERSONAL_LETTER.headline}
-                </h2>
+              <h2 className="mt-2.5 font-serif text-[clamp(1.75rem,3.6vw,2.5rem)] font-bold leading-[1.12] tracking-tight text-[#1A1A1A] text-balance">
+                {PERSONAL_LETTER.headline}
+              </h2>
 
-                <div className="mt-5 space-y-4">
-                  <p className="editorial-dropcap text-[16px] leading-[1.7] text-[#1A1A1A] sm:text-[17px]">
-                    {PERSONAL_LETTER.paragraphs[0]}
-                  </p>
+              <div className="mt-5 space-y-4">
+                <p className="editorial-dropcap text-[16px] leading-[1.7] text-[#1A1A1A] sm:text-[17px]">
+                  {PERSONAL_LETTER.paragraphs[0]}
+                </p>
 
-                  {letterExpanded ? (
-                    PERSONAL_LETTER.paragraphs.slice(1).map((paragraph, idx) => (
-                      <p
-                        key={idx}
-                        className="animate-page-enter text-[16px] leading-[1.7] text-[#1A1A1A] sm:text-[17px]"
-                      >
-                        {paragraph}
-                      </p>
-                    ))
-                  ) : (
-                    <p className="text-[16px] leading-[1.7] text-[#52525B] sm:text-[17px]">
-                      {PERSONAL_LETTER.paragraphs[1]}
-                    </p>
-                  )}
-
-                  <div className="pt-1">
-                    <button
-                      type="button"
-                      aria-expanded={letterExpanded}
-                      onClick={() => setLetterExpanded((prev) => !prev)}
-                      className="inline-flex min-h-[48px] items-center gap-2 border border-[#E4E0D8] bg-white px-5 text-xs font-semibold uppercase tracking-[0.13em] text-[#5C1319] transition-colors hover:border-[#5C1319] hover:bg-[#5C1319] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
+                {letterExpanded ? (
+                  PERSONAL_LETTER.paragraphs.slice(1).map((paragraph, idx) => (
+                    <p
+                      key={idx}
+                      className="text-[16px] leading-[1.7] text-[#1A1A1A] sm:text-[17px]"
                     >
-                      <span>
-                        {letterExpanded ? 'Show shorter message' : 'Read full personal message'}
-                      </span>
-                      {letterExpanded ? (
-                        <ChevronUp className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
-                      ) : (
-                        <ChevronDown className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                {/* Calligraphic Signature Block */}
-                <div className="mt-6 border-t border-[#E4E0D8] pt-5">
-                  <p className="font-serif text-[26px] italic font-semibold tracking-tight text-[#5C1319] sm:text-[30px]">
-                    {PERSONAL_LETTER.signature}
+                      {paragraph}
+                    </p>
+                  ))
+                ) : (
+                  <p className="text-[16px] leading-[1.7] text-[#52525B] sm:text-[17px]">
+                    {PERSONAL_LETTER.paragraphs[1]}
                   </p>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#52525B]">
-                    <span aria-hidden="true" className="h-[1.5px] w-8 bg-[#D99B26]" />
-                    <span>{PERSONAL_LETTER.signatureTitle}</span>
-                  </div>
+                )}
+
+                <div className="pt-1">
+                  <button
+                    type="button"
+                    aria-expanded={letterExpanded}
+                    onClick={() => setLetterExpanded((prev) => !prev)}
+                    className="inline-flex min-h-[48px] items-center gap-2 border border-[#E4E0D8] bg-white px-5 text-xs font-semibold uppercase tracking-[0.13em] text-[#5C1319] transition-colors hover:border-[#5C1319] hover:bg-[#5C1319] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
+                  >
+                    <span>
+                      {letterExpanded ? 'Show shorter message' : 'Read full personal message'}
+                    </span>
+                    {letterExpanded ? (
+                      <ChevronUp className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
+                    )}
+                  </button>
                 </div>
-              </Reveal>
+              </div>
+
+              {/* Calligraphic Signature Block */}
+              <div className="mt-6 border-t border-[#E4E0D8] pt-5">
+                <p className="font-serif text-[26px] italic font-semibold tracking-tight text-[#5C1319] sm:text-[30px]">
+                  {PERSONAL_LETTER.signature}
+                </p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#52525B]">
+                  <span aria-hidden="true" className="h-[1.5px] w-8 bg-[#D99B26]" />
+                  <span>{PERSONAL_LETTER.signatureTitle}</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
