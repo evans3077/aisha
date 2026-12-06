@@ -702,7 +702,7 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
         </div>
       </section>
 
-      <GrassrootsSignupBanner sectionId="media-grassroots" />
+      <GrassrootsSignupBanner sectionId="media-grassroots" surface="sand" />
 
       <NextStepCountdown
         eyebrow="Up Next · Constituent Portal"

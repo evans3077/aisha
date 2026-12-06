@@ -336,7 +336,7 @@ export function BiographyPage({
         resetKey={activeChapter.id}
       />
 
-      <GrassrootsSignupBanner sectionId="biography-grassroots" />
+      <GrassrootsSignupBanner sectionId="biography-grassroots" surface="sand" />
     </div>
   );
 }

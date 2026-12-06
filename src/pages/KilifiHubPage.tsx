@@ -881,7 +881,7 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
         </div>
       </section>
 
-      <GrassrootsSignupBanner sectionId="grassroots-network" />
+      <GrassrootsSignupBanner sectionId="grassroots-network" surface="sand" />
 
       <NextStepCountdown
         eyebrow="Continue Exploring"

@@ -303,7 +303,7 @@ export function WorkImpactPage({
         actionLabel="RSVP & Access Kilifi Hub"
       />
 
-      <GrassrootsSignupBanner sectionId="work-grassroots" />
+      <GrassrootsSignupBanner sectionId="work-grassroots" surface="sand" />
 
       <NextStepCountdown
         eyebrow="Up Next · Official Newsroom"
