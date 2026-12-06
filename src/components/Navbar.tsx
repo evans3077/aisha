@@ -109,7 +109,7 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
       </div>
 
       <header className="sticky top-0 z-40 border-b border-[#E4E0D8] bg-[#FAF9F6]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-2 sm:px-6 lg:gap-8 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-1.5 sm:gap-6 sm:px-6 lg:gap-8 lg:px-8">
           {/* Left: Clean Typographic Wordmark */}
           <button
             type="button"
@@ -280,7 +280,7 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
       {/* Full-Screen Touch-Friendly Mobile Overlay Menu (Closed by Default) */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-50 flex flex-col justify-between bg-[#FAF9F6] px-5 py-4 lg:hidden"
+          className="fixed inset-0 z-50 flex flex-col justify-between bg-[#FAF9F6] px-4 py-4 sm:px-6 lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"

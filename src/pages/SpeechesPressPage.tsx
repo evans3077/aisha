@@ -126,11 +126,11 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
   return (
     <div>
       {/* Warm Coastal Sand Header Band */}
-      <section className="border-b border-[#E4E0D8] bg-[#F3EFEA] pt-8 pb-8 sm:pt-12 sm:pb-10">
-        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <section className="border-b border-[#E4E0D8] bg-[#F3EFEA] pt-6 pb-6 sm:pt-10 sm:pb-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav
             aria-label="Breadcrumb"
-            className="mb-6 flex items-center gap-2 text-xs font-medium text-[#52525B]"
+            className="mb-4 flex items-center gap-2 text-xs font-medium text-[#52525B]"
           >
             <button
               type="button"
@@ -143,17 +143,17 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
             <span className="font-semibold text-[#5C1319]">Highlights &amp; Press</span>
           </nav>
 
-          <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div className="max-w-3xl">
-              <div className="mb-3 h-[2px] w-10 bg-[#D99B26]" aria-hidden="true" />
+              <div className="mb-2.5 h-[2px] w-10 bg-[#D99B26]" aria-hidden="true" />
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
                 Highlights &amp; Official Newsroom
               </p>
-              <h1 className="mt-2 font-serif text-[clamp(2rem,4.5vw,3.25rem)] font-bold leading-[1.1] tracking-tight text-[#1A1A1A] text-balance">
+              <h1 className="mt-2 font-serif text-[clamp(1.875rem,4.5vw,3.125rem)] font-bold leading-[1.1] tracking-tight text-[#1A1A1A] text-balance">
                 Keynote Addresses &amp; Verified Press Dispatches
               </h1>
             </div>
-            <p className="max-w-md text-[17px] leading-[1.65] text-[#52525B]">
+            <p className="max-w-md text-[16px] leading-[1.62] text-[#52525B] sm:text-[17px]">
               Access 1-click press bios and quote cards alongside parliamentary vetting remarks and
               verified coverage from People Daily, Citizen Digital, and Kenya News Agency.
             </p>
@@ -165,10 +165,10 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
       <section
         id="media-press-kit"
         aria-label="Official Media and Press Kit"
-        className="border-b border-[#E4E0D8] bg-[#FAF9F6] py-10 sm:py-14"
+        className="border-b border-[#E4E0D8] bg-[#FAF9F6] py-12 md:py-16"
       >
-        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-5 border-b border-[#E4E0D8] pb-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-6 flex flex-col gap-4 border-b border-[#E4E0D8] pb-5 md:mb-8 md:pb-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
                 Journalist &amp; Coordinator Resource Bar
@@ -262,10 +262,10 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
       {/* Featured Speeches: Crisp White Surface with 3-Column Editorial Grid */}
       <section
         aria-label="Featured Speeches and Broadcasts"
-        className="border-b border-[#E4E0D8] bg-white py-12 sm:py-16 lg:py-24"
+        className="border-b border-[#E4E0D8] bg-white py-12 md:py-16"
       >
-        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-          <div className="mb-10 flex flex-col gap-3 border-b border-[#E4E0D8] pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-6 flex flex-col gap-3 border-b border-[#E4E0D8] pb-5 md:mb-8 md:pb-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
                 Public Addresses
@@ -352,9 +352,9 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
       </section>
 
       {/* Searchable Highlights & Press Newsroom on Warm Alabaster */}
-      <section aria-label="Press Highlights Archive" className="bg-[#FAF9F6] py-12 sm:py-16 lg:py-24">
-        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-6 border-b border-[#E4E0D8] pb-8 lg:flex-row lg:items-end lg:justify-between">
+      <section aria-label="Press Highlights Archive" className="bg-[#FAF9F6] py-12 md:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-6 flex flex-col gap-5 border-b border-[#E4E0D8] pb-5 md:mb-8 md:pb-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
                 Verified Media Record

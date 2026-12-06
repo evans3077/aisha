@@ -35,11 +35,11 @@ export function SubCountyExplorer({
     <section
       id={sectionId}
       aria-label="Kilifi County Seven Sub-County and Ward Explorer"
-      className={`${sectionBgClass} py-14 sm:py-20 lg:py-24`}
+      className={`${sectionBgClass} py-12 md:py-16`}
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal>
-          <div className="flex flex-col gap-5 border-b border-[#E4E0D8] pb-8 md:flex-row md:items-end md:justify-between">
+          <div className="mb-6 flex flex-col gap-4 border-b border-[#E4E0D8] pb-5 md:mb-8 md:flex-row md:items-end md:justify-between md:pb-6">
             <div className="max-w-3xl">
               <div className="flex items-center gap-3">
                 <span aria-hidden="true" className="h-[2px] w-10 bg-[#D99B26]" />
@@ -62,7 +62,7 @@ export function SubCountyExplorer({
         <div
           role="tablist"
           aria-label="Select a Kilifi County sub-county"
-          className="mt-8 flex flex-wrap gap-2.5"
+          className="mt-6 flex flex-wrap gap-2"
         >
           {KILIFI_SUB_COUNTY_PROFILES.map((sc) => {
             const isSelected = sc.id === activeProfile.id;
@@ -73,7 +73,7 @@ export function SubCountyExplorer({
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setSelectedId(sc.id)}
-                className={`relative inline-flex min-h-[48px] items-center justify-center px-5 text-xs font-semibold uppercase tracking-[0.12em] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
+                className={`relative inline-flex min-h-[48px] items-center justify-center px-4 text-xs font-semibold uppercase tracking-[0.12em] transition-colors duration-150 whitespace-nowrap shrink-0 sm:px-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
                   isSelected
                     ? 'bg-[#5C1319] text-white'
                     : 'border border-[#E4E0D8] bg-[#F3EFEA] text-[#1A1A1A] hover:border-[#5C1319] hover:text-[#5C1319]'
@@ -96,10 +96,10 @@ export function SubCountyExplorer({
           key={activeProfile.id}
           role="tabpanel"
           aria-label={activeProfile.name}
-          className="mt-10 animate-page-enter"
+          className="mt-8 animate-page-enter"
         >
           {/* Sub-County Header & Unboxed Ward Strip */}
-          <div className="border-b border-[#E4E0D8] pb-7">
+          <div className="border-b border-[#E4E0D8] pb-5">
             <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#52525B]">
               <MapPin className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
               <span className="font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">

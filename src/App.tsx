@@ -101,7 +101,7 @@ export function App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF9F6] text-[#1A1A1A]">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#FAF9F6] text-[#1A1A1A]">
       <Navbar currentPage={currentPage} onNavigate={handleNavigate} />
 
       <main className="flex-1">
@@ -131,8 +131,8 @@ export function App() {
       </main>
 
       <footer className="border-t border-white/10 bg-[#111113] text-[#FAF9F6]">
-        <div className="mx-auto max-w-7xl px-5 py-12 sm:px-6 sm:py-16 lg:px-8">
-          <div className="grid grid-cols-1 gap-10 border-b border-white/15 pb-10 md:grid-cols-12">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14 lg:px-8">
+          <div className="grid grid-cols-1 gap-8 border-b border-white/15 pb-8 md:grid-cols-12">
             <div className="md:col-span-4">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="font-serif text-sm font-bold uppercase tracking-[0.14em] text-white">
@@ -143,14 +143,14 @@ export function App() {
                   OFFICE &amp; KILIFI HUB
                 </span>
               </div>
-              <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#FAF9F6]/70">
+              <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#FAF9F6]/70">
                 Official public leadership platform celebrating citizen-first public service,
                 women’s economic empowerment, and inclusive development across Kilifi County and
                 Kenya.
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 md:col-span-8">
+            <div className="grid grid-cols-2 gap-6 sm:grid-cols-4 sm:gap-8 md:col-span-8">
               <div>
                 <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-[#D99B26]">
                   Pages

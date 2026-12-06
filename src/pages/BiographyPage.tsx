@@ -41,11 +41,11 @@ export function BiographyPage({
   return (
     <div>
       {/* Warm Coastal Sand Header Band */}
-      <section className="border-b border-[#E4E0D8] bg-[#F3EFEA] pt-8 pb-8 sm:pt-12 sm:pb-10">
-        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <section className="border-b border-[#E4E0D8] bg-[#F3EFEA] pt-6 pb-6 sm:pt-10 sm:pb-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav
             aria-label="Breadcrumb"
-            className="mb-6 flex items-center gap-2 text-xs font-medium text-[#52525B]"
+            className="mb-4 flex items-center gap-2 text-xs font-medium text-[#52525B]"
           >
             <button
               type="button"
@@ -80,7 +80,7 @@ export function BiographyPage({
           <div
             role="tablist"
             aria-label="Biography chapters"
-            className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#E4E0D8] pt-4"
+            className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-[#E4E0D8] pt-3"
           >
             {BIOGRAPHY_CHAPTERS.map((chapter) => {
               const isSelected = chapter.id === activeChapter.id;
@@ -91,13 +91,13 @@ export function BiographyPage({
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => onSelectChapter(chapter.id)}
-                  className={`relative min-h-[48px] inline-flex items-center text-xs font-semibold uppercase tracking-[0.12em] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
+                  className={`relative min-h-[48px] max-w-full inline-flex items-center text-xs font-semibold uppercase tracking-[0.11em] transition-colors duration-150 whitespace-nowrap truncate focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
                     isSelected
                       ? 'text-[#5C1319]'
                       : 'text-[#52525B] hover:text-[#1A1A1A]'
                   }`}
                 >
-                  <span>{chapter.tabLabel}</span>
+                  <span className="truncate">{chapter.tabLabel}</span>
                   {isSelected && (
                     <span
                       aria-hidden="true"
@@ -112,14 +112,14 @@ export function BiographyPage({
       </section>
 
       {/* Sticky Split-Scroll Editorial Canvas on Warm Alabaster (#FAF9F6) */}
-      <section className="bg-[#FAF9F6] py-14 sm:py-20 lg:py-24">
-        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <section className="bg-[#FAF9F6] py-12 md:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <article
             key={activeChapter.id}
-            className="animate-page-enter grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16"
+            className="animate-page-enter grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12"
           >
             {/* Left Column: Sticky Chapter Title, Pull-Quote & Navigation */}
-            <div className="space-y-8 lg:col-span-5 lg:sticky lg:top-28 self-start">
+            <div className="space-y-6 lg:col-span-5 lg:sticky lg:top-28 self-start">
               <div>
                 <div className="flex items-center gap-3">
                   <span aria-hidden="true" className="h-[2px] w-8 bg-[#D99B26]" />

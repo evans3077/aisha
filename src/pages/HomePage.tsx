@@ -1,11 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import {
   ARCHIVED_ARTICLES,
   HERO_MOSAIC_PHOTOS,
   HUMANIZING_MILESTONES,
   IDEOLOGY_PILLARS,
-  IdeologyPillar,
   LEADERSHIP_NUMBERS,
   MISSION_VISION_STATEMENT,
   PERSONAL_LETTER,
@@ -28,6 +27,8 @@ interface HomePageProps {
   ) => void;
 }
 
+const AUTO_ADVANCE_MS = 5500;
+
 const PILLAR_TO_FILTER: Record<string, WorkPillarFilter> = {
   'pillar-public-service': 'public-service',
   'pillar-kilifi-development': 'kilifi-ngcdf',
@@ -38,39 +39,87 @@ const GOLD_UNDERLINE_LINK =
   "inline-block after:content-[''] after:block after:h-[2px] after:bg-[#D99B26] after:scale-x-0 group-hover:after:scale-x-100 hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-300";
 
 export function HomePage({ onNavigate }: HomePageProps) {
-  const [activeIdeologyId, setActiveIdeologyId] =
-    useState<IdeologyPillar['id']>('economic-dignity');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isHoverPaused, setIsHoverPaused] = useState(false);
+  const [isManualPaused, setIsManualPaused] = useState(false);
+  const [cycleProgress, setCycleProgress] = useState(0);
 
-  const activeIdeology =
-    IDEOLOGY_PILLARS.find((pillar) => pillar.id === activeIdeologyId) ??
-    IDEOLOGY_PILLARS[0];
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => setPrefersReducedMotion(mq.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
+
+  const isAutoStopped = isHoverPaused || isManualPaused || prefersReducedMotion;
+
+  useEffect(() => {
+    if (isAutoStopped) return;
+
+    let rafId = 0;
+    let lastTimestamp = performance.now();
+    let elapsed = cycleProgress * AUTO_ADVANCE_MS;
+
+    const tick = (now: number) => {
+      const delta = now - lastTimestamp;
+      lastTimestamp = now;
+      elapsed += delta;
+
+      if (elapsed >= AUTO_ADVANCE_MS) {
+        setActiveIndex((prev) => (prev + 1) % IDEOLOGY_PILLARS.length);
+        setCycleProgress(0);
+        return;
+      }
+
+      setCycleProgress(elapsed / AUTO_ADVANCE_MS);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [activeIndex, isAutoStopped]);
+
+  const handleManualSelect = (index: number) => {
+    setActiveIndex(index);
+    setIsManualPaused(true);
+    setCycleProgress(1);
+  };
+
+  const activeIdeology = IDEOLOGY_PILLARS[activeIndex] ?? IDEOLOGY_PILLARS[0];
   const topHighlights = ARCHIVED_ARTICLES.slice(0, 3);
 
   return (
     <div>
-      {/* 1. Full-Bleed Deep Coastal Burgundy Hero with Staggered 3-Photo Parallax Mosaic */}
-      <section className="flex min-h-[82vh] items-center overflow-hidden bg-[#5C1319] py-14 text-[#FAF9F6] sm:py-20">
-        <div className="mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
-            <div className="lg:col-span-6">
+      {/* 1. Deep Coastal Burgundy Hero: Compact Mobile Layout -> Staggered 3-Photo Parallax Mosaic on Tablet/Desktop */}
+      <section className="flex items-center overflow-hidden bg-[#5C1319] py-10 text-[#FAF9F6] md:min-h-[76vh] md:py-20">
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-12 md:gap-10 lg:gap-12">
+            <div className="md:col-span-6">
               <div className="flex items-center gap-3">
-                <span aria-hidden="true" className="h-[2px] w-12 bg-[#D99B26]" />
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#D99B26]">
+                <span aria-hidden="true" className="h-[2px] w-10 bg-[#D99B26]" />
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D99B26] sm:text-xs">
                   KILIFI COUNTY · REPUBLIC OF KENYA
                 </p>
               </div>
 
-              <h1 className="mt-5 font-serif text-[clamp(2.125rem,5vw,3.625rem)] font-bold leading-[1.08] tracking-tight text-white text-balance">
+              <h1 className="mt-3.5 font-serif text-[clamp(1.875rem,4.6vw,3.5rem)] font-bold leading-[1.08] tracking-tight text-white text-balance sm:mt-4">
                 Coastal Roots. Proven Delivery. A Stronger Kilifi.
               </h1>
 
-              <p className="mt-6 max-w-xl text-[17px] leading-[1.68] text-[#FAF9F6]/85 sm:text-[18px]">
+              <p className="mt-4 max-w-xl text-[16px] leading-[1.62] text-[#FAF9F6]/85 sm:text-[18px] sm:leading-[1.68]">
                 Born in Takaungu and forged in nearly three decades of grassroots and national
                 service, Hon. Aisha Jumwa Karisa Katana stands for economic dignity, girls’
                 education, and government that works in every Kilifi village.
               </p>
 
-              <div className="mt-9 flex flex-col gap-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+              <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
                 <button
                   type="button"
                   onClick={() => {
@@ -78,7 +127,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                       .getElementById('personal-message')
                       ?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="inline-flex min-h-[48px] w-full items-center justify-between gap-3 bg-[#D99B26] px-7 text-xs font-semibold uppercase tracking-[0.14em] text-[#161618] transition-colors duration-200 hover:bg-white sm:w-auto sm:justify-center whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D99B26]"
+                  className="inline-flex min-h-[48px] w-full items-center justify-between gap-3 bg-[#D99B26] px-6 text-xs font-semibold uppercase tracking-[0.14em] text-[#161618] transition-colors duration-200 hover:bg-white sm:w-auto sm:justify-center whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D99B26]"
                 >
                   <span>Read Her Personal Message</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -89,17 +138,58 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   onClick={() =>
                     onNavigate('kilifi-hub', { scrollToId: 'grassroots-network' })
                   }
-                  className="inline-flex min-h-[48px] w-full items-center justify-center border border-[#FAF9F6]/50 px-7 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors duration-200 hover:border-[#D99B26] hover:text-[#D99B26] sm:w-auto whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D99B26]"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center border border-[#FAF9F6]/50 px-6 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors duration-200 hover:border-[#D99B26] hover:text-[#D99B26] sm:w-auto whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D99B26]"
                 >
                   Join 2027 Movement
                 </button>
               </div>
             </div>
 
-            {/* Asymmetric Staggered 3-Photo Parallax Mosaic */}
-            <div className="lg:col-span-6">
-              <div className="grid grid-cols-12 items-start gap-4 sm:gap-5">
-                <div className="col-span-7 pt-4 sm:pt-10">
+            {/* Right Column: Compact Mobile Portrait + 2-Thumb Row (< 768px) & Desktop Staggered Mosaic (>= 768px) */}
+            <div className="md:col-span-6">
+              {/* Compact Mobile Hero Photos */}
+              <div className="md:hidden">
+                <div className="overflow-hidden rounded-sm border border-[#D99B26]/55 bg-[#460D12] shadow-xl">
+                  <div className="aspect-[4/3] w-full overflow-hidden">
+                    <img
+                      src={HERO_MOSAIC_PHOTOS.primary.src}
+                      alt={HERO_MOSAIC_PHOTOS.primary.alt}
+                      referrerPolicy="no-referrer"
+                      loading="eager"
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  <div className="overflow-hidden rounded-sm border border-[#D99B26]/40 bg-[#460D12]">
+                    <div className="aspect-[16/10] w-full overflow-hidden">
+                      <img
+                        src={HERO_MOSAIC_PHOTOS.secondaryTop.src}
+                        alt={HERO_MOSAIC_PHOTOS.secondaryTop.alt}
+                        referrerPolicy="no-referrer"
+                        loading="eager"
+                        className="h-full w-full object-cover object-[center_20%]"
+                      />
+                    </div>
+                  </div>
+                  <div className="overflow-hidden rounded-sm border border-[#D99B26]/40 bg-[#460D12]">
+                    <div className="aspect-[16/10] w-full overflow-hidden">
+                      <img
+                        src={HERO_MOSAIC_PHOTOS.secondaryBottom.src}
+                        alt={HERO_MOSAIC_PHOTOS.secondaryBottom.alt}
+                        referrerPolicy="no-referrer"
+                        loading="eager"
+                        className="h-full w-full object-cover object-[center_20%]"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Tablet & Desktop Staggered 3-Photo Parallax Mosaic */}
+              <div className="hidden md:grid grid-cols-12 items-start gap-4 lg:gap-5">
+                <div className="col-span-7 pt-6 lg:pt-8">
                   <ParallaxFrame range={16}>
                     <div className="group overflow-hidden rounded-sm border border-[#D99B26]/55 bg-[#460D12] shadow-2xl">
                       <div className="aspect-[3/4] w-full overflow-hidden">
@@ -115,7 +205,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   </ParallaxFrame>
                 </div>
 
-                <div className="col-span-5 space-y-4 sm:space-y-5">
+                <div className="col-span-5 space-y-4 lg:space-y-5">
                   <ParallaxFrame range={-22}>
                     <div className="group overflow-hidden rounded-sm border border-[#D99B26]/40 bg-[#460D12] shadow-xl">
                       <div className="aspect-[4/3] w-full overflow-hidden">
@@ -150,20 +240,35 @@ export function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      {/* 2. 4-Metric Proof Bar on Pure White (#FFFFFF) */}
+      {/* 2. 2×2 Mobile / 4-Column Desktop Proof Bar on Pure White (#FFFFFF) */}
       <section aria-label="Leadership by the Numbers" className="border-b border-[#E4E0D8] bg-white">
-        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-          <dl className="grid grid-cols-1 divide-y divide-[#E4E0D8] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-            {LEADERSHIP_NUMBERS.map((item, idx) => (
-              <Reveal key={item.figure} delay={idx * 120} className="py-7 sm:px-7 lg:py-10">
-                <dt className="font-serif text-[clamp(1.875rem,3vw,2.375rem)] font-bold tracking-tight tabular-nums text-[#5C1319]">
-                  {item.figure}
-                </dt>
-                <dd className="mt-1.5 text-sm font-medium leading-snug text-[#52525B]">
-                  {item.label}
-                </dd>
-              </Reveal>
-            ))}
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <dl className="grid grid-cols-2 md:grid-cols-4">
+            {LEADERSHIP_NUMBERS.map((item, idx) => {
+              const borderClasses =
+                idx === 0
+                  ? 'border-b border-r border-[#E4E0D8] md:border-b-0'
+                  : idx === 1
+                  ? 'border-b border-[#E4E0D8] md:border-b-0 md:border-r'
+                  : idx === 2
+                  ? 'border-r border-[#E4E0D8]'
+                  : '';
+
+              return (
+                <Reveal
+                  key={item.figure}
+                  delay={idx * 100}
+                  className={`px-3.5 py-5 sm:px-6 md:py-7 ${borderClasses}`}
+                >
+                  <dt className="font-serif text-[clamp(1.375rem,3vw,2.25rem)] font-bold leading-tight tracking-tight tabular-nums text-[#5C1319]">
+                    {item.figure}
+                  </dt>
+                  <dd className="mt-1 text-xs font-medium leading-snug text-[#52525B] sm:text-sm">
+                    {item.label}
+                  </dd>
+                </Reveal>
+              );
+            })}
           </dl>
         </div>
       </section>
@@ -172,10 +277,10 @@ export function HomePage({ onNavigate }: HomePageProps) {
       <section
         id="personal-message"
         aria-label="In Her Own Words — A Personal Message"
-        className="border-b border-[#E4E0D8] bg-[#FAF9F6] py-16 sm:py-20 lg:py-24"
+        className="border-b border-[#E4E0D8] bg-[#FAF9F6] py-12 md:py-16"
       >
-        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
             {/* Left Column: Candid Community Portrait + Centered Pull-Quote */}
             <div className="lg:col-span-5">
               <Reveal>
@@ -192,12 +297,12 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   </div>
                 </ParallaxFrame>
 
-                <blockquote className="mt-8 border-y border-[#E4E0D8] py-7 text-center">
-                  <div className="mx-auto mb-4 h-[2px] w-10 bg-[#D99B26]" aria-hidden="true" />
-                  <p className="font-serif text-[clamp(1.25rem,2vw,1.5rem)] italic leading-[1.5] text-[#5C1319]">
+                <blockquote className="mt-6 border-y border-[#E4E0D8] py-5 text-center">
+                  <div className="mx-auto mb-3 h-[2px] w-10 bg-[#D99B26]" aria-hidden="true" />
+                  <p className="font-serif text-[clamp(1.15rem,2vw,1.4rem)] italic leading-[1.48] text-[#5C1319]">
                     “{PERSONAL_LETTER.pullQuote}”
                   </p>
-                  <footer className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
+                  <footer className="mt-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
                     Takaungu · Malindi · Kilifi County
                   </footer>
                 </blockquote>
@@ -214,15 +319,15 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   </p>
                 </div>
 
-                <h2 className="mt-3 font-serif text-[clamp(1.85rem,3.6vw,2.75rem)] font-bold leading-[1.12] tracking-tight text-[#1A1A1A] text-balance">
+                <h2 className="mt-2.5 font-serif text-[clamp(1.75rem,3.6vw,2.625rem)] font-bold leading-[1.12] tracking-tight text-[#1A1A1A] text-balance">
                   {PERSONAL_LETTER.headline}
                 </h2>
 
-                <div className="mt-7 space-y-5">
+                <div className="mt-5 space-y-4">
                   {PERSONAL_LETTER.paragraphs.map((paragraph, idx) => (
                     <p
                       key={idx}
-                      className={`text-[17px] leading-[1.72] text-[#1A1A1A]/90 sm:text-[18px] ${
+                      className={`text-[16px] leading-[1.68] text-[#1A1A1A]/90 sm:text-[17px] ${
                         idx === 0 ? 'editorial-dropcap' : ''
                       }`}
                     >
@@ -232,11 +337,11 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 </div>
 
                 {/* Calligraphic Signature Block */}
-                <div className="mt-9 border-t border-[#E4E0D8] pt-6">
-                  <p className="font-serif text-[28px] italic font-semibold tracking-tight text-[#5C1319] sm:text-[32px]">
+                <div className="mt-6 border-t border-[#E4E0D8] pt-5">
+                  <p className="font-serif text-[26px] italic font-semibold tracking-tight text-[#5C1319] sm:text-[30px]">
                     {PERSONAL_LETTER.signature}
                   </p>
-                  <div className="mt-2 flex flex-wrap items-center gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#52525B]">
+                  <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#52525B]">
                     <span aria-hidden="true" className="h-[1.5px] w-8 bg-[#D99B26]" />
                     <span>{PERSONAL_LETTER.signatureTitle}</span>
                   </div>
@@ -247,47 +352,58 @@ export function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      {/* 4. My Vision & Core Ideologies for Kilifi on Warm Coastal Sand (#F3EFEA) */}
+      {/* 4. My Vision & Core Ideologies for Kilifi (Auto-Advancing 5.5s with Pause on Hover/Tap) */}
       <section
         id="vision-ideologies"
         aria-label="Vision, Mission and Core Ideologies for Kilifi"
-        className="border-b border-[#E4E0D8] bg-[#F3EFEA] py-16 sm:py-20 lg:py-24"
+        onMouseEnter={() => setIsHoverPaused(true)}
+        onMouseLeave={() => setIsHoverPaused(false)}
+        className="border-b border-[#E4E0D8] bg-[#F3EFEA] py-12 md:py-16"
       >
-        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
-            <div className="max-w-3xl">
-              <div className="flex items-center gap-3">
-                <span aria-hidden="true" className="h-[2px] w-10 bg-[#D99B26]" />
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
-                  What I Stand For
-                </p>
+            <div className="mb-6 flex flex-col gap-3 md:mb-8 md:flex-row md:items-end md:justify-between">
+              <div className="max-w-3xl">
+                <div className="flex items-center gap-3">
+                  <span aria-hidden="true" className="h-[2px] w-10 bg-[#D99B26]" />
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
+                    What I Stand For
+                  </p>
+                </div>
+                <h2 className="mt-2.5 font-serif text-[clamp(1.75rem,3.6vw,2.5rem)] font-bold leading-[1.12] tracking-tight text-[#1A1A1A] text-balance">
+                  My Vision &amp; Core Ideologies for Kilifi
+                </h2>
               </div>
-              <h2 className="mt-3 font-serif text-[clamp(1.75rem,3.6vw,2.65rem)] font-bold leading-[1.12] tracking-tight text-[#1A1A1A] text-balance">
-                My Vision &amp; Core Ideologies for Kilifi
-              </h2>
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#52525B]">
+                {isManualPaused
+                  ? 'Pinned on selected pillar'
+                  : isHoverPaused
+                  ? 'Paused while reading'
+                  : 'Auto-advancing every 5.5s · Tap to pin'}
+              </p>
             </div>
           </Reveal>
 
           {/* Mission & 2027 Vision Statement Banner */}
-          <Reveal delay={120}>
-            <div className="mt-8 bg-[#5C1319] p-7 text-white sm:p-10">
-              <div className="grid grid-cols-1 gap-8 divide-y divide-white/15 md:grid-cols-2 md:divide-x md:divide-y-0">
-                <div className="pb-6 md:pb-0 md:pr-8">
-                  <div className="mb-3 h-[2px] w-10 bg-[#D99B26]" aria-hidden="true" />
+          <Reveal delay={100}>
+            <div className="bg-[#5C1319] p-5 text-white sm:p-8">
+              <div className="grid grid-cols-1 gap-6 divide-y divide-white/15 md:grid-cols-2 md:divide-x md:divide-y-0">
+                <div className="pb-5 md:pb-0 md:pr-8">
+                  <div className="mb-2.5 h-[2px] w-9 bg-[#D99B26]" aria-hidden="true" />
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#D99B26]">
                     {MISSION_VISION_STATEMENT.missionLabel}
                   </p>
-                  <p className="mt-3 font-serif text-[clamp(1.2rem,2.2vw,1.5rem)] leading-[1.45] text-[#FAF9F6]">
+                  <p className="mt-2 font-serif text-[clamp(1.1rem,2vw,1.375rem)] leading-[1.45] text-[#FAF9F6]">
                     {MISSION_VISION_STATEMENT.missionText}
                   </p>
                 </div>
 
-                <div className="pt-6 md:pt-0 md:pl-8">
-                  <div className="mb-3 h-[2px] w-10 bg-[#D99B26]" aria-hidden="true" />
+                <div className="pt-5 md:pt-0 md:pl-8">
+                  <div className="mb-2.5 h-[2px] w-9 bg-[#D99B26]" aria-hidden="true" />
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#D99B26]">
                     {MISSION_VISION_STATEMENT.visionLabel}
                   </p>
-                  <p className="mt-3 font-serif text-[clamp(1.2rem,2.2vw,1.5rem)] leading-[1.45] text-[#FAF9F6]">
+                  <p className="mt-2 font-serif text-[clamp(1.1rem,2vw,1.375rem)] leading-[1.45] text-[#FAF9F6]">
                     {MISSION_VISION_STATEMENT.visionText}
                   </p>
                 </div>
@@ -295,22 +411,28 @@ export function HomePage({ onNavigate }: HomePageProps) {
             </div>
           </Reveal>
 
-          {/* 4 Core Ideological Pillars (Interactive Card Tabs) */}
+          {/* 4 Core Ideological Pillars: Compact grid-cols-2 on Mobile -> 4-Col Desktop Cards */}
           <div
             role="tablist"
             aria-label="Explore Hon. Aisha Jumwa's four core ideological pillars"
-            className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+            className="mt-5 grid grid-cols-2 gap-2 md:mt-6 md:grid-cols-4 md:gap-4"
           >
-            {IDEOLOGY_PILLARS.map((pillar) => {
-              const isSelected = pillar.id === activeIdeology.id;
+            {IDEOLOGY_PILLARS.map((pillar, idx) => {
+              const isSelected = idx === activeIndex;
+              const fillScale = isSelected
+                ? isManualPaused || prefersReducedMotion
+                  ? 1
+                  : Math.max(0.04, cycleProgress)
+                : 0;
+
               return (
                 <button
                   key={pillar.id}
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
-                  onClick={() => setActiveIdeologyId(pillar.id)}
-                  className={`relative flex min-h-[168px] flex-col justify-between p-6 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
+                  onClick={() => handleManualSelect(idx)}
+                  className={`relative flex min-h-[72px] flex-col justify-between overflow-hidden p-3.5 text-left transition-colors duration-200 md:min-h-[152px] md:p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
                     isSelected
                       ? 'bg-[#5C1319] text-white'
                       : 'border border-[#E4E0D8] bg-[#FAF9F6] text-[#1A1A1A] hover:border-[#5C1319]'
@@ -318,21 +440,21 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 >
                   <div>
                     <span
-                      className={`font-serif text-sm font-bold tabular-nums ${
+                      className={`font-serif text-xs font-bold tabular-nums md:text-sm ${
                         isSelected ? 'text-[#D99B26]' : 'text-[#7A1C24]'
                       }`}
                     >
                       {pillar.indexLabel}
                     </span>
                     <h3
-                      className={`mt-2 font-serif text-xl font-bold leading-snug ${
+                      className={`mt-1 font-serif text-sm font-bold leading-snug sm:text-base md:mt-1.5 md:text-lg ${
                         isSelected ? 'text-white' : 'text-[#1A1A1A]'
                       }`}
                     >
                       {pillar.title}
                     </h3>
                     <p
-                      className={`mt-2.5 text-sm leading-relaxed ${
+                      className={`mt-2 hidden text-xs leading-relaxed md:block ${
                         isSelected ? 'text-[#FAF9F6]/85' : 'text-[#52525B]'
                       }`}
                     >
@@ -340,59 +462,65 @@ export function HomePage({ onNavigate }: HomePageProps) {
                     </p>
                   </div>
 
+                  {/* Slim Animated Coastal Gold Progress Edge */}
                   {isSelected && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-[3px] bg-[#D99B26]"
-                    />
+                      className="absolute inset-x-0 bottom-0 h-[3px] bg-white/15"
+                    >
+                      <span
+                        style={{ transform: `scaleX(${fillScale})` }}
+                        className="block h-full w-full origin-left bg-[#D99B26] will-change-transform"
+                      />
+                    </span>
                   )}
                 </button>
               );
             })}
           </div>
 
-          {/* Active Ideology Detail Panel */}
+          {/* Smooth 400ms Crossfade & Glide Active Ideology Panel */}
           <div
             key={activeIdeology.id}
             role="tabpanel"
             aria-label={activeIdeology.title}
-            className="mt-6 animate-page-enter border border-[#E4E0D8] bg-white p-6 sm:p-10"
+            className="mt-4 animate-ideology-enter border border-[#E4E0D8] bg-white p-5 sm:p-8"
           >
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-10">
               <div className="lg:col-span-7">
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
                   Pillar {activeIdeology.indexLabel} · {activeIdeology.title}
                 </p>
-                <h3 className="mt-2 font-serif text-[clamp(1.5rem,2.8vw,2rem)] font-bold leading-snug text-[#1A1A1A]">
+                <h3 className="mt-1.5 font-serif text-[clamp(1.375rem,2.6vw,1.875rem)] font-bold leading-snug text-[#1A1A1A]">
                   {activeIdeology.detailHeadline}
                 </h3>
-                <p className="mt-3 text-[17px] leading-[1.68] text-[#52525B]">
+                <p className="mt-2.5 text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">
                   {activeIdeology.detailParagraph}
                 </p>
-                <div className="mt-6 border-t border-[#E4E0D8] pt-5">
+                <div className="mt-4 border-t border-[#E4E0D8] pt-4">
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
                     Proven Track Record
                   </p>
-                  <p className="mt-1.5 text-[16px] font-medium leading-relaxed text-[#1A1A1A]">
+                  <p className="mt-1 text-[15px] font-medium leading-relaxed text-[#1A1A1A] sm:text-[16px]">
                     {activeIdeology.provenPrecedent}
                   </p>
                 </div>
               </div>
 
-              <div className="flex flex-col justify-between border-t border-[#E4E0D8] pt-6 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+              <div className="flex flex-col justify-between border-t border-[#E4E0D8] pt-5 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
                     2027 Kilifi Priority Action
                   </p>
-                  <ul className="mt-4 space-y-3.5">
+                  <ul className="mt-3 space-y-2.5">
                     {activeIdeology.kilifiFocus.map((item) => (
                       <li
                         key={item}
-                        className="flex items-start gap-2.5 text-[16px] leading-relaxed text-[#1A1A1A]"
+                        className="flex items-start gap-2.5 text-[15px] leading-relaxed text-[#1A1A1A] sm:text-[16px]"
                       >
                         <span
                           aria-hidden="true"
-                          className="mt-2.5 h-1.5 w-1.5 shrink-0 bg-[#D99B26]"
+                          className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#D99B26]"
                         />
                         <span>{item}</span>
                       </li>
@@ -400,13 +528,13 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   </ul>
                 </div>
 
-                <div className="mt-7 flex flex-wrap items-center gap-4">
+                <div className="mt-5 flex flex-wrap items-center gap-3">
                   <button
                     type="button"
                     onClick={() =>
                       onNavigate('work', { pillarFilter: activeIdeology.targetFilter })
                     }
-                    className="inline-flex min-h-[48px] items-center gap-2 bg-[#5C1319] px-6 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#161618] whitespace-nowrap"
+                    className="inline-flex min-h-[48px] items-center gap-2 bg-[#5C1319] px-5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#161618] whitespace-nowrap"
                   >
                     <span>See Delivery Record</span>
                     <ArrowRight className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
@@ -432,11 +560,11 @@ export function HomePage({ onNavigate }: HomePageProps) {
       {/* 5. The Woman Behind the Leadership — Humanizing Milestones Strip on White (#FFFFFF) */}
       <section
         aria-label="The Woman Behind the Leadership"
-        className="border-b border-[#E4E0D8] bg-white py-16 sm:py-20"
+        className="border-b border-[#E4E0D8] bg-white py-12 md:py-16"
       >
-        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
-            <div className="flex flex-col gap-5 border-b border-[#E4E0D8] pb-8 md:flex-row md:items-end md:justify-between">
+            <div className="mb-6 flex flex-col gap-4 border-b border-[#E4E0D8] pb-5 md:mb-8 md:flex-row md:items-end md:justify-between md:pb-6">
               <div className="max-w-2xl">
                 <div className="flex items-center gap-3">
                   <span aria-hidden="true" className="h-[2px] w-10 bg-[#D99B26]" />
@@ -444,7 +572,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                     Who She Is
                   </p>
                 </div>
-                <h2 className="mt-3 font-serif text-[clamp(1.75rem,3.5vw,2.5rem)] font-bold leading-[1.14] tracking-tight text-[#1A1A1A] text-balance">
+                <h2 className="mt-2.5 font-serif text-[clamp(1.75rem,3.5vw,2.375rem)] font-bold leading-[1.14] tracking-tight text-[#1A1A1A] text-balance">
                   The Woman Behind the Leadership
                 </h2>
               </div>
@@ -460,38 +588,38 @@ export function HomePage({ onNavigate }: HomePageProps) {
             </div>
           </Reveal>
 
-          <div className="mt-10 grid grid-cols-1 gap-8 divide-y divide-[#E4E0D8] lg:grid-cols-3 lg:gap-10 lg:divide-x lg:divide-y-0">
+          <div className="grid grid-cols-1 gap-6 divide-y divide-[#E4E0D8] lg:grid-cols-3 lg:gap-8 lg:divide-x lg:divide-y-0">
             {HUMANIZING_MILESTONES.map((milestone, idx) => (
               <Reveal
                 key={milestone.title}
                 delay={idx * 120}
                 className={
                   idx === 0
-                    ? 'pt-2 lg:pt-0 lg:pr-6'
+                    ? 'pt-1 lg:pt-0 lg:pr-6'
                     : idx === 1
-                    ? 'pt-7 lg:px-6 lg:pt-0'
-                    : 'pt-7 lg:pl-6 lg:pt-0'
+                    ? 'pt-6 lg:px-6 lg:pt-0'
+                    : 'pt-6 lg:pl-6 lg:pt-0'
                 }
               >
                 <article className="group flex h-full flex-col justify-between">
                   <div>
                     <div className="flex items-center gap-3">
-                      <span className="font-serif text-xl font-bold tabular-nums text-[#D99B26]">
+                      <span className="font-serif text-lg font-bold tabular-nums text-[#D99B26]">
                         {milestone.index}
                       </span>
                       <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
                         {milestone.subtitle}
                       </span>
                     </div>
-                    <h3 className="mt-3 font-serif text-[22px] font-bold leading-snug text-[#1A1A1A] sm:text-[24px]">
+                    <h3 className="mt-2 font-serif text-[21px] font-bold leading-snug text-[#1A1A1A] sm:text-[22px]">
                       {milestone.title}
                     </h3>
-                    <p className="mt-3 text-[17px] leading-[1.65] text-[#52525B]">
+                    <p className="mt-2 text-[16px] leading-[1.62] text-[#52525B]">
                       {milestone.detail}
                     </p>
                   </div>
 
-                  <div className="mt-4">
+                  <div className="mt-3">
                     <button
                       type="button"
                       onClick={() =>
@@ -514,10 +642,10 @@ export function HomePage({ onNavigate }: HomePageProps) {
       </section>
 
       {/* 6. Streamlined Our Work & Impact 3-Pillar Summary on Warm Alabaster (#FAF9F6) */}
-      <section className="bg-[#FAF9F6] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <section className="bg-[#FAF9F6] py-12 md:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
-            <div className="flex flex-col gap-5 border-b border-[#E4E0D8] pb-8 md:flex-row md:items-end md:justify-between">
+            <div className="mb-6 flex flex-col gap-4 border-b border-[#E4E0D8] pb-5 md:mb-8 md:flex-row md:items-end md:justify-between md:pb-6">
               <div className="max-w-2xl">
                 <div className="flex items-center gap-3">
                   <span aria-hidden="true" className="h-[2px] w-10 bg-[#D99B26]" />
@@ -525,7 +653,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                     Our Work &amp; Impact
                   </p>
                 </div>
-                <h2 className="mt-3 font-serif text-[clamp(1.65rem,3.2vw,2.35rem)] font-bold leading-[1.15] tracking-tight text-[#1A1A1A] text-balance">
+                <h2 className="mt-2.5 font-serif text-[clamp(1.65rem,3.2vw,2.25rem)] font-bold leading-[1.15] tracking-tight text-[#1A1A1A] text-balance">
                   Where Values Turn Into Measurable Results
                 </h2>
               </div>
@@ -541,12 +669,12 @@ export function HomePage({ onNavigate }: HomePageProps) {
             </div>
           </Reveal>
 
-          <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-3 lg:gap-10">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3 lg:gap-10">
             {WORK_PILLARS.map((pillar, idx) => {
               const targetFilter = PILLAR_TO_FILTER[pillar.id] ?? 'all';
               return (
                 <Reveal key={pillar.id} delay={idx * 120}>
-                  <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-8 lg:border-b-0 lg:pb-0">
+                  <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-6 lg:border-b-0 lg:pb-0">
                     <div>
                       <div
                         className="cursor-pointer"
@@ -562,23 +690,23 @@ export function HomePage({ onNavigate }: HomePageProps) {
                         />
                       </div>
 
-                      <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
+                      <p className="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
                         {pillar.category} · <span className="tabular-nums">{pillar.timeframe}</span>
                       </p>
 
                       <h3
                         onClick={() => onNavigate('work', { pillarFilter: targetFilter })}
-                        className="mt-2 cursor-pointer font-serif text-[21px] font-bold leading-snug text-[#1A1A1A] transition-colors group-hover:text-[#5C1319]"
+                        className="mt-1.5 cursor-pointer font-serif text-[20px] font-bold leading-snug text-[#1A1A1A] transition-colors group-hover:text-[#5C1319] sm:text-[21px]"
                       >
                         {pillar.title}
                       </h3>
 
-                      <p className="mt-2.5 text-[16px] leading-[1.65] text-[#52525B]">
+                      <p className="mt-2 text-[16px] leading-[1.62] text-[#52525B]">
                         {pillar.summary}
                       </p>
                     </div>
 
-                    <div className="mt-4">
+                    <div className="mt-3">
                       <button
                         type="button"
                         onClick={() => onNavigate('work', { pillarFilter: targetFilter })}
@@ -600,10 +728,10 @@ export function HomePage({ onNavigate }: HomePageProps) {
       </section>
 
       {/* 7. Streamlined Highlights & Press Strip on Warm Coastal Sand (#F3EFEA) */}
-      <section className="border-t border-[#E4E0D8] bg-[#F3EFEA] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <section className="border-t border-[#E4E0D8] bg-[#F3EFEA] py-12 md:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
-            <div className="flex flex-col gap-5 border-b border-[#E4E0D8] pb-8 md:flex-row md:items-end md:justify-between">
+            <div className="mb-6 flex flex-col gap-4 border-b border-[#E4E0D8] pb-5 md:mb-8 md:flex-row md:items-end md:justify-between md:pb-6">
               <div className="max-w-2xl">
                 <div className="flex items-center gap-3">
                   <span aria-hidden="true" className="h-[2px] w-10 bg-[#D99B26]" />
@@ -611,7 +739,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                     Latest Press
                   </p>
                 </div>
-                <h2 className="mt-3 font-serif text-[clamp(1.65rem,3.2vw,2.35rem)] font-bold leading-[1.15] tracking-tight text-[#1A1A1A] text-balance">
+                <h2 className="mt-2.5 font-serif text-[clamp(1.65rem,3.2vw,2.25rem)] font-bold leading-[1.15] tracking-tight text-[#1A1A1A] text-balance">
                   Keynote Remarks &amp; National Coverage
                 </h2>
               </div>
@@ -627,10 +755,10 @@ export function HomePage({ onNavigate }: HomePageProps) {
             </div>
           </Reveal>
 
-          <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-3 lg:gap-10">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3 lg:gap-10">
             {topHighlights.map((article, idx) => (
               <Reveal key={article.id} delay={idx * 120}>
-                <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-8 lg:border-b-0 lg:pb-0">
+                <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-6 lg:border-b-0 lg:pb-0">
                   <div>
                     <div
                       className="cursor-pointer"
@@ -646,23 +774,23 @@ export function HomePage({ onNavigate }: HomePageProps) {
                       />
                     </div>
 
-                    <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
+                    <p className="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
                       {article.publication} · <span className="tabular-nums">{article.date}</span>
                     </p>
 
                     <h3
                       onClick={() => onNavigate('media')}
-                      className="mt-2 cursor-pointer font-serif text-[21px] font-bold leading-snug text-[#1A1A1A] transition-colors group-hover:text-[#5C1319]"
+                      className="mt-1.5 cursor-pointer font-serif text-[20px] font-bold leading-snug text-[#1A1A1A] transition-colors group-hover:text-[#5C1319] sm:text-[21px]"
                     >
                       {article.headline}
                     </h3>
 
-                    <p className="mt-2.5 text-[16px] leading-[1.65] text-[#52525B]">
+                    <p className="mt-2 text-[16px] leading-[1.62] text-[#52525B]">
                       {article.summary}
                     </p>
                   </div>
 
-                  <div className="mt-4">
+                  <div className="mt-3">
                     <button
                       type="button"
                       onClick={() => onNavigate('media')}

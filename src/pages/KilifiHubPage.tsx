@@ -182,11 +182,11 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
   return (
     <div>
       {/* Warm Coastal Sand Header Band */}
-      <section className="border-b border-[#E4E0D8] bg-[#F3EFEA] pt-8 pb-8 sm:pt-12 sm:pb-10">
-        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <section className="border-b border-[#E4E0D8] bg-[#F3EFEA] pt-6 pb-6 sm:pt-10 sm:pb-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav
             aria-label="Breadcrumb"
-            className="mb-6 flex items-center gap-2 text-xs font-medium text-[#52525B]"
+            className="mb-4 flex items-center gap-2 text-xs font-medium text-[#52525B]"
           >
             <button
               type="button"
@@ -199,17 +199,17 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
             <span className="font-semibold text-[#5C1319]">Kilifi Hub</span>
           </nav>
 
-          <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div className="max-w-3xl">
-              <div className="mb-3 h-[2px] w-10 bg-[#D99B26]" aria-hidden="true" />
+              <div className="mb-2.5 h-[2px] w-10 bg-[#D99B26]" aria-hidden="true" />
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
                 Constituent Services &amp; 2027 Vision Portal
               </p>
-              <h1 className="mt-2 font-serif text-[clamp(2rem,4.5vw,3.25rem)] font-bold leading-[1.1] tracking-tight text-[#1A1A1A] text-balance">
+              <h1 className="mt-2 font-serif text-[clamp(1.875rem,4.5vw,3.125rem)] font-bold leading-[1.1] tracking-tight text-[#1A1A1A] text-balance">
                 Serving Families Across All Seven Kilifi Sub-Counties
               </h1>
             </div>
-            <p className="max-w-md text-[17px] leading-[1.65] text-[#52525B]">
+            <p className="max-w-md text-[16px] leading-[1.62] text-[#52525B] sm:text-[17px]">
               Explore sub-county delivery, RSVP for upcoming town halls, prepare bursary or chama
               documents, and connect with our Malindi and Kilifi Town liaison desks.
             </p>
@@ -218,8 +218,8 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
       </section>
 
       {/* Quick-Action Modules on Pure White Surface */}
-      <section className="border-b border-[#E4E0D8] bg-white py-12 sm:py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <section className="border-b border-[#E4E0D8] bg-white py-12 md:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3 lg:gap-10">
             <Reveal delay={0}>
               <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-8 md:border-b-0 md:pb-0">
@@ -338,11 +338,11 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
       <section
         id="upcoming-town-halls"
         aria-label="Upcoming Kilifi Engagements and Town Halls"
-        className="border-b border-[#E4E0D8] bg-white py-14 sm:py-20 lg:py-24"
+        className="border-b border-[#E4E0D8] bg-white py-12 md:py-16"
       >
-        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
-            <div className="flex flex-col gap-5 border-b border-[#E4E0D8] pb-8 lg:flex-row lg:items-end lg:justify-between">
+            <div className="mb-6 flex flex-col gap-4 border-b border-[#E4E0D8] pb-5 md:mb-8 md:pb-6 lg:flex-row lg:items-end lg:justify-between">
               <div className="max-w-2xl">
                 <div className="flex items-center gap-3">
                   <span aria-hidden="true" className="h-[2px] w-10 bg-[#D99B26]" />
@@ -473,11 +473,11 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
       <section
         id="empowerment-readiness"
         aria-label="Interactive Student Bursary and Women Chama Readiness Guide"
-        className="border-b border-[#E4E0D8] bg-[#F3EFEA] py-14 sm:py-20 lg:py-24"
+        className="border-b border-[#E4E0D8] bg-[#F3EFEA] py-12 md:py-16"
       >
-        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
-            <div className="flex flex-col gap-5 border-b border-[#E4E0D8] pb-8 lg:flex-row lg:items-end lg:justify-between">
+            <div className="mb-6 flex flex-col gap-4 border-b border-[#E4E0D8] pb-5 md:mb-8 md:pb-6 lg:flex-row lg:items-end lg:justify-between">
               <div className="max-w-3xl">
                 <div className="flex items-center gap-3">
                   <span aria-hidden="true" className="h-[2px] w-10 bg-[#D99B26]" />
@@ -485,11 +485,11 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                     Interactive Application Readiness Guide
                   </p>
                 </div>
-                <h2 className="mt-3 font-serif text-[clamp(1.75rem,3.6vw,2.65rem)] font-bold leading-[1.12] tracking-tight text-[#1A1A1A] text-balance">
+                <h2 className="mt-2.5 font-serif text-[clamp(1.75rem,3.6vw,2.5rem)] font-bold leading-[1.12] tracking-tight text-[#1A1A1A] text-balance">
                   Student Bursary &amp; Tuinuke (*222#) Chama Checklist
                 </h2>
               </div>
-              <p className="max-w-md text-[17px] leading-[1.65] text-[#52525B]">
+              <p className="max-w-md text-[16px] leading-[1.62] text-[#52525B] sm:text-[17px]">
                 Check off each required document before visiting your ward desk or dialing *222# to
                 ensure zero processing delays.
               </p>
@@ -497,11 +497,11 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
           </Reveal>
 
           {/* Checklist Track Switcher */}
-          <div className="mt-8 flex flex-col gap-4 border-b border-[#E4E0D8] pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-6 flex flex-col gap-4 border-b border-[#E4E0D8] pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div
               role="tablist"
               aria-label="Choose readiness checklist track"
-              className="flex flex-wrap items-center gap-3"
+              className="flex flex-wrap items-center gap-2.5"
             >
               {READINESS_CHECKLISTS.map((track) => {
                 const isActive = track.id === activeTrack.id;
@@ -515,13 +515,13 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                       setActiveTrackId(track.id);
                       setChecklistCopied(false);
                     }}
-                    className={`relative inline-flex min-h-[48px] items-center px-5 text-xs font-semibold uppercase tracking-[0.12em] transition-colors whitespace-nowrap shrink-0 ${
+                    className={`relative inline-flex min-h-[48px] max-w-full items-center px-4 text-xs font-semibold uppercase tracking-[0.11em] transition-colors whitespace-nowrap truncate sm:px-5 ${
                       isActive
                         ? 'bg-[#5C1319] text-white'
                         : 'border border-[#E4E0D8] bg-[#FAF9F6] text-[#1A1A1A] hover:border-[#5C1319]'
                     }`}
                   >
-                    <span>{track.tabLabel}</span>
+                    <span className="truncate">{track.tabLabel}</span>
                     {isActive && (
                       <span
                         aria-hidden="true"
@@ -662,8 +662,8 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
       </section>
 
       {/* Liaison Offices & Official Channels on Warm Alabaster */}
-      <section id="liaison-offices" className="bg-[#FAF9F6] py-12 sm:py-16 lg:py-24">
-        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <section id="liaison-offices" className="bg-[#FAF9F6] py-12 md:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
             {LIAISON_OFFICES.map((office, idx) => (
               <Reveal key={office.name} delay={idx * 120} className="lg:col-span-4">

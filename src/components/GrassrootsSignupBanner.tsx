@@ -40,11 +40,11 @@ export function GrassrootsSignupBanner({
     <section
       id={sectionId}
       aria-label={heading}
-      className="bg-[#161618] py-16 text-[#FAF9F6] sm:py-20 lg:py-24"
+      className="bg-[#161618] py-14 text-[#FAF9F6] md:py-20"
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal>
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-16">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-12">
             <div className="lg:col-span-5">
               <div className="flex items-center gap-3">
                 <span aria-hidden="true" className="h-[2px] w-10 bg-[#D99B26]" />
