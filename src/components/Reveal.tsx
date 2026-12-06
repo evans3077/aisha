@@ -9,7 +9,7 @@ function prefersReducedMotion(): boolean {
 
 export function useReveal(
   threshold = 0.01,
-  rootMargin = '200px 0px 350px 0px'
+  rootMargin = '250px 0px 400px 0px'
 ) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState<boolean>(() => prefersReducedMotion());
@@ -22,17 +22,9 @@ export function useReveal(
     const el = ref.current;
     if (!el) return;
 
-    const checkPosition = () => {
-      const rect = el.getBoundingClientRect();
-      // Reveal if in viewport, within 350px below viewport, or already scrolled above
-      if (rect.top <= window.innerHeight + 350) {
-        setVisible(true);
-        return true;
-      }
-      return false;
-    };
-
-    if (checkPosition()) {
+    const rect = el.getBoundingClientRect();
+    if (rect.top <= window.innerHeight + 400) {
+      setVisible(true);
       return;
     }
 
@@ -41,19 +33,10 @@ export function useReveal(
       return;
     }
 
-    let rafId = 0;
-    const onScrollOrResize = () => {
-      if (rafId) return;
-      rafId = window.requestAnimationFrame(() => {
-        rafId = 0;
-        checkPosition();
-      });
-    };
-
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight + 350) {
+          if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight + 400) {
             setVisible(true);
             observer.disconnect();
             break;
@@ -64,14 +47,9 @@ export function useReveal(
     );
 
     observer.observe(el);
-    window.addEventListener('scroll', onScrollOrResize, { passive: true });
-    window.addEventListener('resize', onScrollOrResize, { passive: true });
 
     return () => {
       observer.disconnect();
-      window.removeEventListener('scroll', onScrollOrResize);
-      window.removeEventListener('resize', onScrollOrResize);
-      if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [threshold, rootMargin, visible]);
 
@@ -85,7 +63,7 @@ interface RevealProps {
 }
 
 export function Reveal({ children, delay = 0, className = '' }: RevealProps) {
-  const { ref, visible } = useReveal(0.01, '200px 0px 350px 0px');
+  const { ref, visible } = useReveal(0.01, '250px 0px 400px 0px');
 
   return (
     <div
@@ -113,11 +91,11 @@ interface ParallaxFrameProps {
 
 export function ParallaxFrame({
   children,
-  range = 18,
+  range = 14,
   className = '',
 }: ParallaxFrameProps) {
   const frameRef = useRef<HTMLDivElement | null>(null);
-  const [offsetY, setOffsetY] = useState(0);
+  const innerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (prefersReducedMotion()) return;
@@ -126,22 +104,33 @@ export function ParallaxFrame({
 
     const updateParallax = () => {
       rafId = 0;
+      const inner = innerRef.current;
+      const outer = frameRef.current;
+      if (!inner || !outer) return;
+
       if (window.innerWidth < 768) {
-        setOffsetY(0);
+        if (inner.style.transform) {
+          inner.style.transform = '';
+          inner.style.willChange = '';
+        }
         return;
       }
 
-      const el = frameRef.current;
-      if (!el) return;
+      const rect = outer.getBoundingClientRect();
+      // Skip DOM transform writes when far outside viewport
+      if (rect.bottom < -120 || rect.top > window.innerHeight + 120) {
+        return;
+      }
 
-      const rect = el.getBoundingClientRect();
       const viewportCenter = window.innerHeight / 2;
       const elCenter = rect.top + rect.height / 2;
       const normalized = Math.max(
         -1,
         Math.min(1, (elCenter - viewportCenter) / (window.innerHeight * 0.75))
       );
-      setOffsetY(Number((normalized * range).toFixed(2)));
+      const offsetY = Number((normalized * range).toFixed(1));
+      inner.style.willChange = 'transform';
+      inner.style.transform = `translate3d(0, ${offsetY}px, 0)`;
     };
 
     const handleScroll = () => {
@@ -165,14 +154,7 @@ export function ParallaxFrame({
 
   return (
     <div ref={frameRef} className={className}>
-      <div
-        style={{
-          transform: offsetY === 0 ? undefined : `translate3d(0, ${offsetY}px, 0)`,
-          willChange: offsetY === 0 ? undefined : 'transform',
-        }}
-      >
-        {children}
-      </div>
+      <div ref={innerRef}>{children}</div>
     </div>
   );
 }

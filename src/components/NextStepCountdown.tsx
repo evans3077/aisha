@@ -14,7 +14,7 @@ interface NextStepCountdownProps {
 
 const RING_RADIUS = 16;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-const TICK_INTERVAL_MS = 100;
+const TICK_INTERVAL_MS = 200;
 
 export function NextStepCountdown({
   eyebrow = 'Up Next',
@@ -27,6 +27,8 @@ export function NextStepCountdown({
   scrollContainerRef,
 }: NextStepCountdownProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const ringCircleRef = useRef<SVGCircleElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
   const onContinueRef = useRef(onContinue);
   onContinueRef.current = onContinue;
 
@@ -35,66 +37,80 @@ export function NextStepCountdown({
 
   const [inView, setInView] = useState(false);
   const [manualPaused, setManualPaused] = useState(false);
+  // Explicit override when user clicks "Resume" so pointer hover/focus/footer proximity doesn't block resuming
+  const [userResumedActive, setUserResumedActive] = useState(false);
 
   // Reader-aware automatic pause states
   const [hoverPaused, setHoverPaused] = useState(false);
   const [focusPaused, setFocusPaused] = useState(false);
   const [touchPaused, setTouchPaused] = useState(false);
   const [scrollingPaused, setScrollingPaused] = useState(false);
-  const [footerInView, setFooterInView] = useState(false);
-  const [footerInteracting, setFooterInteracting] = useState(false);
+  const [footerPaused, setFooterPaused] = useState(false);
   const [formInputActive, setFormInputActive] = useState(false);
-  const [modalOpen, setModalOpen] = useState(false);
   const [tabHidden, setTabHidden] = useState(
     () => typeof document !== 'undefined' && document.hidden
   );
 
-  const [graceElapsedMs, setGraceElapsedMs] = useState(0);
-  const [elapsedMs, setElapsedMs] = useState(0);
+  // Display seconds in state (updates at most once per second instead of 10x/sec)
+  const [secondsLeft, setSecondsLeft] = useState(durationSeconds);
+  const [inGracePeriod, setInGracePeriod] = useState(true);
 
-  const hasBeenSeenRef = useRef(false);
+  const graceElapsedRef = useRef(0);
+  const elapsedRef = useRef(0);
   const triggeredRef = useRef(false);
   const touchTimerRef = useRef<number | undefined>(undefined);
   const scrollTimerRef = useRef<number | undefined>(undefined);
 
-  // Reset countdown whenever target chapter/article/page changes
+  const syncVisualProgress = (currentElapsedMs: number) => {
+    const progress = Math.max(0, Math.min(1, currentElapsedMs / durationMs));
+    if (ringCircleRef.current) {
+      ringCircleRef.current.style.strokeDashoffset = String(
+        RING_CIRCUMFERENCE * (1 - progress)
+      );
+    }
+    if (progressBarRef.current) {
+      progressBarRef.current.style.transform = `scaleX(${progress})`;
+    }
+  };
+
+  // Reset countdown cleanly whenever target page/chapter changes
   useEffect(() => {
-    setInView(false);
-    setGraceElapsedMs(0);
-    setElapsedMs(0);
+    graceElapsedRef.current = 0;
+    elapsedRef.current = 0;
+    triggeredRef.current = false;
+    setSecondsLeft(durationSeconds);
+    setInGracePeriod(true);
     setManualPaused(false);
+    setUserResumedActive(false);
     setHoverPaused(false);
     setFocusPaused(false);
     setTouchPaused(false);
-    hasBeenSeenRef.current = false;
-    triggeredRef.current = false;
-  }, [resetKey, targetTitle]);
+    setFooterPaused(false);
+    syncVisualProgress(0);
+  }, [resetKey, targetTitle, durationSeconds]);
 
-  // Observe countdown container visibility; pause if visitor scrolls back up away from it
+  // Observe whether banner is visible in viewport without hijacking manualPaused
   useEffect(() => {
     const el = containerRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
         if (!entry) return;
-
-        if (entry.isIntersecting) {
-          hasBeenSeenRef.current = true;
-          setInView(true);
-        } else {
-          setInView(false);
-          // Reset arrival grace period whenever visitor leaves and later returns
-          setGraceElapsedMs(0);
-          if (hasBeenSeenRef.current) {
-            setManualPaused(true);
-          }
+        setInView(entry.isIntersecting);
+        if (!entry.isIntersecting) {
+          graceElapsedRef.current = 0;
+          setInGracePeriod(true);
+          setUserResumedActive(false);
         }
       },
       {
         root: scrollContainerRef?.current ?? null,
-        threshold: 0.15,
+        threshold: 0.1,
       }
     );
 
@@ -102,84 +118,93 @@ export function NextStepCountdown({
     return () => observer.disconnect();
   }, [scrollContainerRef, resetKey]);
 
-  // Observe page footer (when in main page flow) so visitors reading/exploring footer are never pulled away
+  // Observe page footer: pause only when user is actively browsing inside footer or scrolled well into it
   useEffect(() => {
     if (scrollContainerRef || typeof document === 'undefined') {
-      setFooterInView(false);
-      setFooterInteracting(false);
+      setFooterPaused(false);
       return;
     }
 
     const footerEl = document.querySelector('footer');
     if (!footerEl) return;
 
-    const checkFooterVisibility = () => {
+    let rafId = 0;
+    let pointerInsideFooter = false;
+
+    const evaluateFooter = () => {
+      rafId = 0;
       const rect = footerEl.getBoundingClientRect();
-      const visible = rect.top < window.innerHeight - 20 && rect.bottom > 0;
-      setFooterInView(visible);
+      // Only pause from scroll position when footer covers a substantial lower portion of viewport (>35%)
+      const scrolledDeepIntoFooter =
+        rect.top < window.innerHeight * 0.65 && rect.bottom > 0;
+      setFooterPaused(pointerInsideFooter || scrolledDeepIntoFooter);
     };
 
-    let footerObserver: IntersectionObserver | undefined;
-    if (typeof IntersectionObserver !== 'undefined') {
-      footerObserver = new IntersectionObserver(
-        (entries) => {
-          const entry = entries[0];
-          if (!entry) return;
-          setFooterInView(entry.isIntersecting);
-        },
-        { threshold: 0.02 }
-      );
-      footerObserver.observe(footerEl);
-    }
-
-    const onFooterEnter = () => setFooterInteracting(true);
-    const onFooterLeave = () => setFooterInteracting(false);
-    const onFooterFocusIn = () => setFooterInteracting(true);
-    const onFooterFocusOut = (e: FocusEvent) => {
-      if (!footerEl.contains(e.relatedTarget as Node | null)) {
-        setFooterInteracting(false);
+    const scheduleEval = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(evaluateFooter);
       }
     };
-    const onFooterTouch = () => {
-      setFooterInteracting(true);
-      if (touchTimerRef.current) window.clearTimeout(touchTimerRef.current);
-      touchTimerRef.current = window.setTimeout(() => {
-        setFooterInteracting(false);
-      }, 4000);
+
+    const onFooterEnter = () => {
+      pointerInsideFooter = true;
+      setUserResumedActive(false);
+      setFooterPaused(true);
+    };
+    const onFooterLeave = () => {
+      pointerInsideFooter = false;
+      scheduleEval();
+    };
+    const onFooterFocusIn = () => {
+      pointerInsideFooter = true;
+      setUserResumedActive(false);
+      setFooterPaused(true);
+    };
+    const onFooterFocusOut = (e: FocusEvent) => {
+      if (!footerEl.contains(e.relatedTarget as Node | null)) {
+        pointerInsideFooter = false;
+        scheduleEval();
+      }
     };
 
-    checkFooterVisibility();
+    evaluateFooter();
     footerEl.addEventListener('mouseenter', onFooterEnter);
     footerEl.addEventListener('mouseleave', onFooterLeave);
     footerEl.addEventListener('focusin', onFooterFocusIn);
     footerEl.addEventListener('focusout', onFooterFocusOut);
-    footerEl.addEventListener('touchstart', onFooterTouch, { passive: true });
-    window.addEventListener('scroll', checkFooterVisibility, { passive: true });
+    window.addEventListener('scroll', scheduleEval, { passive: true });
+    window.addEventListener('resize', scheduleEval, { passive: true });
 
     return () => {
-      footerObserver?.disconnect();
+      if (rafId) window.cancelAnimationFrame(rafId);
       footerEl.removeEventListener('mouseenter', onFooterEnter);
       footerEl.removeEventListener('mouseleave', onFooterLeave);
       footerEl.removeEventListener('focusin', onFooterFocusIn);
       footerEl.removeEventListener('focusout', onFooterFocusOut);
-      footerEl.removeEventListener('touchstart', onFooterTouch);
-      window.removeEventListener('scroll', checkFooterVisibility);
+      window.removeEventListener('scroll', scheduleEval);
+      window.removeEventListener('resize', scheduleEval);
     };
   }, [scrollContainerRef, resetKey]);
 
-  // Pause during active scrolling, touch interaction, form input focus, modals, or hidden tab
+  // Pause during active scrolling, touch move, form input focus, or hidden tab (zero MutationObserver!)
   useEffect(() => {
     const scrollTarget: HTMLElement | Window =
       scrollContainerRef?.current ?? window;
 
+    let scrollRaf = 0;
     const handleScrollActivity = () => {
-      setScrollingPaused(true);
+      if (!scrollRaf) {
+        scrollRaf = window.requestAnimationFrame(() => {
+          scrollRaf = 0;
+          setScrollingPaused((prev) => (prev ? prev : true));
+        });
+      }
       if (scrollTimerRef.current) {
         window.clearTimeout(scrollTimerRef.current);
       }
       scrollTimerRef.current = window.setTimeout(() => {
         setScrollingPaused(false);
-      }, 1200);
+      }, 900);
     };
 
     const handleTouchActivity = () => {
@@ -189,87 +214,110 @@ export function NextStepCountdown({
       }
       touchTimerRef.current = window.setTimeout(() => {
         setTouchPaused(false);
-      }, 2200);
+      }, 2000);
     };
 
     const handleVisibility = () => {
       setTabHidden(document.hidden);
     };
 
-    const syncInputAndModal = () => {
+    const syncInputFocus = () => {
       const activeTag = document.activeElement?.tagName;
       setFormInputActive(
         activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT'
       );
-      if (!scrollContainerRef) {
-        setModalOpen(Boolean(document.querySelector('[aria-modal="true"]')));
-      }
     };
 
-    syncInputAndModal();
-
+    syncInputFocus();
     scrollTarget.addEventListener('scroll', handleScrollActivity, { passive: true });
     scrollTarget.addEventListener('touchmove', handleTouchActivity, { passive: true });
     document.addEventListener('visibilitychange', handleVisibility);
-    document.addEventListener('focusin', syncInputAndModal);
-    document.addEventListener('focusout', syncInputAndModal);
-
-    let observer: MutationObserver | undefined;
-    if (!scrollContainerRef && typeof MutationObserver !== 'undefined') {
-      observer = new MutationObserver(syncInputAndModal);
-      observer.observe(document.body, { childList: true, subtree: true });
-    }
+    document.addEventListener('focusin', syncInputFocus);
+    document.addEventListener('focusout', syncInputFocus);
 
     return () => {
       scrollTarget.removeEventListener('scroll', handleScrollActivity);
       scrollTarget.removeEventListener('touchmove', handleTouchActivity);
       document.removeEventListener('visibilitychange', handleVisibility);
-      document.removeEventListener('focusin', syncInputAndModal);
-      document.removeEventListener('focusout', syncInputAndModal);
-      observer?.disconnect();
+      document.removeEventListener('focusin', syncInputFocus);
+      document.removeEventListener('focusout', syncInputFocus);
+      if (scrollRaf) window.cancelAnimationFrame(scrollRaf);
       if (scrollTimerRef.current) window.clearTimeout(scrollTimerRef.current);
       if (touchTimerRef.current) window.clearTimeout(touchTimerRef.current);
     };
   }, [scrollContainerRef]);
 
-  const isFooterPaused = footerInView || footerInteracting;
-  const isInteractionPaused =
-    hoverPaused || focusPaused || touchPaused || scrollingPaused || formInputActive || modalOpen;
-  const isPaused = manualPaused || isFooterPaused || isInteractionPaused || tabHidden;
-  const isInGracePeriod = inView && !isPaused && graceElapsedMs < graceMs;
+  const modalPresentNow =
+    !scrollContainerRef &&
+    typeof document !== 'undefined' &&
+    Boolean(document.querySelector('[aria-modal="true"]'));
 
-  // Smart reader-aware countdown ticker (respects arrival grace period + all auto-pauses)
+  const isAmbientPaused =
+    !userResumedActive &&
+    (hoverPaused || focusPaused || touchPaused || scrollingPaused || footerPaused);
+
+  const isPaused =
+    manualPaused || isAmbientPaused || formInputActive || modalPresentNow || tabHidden;
+
+  // Smart reader-aware countdown ticker: smooth ref-based bar/ring + 1Hz integer React updates
   useEffect(() => {
     if (!inView || isPaused || triggeredRef.current) return;
 
     let lastTime = performance.now();
     const intervalId = window.setInterval(() => {
+      // Bail safely if a modal opened while banner is mounted
+      if (
+        !scrollContainerRef &&
+        typeof document !== 'undefined' &&
+        document.querySelector('[aria-modal="true"]')
+      ) {
+        return;
+      }
+
       const now = performance.now();
       const delta = now - lastTime;
       lastTime = now;
 
-      if (graceElapsedMs < graceMs) {
-        setGraceElapsedMs((prev) => Math.min(graceMs, prev + delta));
+      if (graceElapsedRef.current < graceMs) {
+        graceElapsedRef.current = Math.min(graceMs, graceElapsedRef.current + delta);
+        if (graceElapsedRef.current >= graceMs) {
+          setInGracePeriod(false);
+        }
         return;
       }
 
-      setElapsedMs((prev) => {
-        const next = Math.min(durationMs, prev + delta);
-        if (next >= durationMs && !triggeredRef.current) {
-          triggeredRef.current = true;
-          onContinueRef.current();
-        }
-        return next;
-      });
+      const nextElapsed = Math.min(durationMs, elapsedRef.current + delta);
+      elapsedRef.current = nextElapsed;
+      syncVisualProgress(nextElapsed);
+
+      const nextSeconds = Math.max(0, Math.ceil((durationMs - nextElapsed) / 1000));
+      setSecondsLeft((prev) => (prev === nextSeconds ? prev : nextSeconds));
+
+      if (nextElapsed >= durationMs && !triggeredRef.current) {
+        triggeredRef.current = true;
+        onContinueRef.current();
+      }
     }, TICK_INTERVAL_MS);
 
     return () => window.clearInterval(intervalId);
-  }, [inView, isPaused, graceElapsedMs < graceMs, graceMs, durationMs, resetKey]);
+  }, [inView, isPaused, graceMs, durationMs, scrollContainerRef, resetKey]);
 
-  const progress = Math.max(0, Math.min(1, elapsedMs / durationMs));
-  const secondsLeft = Math.max(0, Math.ceil((durationMs - elapsedMs) / 1000));
-  const graceSecondsLeft = Math.max(1, Math.ceil((graceMs - graceElapsedMs) / 1000));
-  const strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress);
+  const handleTogglePause = () => {
+    if (manualPaused || isAmbientPaused) {
+      // User explicitly wants to resume right now: skip grace period and override hover/focus/footer edge pauses
+      graceElapsedRef.current = graceMs;
+      setInGracePeriod(false);
+      setManualPaused(false);
+      setHoverPaused(false);
+      setFocusPaused(false);
+      setTouchPaused(false);
+      setFooterPaused(false);
+      setUserResumedActive(true);
+    } else {
+      setUserResumedActive(false);
+      setManualPaused(true);
+    }
+  };
 
   const handleContinueNow = () => {
     if (triggeredRef.current) return;
@@ -278,26 +326,29 @@ export function NextStepCountdown({
   };
 
   const handleTouchBanner = () => {
+    if (userResumedActive) return;
     setTouchPaused(true);
     if (touchTimerRef.current) window.clearTimeout(touchTimerRef.current);
     touchTimerRef.current = window.setTimeout(() => {
       setTouchPaused(false);
-    }, 3500);
+    }, 3000);
   };
+
+  const showResumeControl = manualPaused || isAmbientPaused;
 
   const getStatusHeadline = (isCompact: boolean) => {
     if (manualPaused) {
       return isCompact ? `Paused · ${targetTitle}` : `Paused · Next: ${targetTitle}`;
     }
-    if (isFooterPaused) {
+    if (footerPaused && !userResumedActive) {
       return isCompact ? `Paused · ${targetTitle}` : 'Paused while browsing footer';
     }
-    if (isInteractionPaused || tabHidden) {
+    if (isAmbientPaused || formInputActive || tabHidden) {
       return isCompact ? `Paused · ${targetTitle}` : `Paused · Reading (${targetTitle})`;
     }
-    if (isInGracePeriod) {
+    if (inGracePeriod && !userResumedActive) {
       return isCompact
-        ? `Next: ${targetTitle} (${graceSecondsLeft}s)`
+        ? `Next: ${targetTitle} (${secondsLeft}s)`
         : `Next · ${targetTitle} in ${secondsLeft}s`;
     }
     return isCompact
@@ -306,9 +357,16 @@ export function NextStepCountdown({
   };
 
   const containerInteractionProps = {
-    onMouseEnter: () => setHoverPaused(true),
-    onMouseLeave: () => setHoverPaused(false),
-    onFocusCapture: () => setFocusPaused(true),
+    onMouseEnter: () => {
+      if (!userResumedActive) setHoverPaused(true);
+    },
+    onMouseLeave: () => {
+      setHoverPaused(false);
+      setUserResumedActive(false);
+    },
+    onFocusCapture: () => {
+      if (!userResumedActive) setFocusPaused(true);
+    },
     onBlurCapture: (e: React.FocusEvent<HTMLDivElement>) => {
       if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
         setFocusPaused(false);
@@ -341,6 +399,7 @@ export function NextStepCountdown({
                   strokeWidth="2.5"
                 />
                 <circle
+                  ref={ringCircleRef}
                   cx="20"
                   cy="20"
                   r={RING_RADIUS}
@@ -349,8 +408,8 @@ export function NextStepCountdown({
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeDasharray={RING_CIRCUMFERENCE}
-                  strokeDashoffset={strokeDashoffset}
-                  className="transition-[stroke-dashoffset] duration-150 ease-linear"
+                  strokeDashoffset={RING_CIRCUMFERENCE}
+                  className="transition-[stroke-dashoffset] duration-200 ease-linear"
                 />
               </svg>
               <span className="absolute text-[11px] font-bold tabular-nums text-[#EAB34B]">
@@ -374,10 +433,10 @@ export function NextStepCountdown({
           >
             <button
               type="button"
-              onClick={() => setManualPaused((p) => !p)}
+              onClick={handleTogglePause}
               className="inline-flex min-h-[48px] items-center justify-center gap-1.5 border border-[#FAF9F6]/40 px-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#FAF9F6] transition-colors hover:border-[#D99B26] hover:text-[#EAB34B] whitespace-nowrap"
             >
-              {manualPaused ? (
+              {showResumeControl ? (
                 <>
                   <Play className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Resume</span>
@@ -407,8 +466,9 @@ export function NextStepCountdown({
           className="absolute inset-x-0 bottom-0 h-[3px] bg-white/15"
         >
           <div
-            style={{ transform: `scaleX(${progress})` }}
-            className="h-full w-full origin-left bg-[#D99B26] transition-transform duration-150 ease-linear will-change-transform"
+            ref={progressBarRef}
+            style={{ transform: 'scaleX(0)' }}
+            className="h-full w-full origin-left bg-[#D99B26] transition-transform duration-200 ease-linear will-change-transform"
           />
         </div>
       </div>
@@ -440,6 +500,7 @@ export function NextStepCountdown({
                   strokeWidth="2.5"
                 />
                 <circle
+                  ref={ringCircleRef}
                   cx="20"
                   cy="20"
                   r={RING_RADIUS}
@@ -448,8 +509,8 @@ export function NextStepCountdown({
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeDasharray={RING_CIRCUMFERENCE}
-                  strokeDashoffset={strokeDashoffset}
-                  className="transition-[stroke-dashoffset] duration-150 ease-linear"
+                  strokeDashoffset={RING_CIRCUMFERENCE}
+                  className="transition-[stroke-dashoffset] duration-200 ease-linear"
                 />
               </svg>
               <span className="absolute text-xs font-bold tabular-nums text-[#EAB34B]">
@@ -473,10 +534,10 @@ export function NextStepCountdown({
           >
             <button
               type="button"
-              onClick={() => setManualPaused((p) => !p)}
+              onClick={handleTogglePause}
               className="inline-flex min-h-[48px] items-center justify-center gap-2 border border-[#FAF9F6]/40 px-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#FAF9F6] transition-colors hover:border-[#D99B26] hover:text-[#EAB34B] whitespace-nowrap sm:px-5"
             >
-              {manualPaused ? (
+              {showResumeControl ? (
                 <>
                   <Play className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Resume</span>
@@ -507,8 +568,9 @@ export function NextStepCountdown({
         className="absolute inset-x-0 bottom-0 h-[3px] bg-white/15"
       >
         <div
-          style={{ transform: `scaleX(${progress})` }}
-          className="h-full w-full origin-left bg-[#D99B26] transition-transform duration-150 ease-linear will-change-transform"
+          ref={progressBarRef}
+          style={{ transform: 'scaleX(0)' }}
+          className="h-full w-full origin-left bg-[#D99B26] transition-transform duration-200 ease-linear will-change-transform"
         />
       </div>
     </div>

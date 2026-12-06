@@ -1,6 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ImageOff } from 'lucide-react';
-import { useReveal } from './Reveal';
 
 interface EditorialImageProps {
   src: string;
@@ -27,28 +26,40 @@ export function EditorialImage({
   zoomOnHover = false,
   curtainReveal = true,
 }: EditorialImageProps) {
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const [hasError, setHasError] = useState(false);
-  const { ref, visible } = useReveal(0.01, '200px 0px 350px 0px');
+  const [loaded, setLoaded] = useState(priority);
+
+  useEffect(() => {
+    setHasError(false);
+    if (priority || imgRef.current?.complete) {
+      setLoaded(true);
+    } else {
+      setLoaded(false);
+    }
+  }, [src, priority]);
 
   return (
-    <figure ref={ref} className="w-full">
+    <figure className="w-full">
       <div
         className={`relative w-full overflow-hidden border border-[#E4E0D8] bg-[#F3EFEA] ${radiusClass} ${aspectClass}`}
       >
         {!hasError ? (
           <img
+            ref={imgRef}
             src={src}
             alt={alt}
             referrerPolicy="no-referrer"
             loading={priority ? 'eager' : 'lazy'}
             decoding="async"
+            onLoad={() => setLoaded(true)}
             onError={() => setHasError(true)}
             style={
-              curtainReveal
+              curtainReveal && !priority
                 ? {
-                    opacity: visible ? 1 : 0,
+                    opacity: loaded ? 1 : 0,
                     transitionProperty: 'opacity, transform',
-                    transitionDuration: '280ms',
+                    transitionDuration: '240ms',
                     transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
                   }
                 : undefined

@@ -31,9 +31,9 @@ export function Navbar({
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [workMenuOpen, setWorkMenuOpen] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [navHidden, setNavHidden] = useState(false);
-  const [modalOpen, setModalOpen] = useState(false);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
+  const navHiddenRef = useRef(false);
   const lastScrollYRef = useRef(0);
   const idleTimerRef = useRef<number | undefined>(undefined);
 
@@ -42,14 +42,15 @@ export function Navbar({
 
     const computeProgress = () => {
       rafId = 0;
+      const bar = progressBarRef.current;
+      if (!bar) return;
       const docHeight =
         document.documentElement.scrollHeight - window.innerHeight;
-      if (docHeight <= 0) {
-        setScrollProgress(0);
-        return;
-      }
-      const next = Math.max(0, Math.min(1, window.scrollY / docHeight));
-      setScrollProgress(next);
+      const next =
+        docHeight <= 0
+          ? 0
+          : Math.max(0, Math.min(1, window.scrollY / docHeight));
+      bar.style.transform = `scaleX(${next})`;
     };
 
     const handleScroll = () => {
@@ -62,16 +63,9 @@ export function Navbar({
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleScroll, { passive: true });
 
-    let resizeObserver: ResizeObserver | undefined;
-    if (typeof ResizeObserver !== 'undefined') {
-      resizeObserver = new ResizeObserver(handleScroll);
-      resizeObserver.observe(document.body);
-    }
-
     return () => {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
-      resizeObserver?.disconnect();
       if (rafId) {
         window.cancelAnimationFrame(rafId);
       }
@@ -89,31 +83,21 @@ export function Navbar({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileOpen]);
 
-  // Detect any open modal/drawer anywhere in the app so the nav stays visible while dialogs are open
-  useEffect(() => {
-    const syncModalState = () => {
-      setModalOpen(Boolean(document.querySelector('[aria-modal="true"]')));
-    };
-
-    syncModalState();
-
-    if (typeof MutationObserver === 'undefined') return;
-    const observer = new MutationObserver(syncModalState);
-    observer.observe(document.body, { childList: true, subtree: true });
-    return () => observer.disconnect();
-  }, []);
-
   // Always reveal navbar when changing pages
   useEffect(() => {
+    navHiddenRef.current = false;
     setNavHidden(false);
     lastScrollYRef.current = typeof window !== 'undefined' ? Math.max(0, window.scrollY) : 0;
   }, [currentPage]);
 
-  // Smart auto-hiding navbar: hides on scroll down > 80px, reveals on scroll up, < 80px, or 650ms idle stop
+  // Smart auto-hiding navbar: throttled via rAF and guards redundant state writes
   useEffect(() => {
-    const keepVisible = forceVisible || modalOpen || mobileOpen || workMenuOpen;
+    const keepVisible = forceVisible || mobileOpen || workMenuOpen;
     if (keepVisible) {
-      setNavHidden(false);
+      if (navHiddenRef.current) {
+        navHiddenRef.current = false;
+        setNavHidden(false);
+      }
       if (idleTimerRef.current) {
         window.clearTimeout(idleTimerRef.current);
         idleTimerRef.current = undefined;
@@ -122,39 +106,57 @@ export function Navbar({
     }
 
     lastScrollYRef.current = Math.max(0, window.scrollY);
+    let scrollRaf = 0;
 
-    const handleNavScroll = () => {
+    const processScroll = () => {
+      scrollRaf = 0;
+      const anyModalOpen = Boolean(document.querySelector('[aria-modal="true"]'));
       const currentY = Math.max(0, window.scrollY);
       const deltaY = currentY - lastScrollYRef.current;
       lastScrollYRef.current = currentY;
 
+      let nextHidden = navHiddenRef.current;
+      if (anyModalOpen || currentY < 80) {
+        nextHidden = false;
+      } else if (deltaY > 4) {
+        nextHidden = true;
+      } else if (deltaY < -2) {
+        nextHidden = false;
+      }
+
+      if (nextHidden !== navHiddenRef.current) {
+        navHiddenRef.current = nextHidden;
+        setNavHidden(nextHidden);
+      }
+
       if (idleTimerRef.current) {
         window.clearTimeout(idleTimerRef.current);
       }
-
-      if (currentY < 80) {
-        setNavHidden(false);
-      } else if (deltaY > 4) {
-        setNavHidden(true);
-      } else if (deltaY < -2) {
-        setNavHidden(false);
-      }
-
       idleTimerRef.current = window.setTimeout(() => {
-        setNavHidden(false);
+        if (navHiddenRef.current) {
+          navHiddenRef.current = false;
+          setNavHidden(false);
+        }
         idleTimerRef.current = undefined;
       }, 650);
+    };
+
+    const handleNavScroll = () => {
+      if (!scrollRaf) {
+        scrollRaf = window.requestAnimationFrame(processScroll);
+      }
     };
 
     window.addEventListener('scroll', handleNavScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', handleNavScroll);
+      if (scrollRaf) window.cancelAnimationFrame(scrollRaf);
       if (idleTimerRef.current) {
         window.clearTimeout(idleTimerRef.current);
         idleTimerRef.current = undefined;
       }
     };
-  }, [forceVisible, modalOpen, mobileOpen, workMenuOpen]);
+  }, [forceVisible, mobileOpen, workMenuOpen]);
 
   const handleNav = (
     page: PageId,
@@ -166,6 +168,7 @@ export function Navbar({
   ) => {
     setMobileOpen(false);
     setWorkMenuOpen(false);
+    navHiddenRef.current = false;
     setNavHidden(false);
     onNavigate(page, options);
   };
@@ -198,7 +201,7 @@ export function Navbar({
         : 'text-[#52525B] hover:text-[#1A1A1A]'
     }`;
 
-  const isHeaderHidden = navHidden && !forceVisible && !modalOpen && !mobileOpen && !workMenuOpen;
+  const isHeaderHidden = navHidden && !forceVisible && !mobileOpen && !workMenuOpen;
 
   return (
     <>
@@ -208,7 +211,8 @@ export function Navbar({
         className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px] bg-transparent"
       >
         <div
-          style={{ transform: `scaleX(${scrollProgress})` }}
+          ref={progressBarRef}
+          style={{ transform: 'scaleX(0)' }}
           className="h-full w-full origin-left bg-[#D99B26] transition-transform duration-75 ease-out will-change-transform motion-reduce:transition-none"
         />
       </div>

@@ -54,21 +54,32 @@ export function BiographyPage({
     activeIndex < BIOGRAPHY_CHAPTERS.length - 1 ? BIOGRAPHY_CHAPTERS[activeIndex + 1] : null;
 
   useEffect(() => {
+    let rafId = 0;
+
     const computeChapterProgress = () => {
+      rafId = 0;
       const el = chapterSectionRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const totalScrollable = Math.max(1, el.offsetHeight - window.innerHeight * 0.65);
       const passed = Math.max(0, -rect.top + window.innerHeight * 0.25);
-      setChapterProgress(Math.max(0, Math.min(100, Math.round((passed / totalScrollable) * 100))));
+      const next = Math.max(0, Math.min(100, Math.round((passed / totalScrollable) * 100)));
+      setChapterProgress((prev) => (prev === next ? prev : next));
+    };
+
+    const onScrollOrResize = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(computeChapterProgress);
+      }
     };
 
     computeChapterProgress();
-    window.addEventListener('scroll', computeChapterProgress, { passive: true });
-    window.addEventListener('resize', computeChapterProgress, { passive: true });
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
     return () => {
-      window.removeEventListener('scroll', computeChapterProgress);
-      window.removeEventListener('resize', computeChapterProgress);
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+      if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [activeChapter.id]);
 
