@@ -30,7 +30,7 @@ export function EditorialImage({
             referrerPolicy="no-referrer"
             loading={priority ? 'eager' : 'lazy'}
             onError={() => setHasError(true)}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover object-top"
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#EBE6DF] to-[#D6CEBE]/60 p-6 text-center text-[#57534E]">

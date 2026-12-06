@@ -195,6 +195,20 @@ export function SectorDossierSection() {
                         caption={dossier.image.caption}
                       />
 
+                      {dossier.secondaryImages && dossier.secondaryImages.length > 0 && (
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                          {dossier.secondaryImages.map((img) => (
+                            <EditorialImage
+                              key={img.assetFilename}
+                              src={img.src}
+                              alt={img.alt}
+                              caption={img.caption}
+                              aspectClass="aspect-[4/3]"
+                            />
+                          ))}
+                        </div>
+                      )}
+
                       <div className="border border-[#D6CEBE] bg-[#F2EDE4] p-5">
                         <h4 className="border-b border-[#D6CEBE] pb-2.5 text-xs font-semibold tracking-widest uppercase text-[#57534E]">
                           Sector Verification Plate

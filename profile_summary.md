@@ -27,11 +27,14 @@
 | Period / Date | Office / Milestone | Jurisdiction / Institution | Party / Status |
 | :--- | :--- | :--- | :--- |
 | **28 March 1975** | Born in Takaungu village | Kilifi County, Coast Province | — |
-| **1997–2007** | Civic Councillor & Kilifi Town Council Chair | Takaungu Ward, Kilifi Town Council | KANU ([The Kenya Times](https://www.thekenyatimes.com)) |
+| **1997–2007** | Civic Councillor & Kilifi Town Council Chair | Takaungu Ward, Kilifi Town Council | KANU ([People Daily](https://peopledaily.digital/insights/aisha-jumwa-from-grassroots-councillor-to-cabinet-secretary-and-political-realignments-ahead-of-2027)) |
+| **2007** | Parliamentary Candidate (Bahari Constituency) | Bahari Constituency (lost to Benedict Gunda) | KANU ([People Daily](https://peopledaily.digital/insights/aisha-jumwa-from-grassroots-councillor-to-cabinet-secretary-and-political-realignments-ahead-of-2027)) |
 | **2013–2017** | Inaugural County Woman Representative | Kilifi County (11th Parliament) | ODM ([Kenya Tally](https://www.kenyatally.com)) |
 | **2017–2022** | Member of Parliament & PSC Commissioner | Malindi Constituency (12th Parliament) | ODM ([Parliament of Kenya](https://www.parliament.go.ke)) |
 | **August 2022** | Gubernatorial Runner-up (65,893 votes) | Kilifi County General Election | UDA ([Kenya Tally](https://www.kenyatally.com)) |
 | **27 Oct 2022 – 4 Oct 2023** | Cabinet Secretary, Public Service, Gender & Affirmative Action | Executive Cabinet of Kenya | Kenya Kwanza / UDA ([The Star](https://www.the-star.co.ke)) |
 | **4 Oct 2023 – 11 Jul 2024** | Cabinet Secretary, Gender, Culture, the Arts & Heritage | Executive Cabinet of Kenya | Kenya Kwanza / UDA ([People Daily](https://www.peopledaily.digital)) |
 | **Jan 2025 – 20 May 2026** | Non-Executive Chairperson (appointment nullified May 2026) | Kenya Roads Board (KRB) | State Appointment ([Citizen Digital](https://www.citizen.digital)) |
-| **July 2026** | Resigned from UDA party ahead of 2027 cycle | Kilifi County Politics | Independent / Realigning ([NTV Kenya](https://ntvkenya.co.ke)) |
+| **30 July 2026** | Resigned from UDA party at Kakuyuni residence | Kilifi County Politics | Independent ([Citizen Digital](https://citizen.digital/article/former-cs-aisha-jumwa-quits-uda-eyes-kilifi-governor-seat-n387406)) |
+| **14 August 2026** | Proposed as Wiper Patriotic Front Deputy Party Leader | Kwale / Kakuyuni, Malindi | Wiper / WPF ([Citizen Digital](https://citizen.digital/article/kalonzo-announces-aisha-jumwa-as-new-wiper-deputy-party-leader-n388344)) |
+| **12 November 2026** | Rejoined UDA at State House, Mombasa | Kilifi & National Politics | UDA ([Citizen Digital](https://citizen.digital/article/aisha-jumwa-dumps-wiper-after-nomination-rejoins-rutos-uda-n393814)) |

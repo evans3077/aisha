@@ -3,7 +3,19 @@ import profileSummaryMd from '../../profile_summary.md?raw';
 import publicServiceMd from '../../public_service/public_service.md?raw';
 import politicsMd from '../../politics/politics.md?raw';
 import philanthropyMd from '../../philanthropy_advocacy/philanthropy.md?raw';
-import { ARCHIVED_ARTICLES, SECTOR_DOSSIERS } from './biographyData';
+
+import art2023IgadMd from '../../philanthropy_advocacy/articles/2023-11-30-govt-reiterates-commitment-women-empowerment-igad.md?raw';
+import art2025KrbMd from '../../public_service/articles/2025-01-22-residents-welcome-aisha-jumwa-kenya-roads-board-appointment.md?raw';
+import art2026QuitUdaMd from '../../politics/articles/2026-07-30-former-cs-aisha-jumwa-quits-uda-eyes-kilifi-governor.md?raw';
+import art2026WiperMd from '../../politics/articles/2026-08-14-kalonzo-names-aisha-jumwa-wiper-deputy-party-leader.md?raw';
+import art2026RejoinUdaMd from '../../politics/articles/2026-11-12-aisha-jumwa-dumps-wiper-rejoins-ruto-uda.md?raw';
+import art2026PeopleDailyMd from '../../politics/articles/2026-11-13-from-grassroots-councillor-to-cabinet-secretary-realignments-2027.md?raw';
+
+import capPortraitsMd from '../../assets/portraits/captions.md?raw';
+import capPublicServiceMd from '../../assets/public_service/captions.md?raw';
+import capPoliticsMd from '../../assets/politics/captions.md?raw';
+import capAcademicsMd from '../../assets/academics/captions.md?raw';
+import capPhilanthropyMd from '../../assets/philanthropy_advocacy/captions.md?raw';
 
 export interface RepositoryNode {
   path: string;
@@ -13,63 +25,12 @@ export interface RepositoryNode {
   content: string;
 }
 
-const ACADEMICS_MD = `# Academic & Educational Record: Hon. Aisha Jumwa
-
-## Educational Trajectory
-- **Primary Education (1991):** Completed the Kenya Certificate of Primary Education (KCPE) at **Takaungu Primary School**, Kilifi County ([Pulse Kenya](https://www.pulse.co.ke)).
-- **Secondary Interruption & Completion:** Joined **Murray Girls’ Secondary School**, leaving in Form Two due to tuition constraints and early pregnancy ([Who Owns Kenya](https://www.whownskenya.com)). Returned to school as a private candidate after dissolving her first marriage under Mijikenda custom and completed secondary schooling at **Ganze Secondary School** ([Wikipedia](https://en.wikipedia.org/wiki/Aisha_Jumwa)).
-- **Certificate in County Governance (2012):** Jomo Kenyatta University of Agriculture and Technology (JKUAT) ([Pulse Kenya](https://www.pulse.co.ke)).
-- **Executive Diploma in Governance (2015):** Jomo Kenyatta University of Agriculture and Technology (JKUAT) ([Wikipedia](https://en.wikipedia.org/wiki/Aisha_Jumwa)).
-- **Bachelor’s Degree in Leadership and Management (c. 2020):** International Leadership University (ILU) ([Wikipedia](https://en.wikipedia.org/wiki/Aisha_Jumwa)).
-- **Legal Studies:** Pursued Bachelor of Laws (LLB) coursework at Africa Nazarene University ([Pulse Kenya](https://www.pulse.co.ke)).
-`;
-
-const WOMEN_EMPOWERMENT_MD = `# Women Empowerment & Affirmative Action Advocacy
-
-## Constitutional Two-Thirds Gender Principle
-In August 2023, CS Aisha Jumwa gazetted the Multi-Sectoral Working Group (MSWG) on the Not More Than Two-Thirds Gender Principle (Articles 27(8) and 81(b)), which submitted its policy roadmap in early 2024 ([State Department for Gender](https://www.gender.go.ke)).
-
-## Affirmative Action Financing
-- **Women Enterprise Fund (WEF):** Oversaw expanded access to collateral-free *Tuinuke Loan* cycles via digital USSD (\`*222#\`) ([Women Enterprise Fund](https://www.wef.go.ke)).
-- **National Government Affirmative Action Fund (NGAAF):** Supported grassroots value-addition equipment and grants targeting women, youth, and persons with disabilities ([NGAAF](https://www.ngaaf.go.ke)).
-`;
-
-function buildCaptionsMarkdown(): string {
-  const lines = SECTOR_DOSSIERS.map(
-    (s) =>
-      `### \`${s.image.assetFilename}\`\n- **Sector Folder:** \`assets/${s.id}/\`\n- **Context:** ${s.image.caption}\n- **Source Credit:** Editorial Documentary Archive (2026)\n`,
-  ).join('\n');
-
-  return `# Asset Captions & Attribution Log
-
-### \`kilifi-creek-coastal-horizon.jpg\`
-- **Sector Folder:** \`assets/portraits/\`
-- **Context:** Fig. 1 — Kilifi Creek and coastal crossing in Kilifi County, home county of Hon. Aisha Jumwa Katana.
-- **Source Credit:** Editorial Documentary Archive (2026)
-
-${lines}`;
-}
-
-function buildArticleTranscriptMarkdown(): string {
-  return ARCHIVED_ARTICLES.map(
-    (a) => `# ${a.headline}
-- **Publication:** ${a.publication}
-- **Date:** ${a.date}
-- **Author:** ${a.author}
-- **Sector:** \`${a.sector}\`
-- **Source URL:** ${a.url}
-
-${a.transcriptExcerpt}
-`,
-  ).join('\n---\n\n');
-}
-
 export const REPOSITORY_NODES: RepositoryNode[] = [
   {
     path: '/rules.md',
     label: 'rules.md',
     folder: 'Root Specification',
-    description: 'Original repository rules, folder blueprint, and research precision guidelines.',
+    description: 'Repository rules, folder blueprint, and research precision guidelines.',
     content: rulesMd,
   },
   {
@@ -87,45 +48,94 @@ export const REPOSITORY_NODES: RepositoryNode[] = [
     content: publicServiceMd,
   },
   {
+    path: '/public_service/articles/2025-01-22-residents-welcome-aisha-jumwa-kenya-roads-board-appointment.md',
+    label: '2025-01-22-residents-welcome-krb.md',
+    folder: 'public_service/articles/',
+    description: 'Kenya News Agency article on Kilifi reception to KRB Chair appointment (22 Jan 2025).',
+    content: art2025KrbMd,
+  },
+  {
     path: '/politics/politics.md',
     label: 'politics.md',
     folder: 'politics/',
-    description: 'Party shifts (KANU, ODM, UDA), IEBC vote tallies, PSC/committees, PPDT ruling & 2026 realignment.',
+    description: 'Party shifts (KANU, ODM, UDA, Wiper), IEBC tallies, PSC/committees & 2026 realignments.',
     content: politicsMd,
   },
   {
-    path: '/academics/academics.md',
-    label: 'academics.md',
-    folder: 'academics/',
-    description: 'Educational background, secondary completion, JKUAT diplomas, ILU degree, and LLB coursework.',
-    content: ACADEMICS_MD,
+    path: '/politics/articles/2026-07-30-former-cs-aisha-jumwa-quits-uda-eyes-kilifi-governor.md',
+    label: '2026-07-30-quits-uda.md',
+    folder: 'politics/articles/',
+    description: 'Citizen Digital report on Jumwa quitting UDA at Kakuyuni (30 Jul 2026).',
+    content: art2026QuitUdaMd,
+  },
+  {
+    path: '/politics/articles/2026-08-14-kalonzo-names-aisha-jumwa-wiper-deputy-party-leader.md',
+    label: '2026-08-14-wiper-deputy-leader.md',
+    folder: 'politics/articles/',
+    description: 'Citizen Digital report on Kalonzo proposing Jumwa as Wiper Deputy Party Leader (14 Aug 2026).',
+    content: art2026WiperMd,
+  },
+  {
+    path: '/politics/articles/2026-11-12-aisha-jumwa-dumps-wiper-rejoins-ruto-uda.md',
+    label: '2026-11-12-rejoins-ruto-uda.md',
+    folder: 'politics/articles/',
+    description: 'Citizen Digital report on Jumwa rejoining UDA at State House Mombasa (12 Nov 2026).',
+    content: art2026RejoinUdaMd,
+  },
+  {
+    path: '/politics/articles/2026-11-13-from-grassroots-councillor-to-cabinet-secretary-realignments-2027.md',
+    label: '2026-11-13-people-daily-profile.md',
+    folder: 'politics/articles/',
+    description: 'People Daily political trajectory and 2027 realignments profile (13 Nov 2026).',
+    content: art2026PeopleDailyMd,
   },
   {
     path: '/philanthropy_advocacy/philanthropy.md',
     label: 'philanthropy.md',
     folder: 'philanthropy_advocacy/',
-    description: 'Malindi NG-CDF initiatives, WEF Tuinuke Loans, NGAAF grants, and girl-child advocacy.',
+    description: 'Malindi NG-CDF initiatives, WEF Tuinuke Loans, NGAAF grants, IGAD & girl-child advocacy.',
     content: philanthropyMd,
   },
   {
-    path: '/philanthropy_advocacy/women_empowerment.md',
-    label: 'women_empowerment.md',
-    folder: 'philanthropy_advocacy/',
-    description: 'Advocacy for the constitutional two-thirds gender principle, WEF, and NGAAF inclusion.',
-    content: WOMEN_EMPOWERMENT_MD,
+    path: '/philanthropy_advocacy/articles/2023-11-30-govt-reiterates-commitment-women-empowerment-igad.md',
+    label: '2023-11-30-igad-women-empowerment.md',
+    folder: 'philanthropy_advocacy/articles/',
+    description: 'Kenya News Agency report on IGAD Women, Peace & Security Action Plan (30 Nov 2023).',
+    content: art2023IgadMd,
   },
   {
-    path: '/public_service/articles/transcripts.md',
-    label: 'articles/transcripts.md',
-    folder: 'articles/ (Archived Sources)',
-    description: 'Clean Markdown source transcripts formatted with headline, date, author, and source URL.',
-    content: buildArticleTranscriptMarkdown(),
+    path: '/assets/portraits/captions.md',
+    label: 'portraits/captions.md',
+    folder: 'assets/portraits/',
+    description: 'Official ministerial portrait caption and source attribution.',
+    content: capPortraitsMd,
   },
   {
-    path: '/assets/captions.md',
-    label: 'captions.md',
-    folder: 'assets/',
-    description: 'Descriptive lowercase hyphenated asset filenames with context, date, and attribution.',
-    content: buildCaptionsMarkdown(),
+    path: '/assets/public_service/captions.md',
+    label: 'public_service/captions.md',
+    folder: 'assets/public_service/',
+    description: 'Parliamentary vetting and administration briefing photo captions.',
+    content: capPublicServiceMd,
+  },
+  {
+    path: '/assets/politics/captions.md',
+    label: 'politics/captions.md',
+    folder: 'assets/politics/',
+    description: 'UDA, Wiper, and grassroots rally photo captions.',
+    content: capPoliticsMd,
+  },
+  {
+    path: '/assets/academics/captions.md',
+    label: 'academics/captions.md',
+    folder: 'assets/academics/',
+    description: 'Kilifi coastal community forum photo caption.',
+    content: capAcademicsMd,
+  },
+  {
+    path: '/assets/philanthropy_advocacy/captions.md',
+    label: 'philanthropy_advocacy/captions.md',
+    folder: 'assets/philanthropy_advocacy/',
+    description: 'IGAD ministerial meeting and national podium photo captions.',
+    content: capPhilanthropyMd,
   },
 ];

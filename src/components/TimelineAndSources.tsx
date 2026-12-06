@@ -171,18 +171,43 @@ export function TimelineAndSources() {
                   </div>
 
                   {isOpen && (
-                    <div className="mt-4 border border-[#D6CEBE] bg-[#F2EDE4]/60 p-5">
-                      <p className="max-w-prose text-sm leading-relaxed text-[#292524]">
-                        {article.transcriptExcerpt}
+                    <div className="mt-4 border border-[#D6CEBE] bg-[#F2EDE4]/60 p-6">
+                      <p className="mb-3 font-mono text-[11px] text-[#57534E]">
+                        {article.filePath}
                       </p>
-                      <div className="mt-3 flex items-center gap-4 text-xs">
+                      <div className="max-w-prose space-y-3 text-sm leading-relaxed text-[#292524]">
+                        {article.transcriptBody.split('\n\n').map((block, idx) => {
+                          if (block.startsWith('## ')) {
+                            return (
+                              <h4
+                                key={idx}
+                                className="pt-2 font-serif text-base font-semibold text-[#1C1917]"
+                              >
+                                {block.slice(3)}
+                              </h4>
+                            );
+                          }
+                          if (block.startsWith('> ')) {
+                            return (
+                              <blockquote
+                                key={idx}
+                                className="border-y border-[#D6CEBE] py-2 font-serif italic text-[#1C1917]"
+                              >
+                                {block.slice(2)}
+                              </blockquote>
+                            );
+                          }
+                          return <p key={idx}>{block}</p>;
+                        })}
+                      </div>
+                      <div className="mt-4 border-t border-[#D6CEBE] pt-3 flex items-center gap-4 text-xs">
                         <a
                           href={article.url}
                           target="_blank"
                           rel="noreferrer"
                           className="inline-flex items-center gap-1 font-medium text-[#9A3412] hover:underline"
                         >
-                          <span>Visit Source Domain</span>
+                          <span>Read Original Source Article</span>
                           <ExternalLink className="h-3 w-3" aria-hidden="true" />
                         </a>
                       </div>

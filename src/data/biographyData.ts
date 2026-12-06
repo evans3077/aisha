@@ -1,7 +1,20 @@
-import kilifiCoastImg from '../assets/images/kilifi_coast_horizon_1796546209634.jpg';
-import parliamentNairobiImg from '../assets/images/parliament_nairobi_hall_1796546209178.jpg';
-import malindiCourtyardImg from '../assets/images/malindi_civic_courtyard_1796546210948.jpg';
-import governanceDeskImg from '../assets/images/governance_archive_desk_1796546210835.jpg';
+import officialPortraitImg from '../../assets/portraits/aisha-jumwa-official-cabinet-portrait.jpg';
+import cabinetVettingImg from '../../assets/public_service/aisha-jumwa-cabinet-vetting-parliament-2022.jpg';
+import vettingPortraitImg from '../../assets/public_service/aisha-jumwa-vetting-portrait-2022.jpg';
+import pressBriefingImg from '../../assets/public_service/aisha-jumwa-press-briefing-administration-2023.png';
+import rejoinsUdaRutoImg from '../../assets/politics/aisha-jumwa-rejoins-uda-ruto-mombasa-2026.jpg';
+import kalonzoWiperImg from '../../assets/politics/aisha-jumwa-kalonzo-musyoka-wiper-2026.png';
+import coastalRallyImg from '../../assets/politics/aisha-jumwa-coastal-rally-address.png';
+import coastalCommunityImg from '../../assets/academics/aisha-jumwa-coastal-community-forum.jpg';
+import igadWomenPeaceImg from '../../assets/philanthropy_advocacy/aisha-jumwa-igad-women-peace-security-2023.jpeg';
+import podiumAddressImg from '../../assets/philanthropy_advocacy/aisha-jumwa-podium-address-2023.jpg';
+
+import art2023IgadMd from '../../philanthropy_advocacy/articles/2023-11-30-govt-reiterates-commitment-women-empowerment-igad.md?raw';
+import art2025KrbMd from '../../public_service/articles/2025-01-22-residents-welcome-aisha-jumwa-kenya-roads-board-appointment.md?raw';
+import art2026QuitUdaMd from '../../politics/articles/2026-07-30-former-cs-aisha-jumwa-quits-uda-eyes-kilifi-governor.md?raw';
+import art2026WiperMd from '../../politics/articles/2026-08-14-kalonzo-names-aisha-jumwa-wiper-deputy-party-leader.md?raw';
+import art2026RejoinUdaMd from '../../politics/articles/2026-11-12-aisha-jumwa-dumps-wiper-rejoins-ruto-uda.md?raw';
+import art2026PeopleDailyMd from '../../politics/articles/2026-11-13-from-grassroots-councillor-to-cabinet-secretary-realignments-2027.md?raw';
 
 export type SectorId =
   | 'public_service'
@@ -26,6 +39,13 @@ export interface TimelineEntry {
   citationId: number;
 }
 
+export interface SectorImage {
+  src: string;
+  alt: string;
+  caption: string;
+  assetFilename: string;
+}
+
 export interface SectorDossier {
   id: SectorId;
   indexLabel: string;
@@ -40,32 +60,34 @@ export interface SectorDossier {
     attribution: string;
   };
   keyFacts: { label: string; value: string }[];
-  image: {
-    src: string;
-    alt: string;
-    caption: string;
-    assetFilename: string;
-  };
+  image: SectorImage;
+  secondaryImages?: SectorImage[];
   citationIds: number[];
 }
 
 export interface ArchivedArticle {
   id: string;
   sector: SectorId;
+  filePath: string;
   headline: string;
   publication: string;
   date: string;
   author: string;
   url: string;
   summary: string;
-  transcriptExcerpt: string;
+  transcriptBody: string;
 }
 
-export const HERO_IMAGE = {
-  src: kilifiCoastImg,
-  alt: 'Golden hour view across Kilifi Creek and coastal shoreline in Kilifi County, Kenya',
-  caption: 'Fig. 1 — Kilifi Creek and coastal crossing in Kilifi County, home county of Hon. Aisha Jumwa Katana.',
-  assetFilename: 'kilifi-creek-coastal-horizon.jpg',
+function stripMarkdownHeader(rawMd: string): string {
+  const parts = rawMd.split('\n---\n');
+  return (parts.length > 1 ? parts.slice(1).join('\n---\n') : rawMd).trim();
+}
+
+export const HERO_IMAGE: SectorImage = {
+  src: officialPortraitImg,
+  alt: 'Official ministerial portrait of Hon. Aisha Jumwa Karisa Katana at her desk flanked by the Kenyan flag',
+  caption: 'Fig. 1 — Official ministerial portrait of Hon. Aisha Jumwa Karisa Katana (assets/portraits/aisha-jumwa-official-cabinet-portrait.jpg).',
+  assetFilename: 'aisha-jumwa-official-cabinet-portrait.jpg',
 };
 
 export const PROFILE_ACCESSION = [
@@ -110,17 +132,17 @@ export const CITATIONS: Citation[] = [
   },
   {
     id: 2,
-    title: 'Multi-Sectoral Working Group (MSWG) on the Two-Thirds Gender Principle & GBV Programs',
-    publisher: 'State Department for Gender / The Star',
-    date: 'Aug 2023 – 2024',
-    url: 'https://www.gender.go.ke',
+    title: 'Govt reiterates its commitment to promote women empowerment (IGAD Regional Action Plan)',
+    publisher: 'Kenya News Agency',
+    date: '30 November 2023',
+    url: 'https://www.kenyanews.go.ke/govt-reiterates-its-commitment-to-promote-women-empowerment/',
   },
   {
     id: 3,
-    title: 'Ministry of Gender, Culture, the Arts and Heritage — Affirmative Action Mandate',
-    publisher: 'Government of Kenya (migecah.go.ke)',
-    date: '2023–2024',
-    url: 'https://www.migecah.go.ke',
+    title: 'Multi-Sectoral Working Group (MSWG) on the Two-Thirds Gender Principle & Affirmative Funds',
+    publisher: 'State Department for Gender / MIGECAH',
+    date: 'Aug 2023 – 2024',
+    url: 'https://www.gender.go.ke',
   },
   {
     id: 4,
@@ -131,10 +153,10 @@ export const CITATIONS: Citation[] = [
   },
   {
     id: 5,
-    title: 'Cabinet Swearing-In, October 2023 Reshuffle & July 11, 2024 Dissolution',
-    publisher: 'People Daily / The Standard',
-    date: '2022–2024',
-    url: 'https://www.peopledaily.digital',
+    title: 'Residents welcome Aisha Jumwa’s appointment to Kenya Roads Board',
+    publisher: 'Kenya News Agency',
+    date: '22 January 2025',
+    url: 'https://www.kenyanews.go.ke/residents-welcome-aisha-jumwas-appointment-to-kenya-roads-board/',
   },
   {
     id: 6,
@@ -145,31 +167,31 @@ export const CITATIONS: Citation[] = [
   },
   {
     id: 7,
-    title: 'KRB Chairmanship, May 20, 2026 High Court Nullification & July 2026 UDA Exit',
-    publisher: 'Citizen Digital / NTV Kenya',
-    date: '2025–2026',
-    url: 'https://www.citizen.digital',
+    title: 'Former CS Aisha Jumwa quits UDA, eyes Kilifi governor seat',
+    publisher: 'Citizen Digital (Rob Liban)',
+    date: '30 July 2026',
+    url: 'https://citizen.digital/article/former-cs-aisha-jumwa-quits-uda-eyes-kilifi-governor-seat-n387406',
   },
   {
     id: 8,
-    title: 'IEBC Election Tallies (2013, 2017, 2022) & PPDT 2019 Ruling',
-    publisher: 'Kenya Tally / The Star',
-    date: '2013–2022',
-    url: 'https://www.kenyatally.com',
+    title: 'Kalonzo names Aisha Jumwa new Wiper deputy party leader',
+    publisher: 'Citizen Digital (Joseph Muia)',
+    date: '14 August 2026',
+    url: 'https://citizen.digital/article/kalonzo-announces-aisha-jumwa-as-new-wiper-deputy-party-leader-n388344',
   },
   {
     id: 9,
-    title: 'Ganda Ward Case & Ksh 19M Malindi NG-CDF Case Withdrawals (Oct–Dec 2022)',
-    publisher: 'The Standard / People Daily',
-    date: '2019–2022',
-    url: 'https://www.standardmedia.co.ke',
+    title: 'Aisha Jumwa dumps Wiper after nomination, rejoins Ruto’s UDA',
+    publisher: 'Citizen Digital (Brian Kimani)',
+    date: '12 November 2026',
+    url: 'https://citizen.digital/article/aisha-jumwa-dumps-wiper-after-nomination-rejoins-rutos-uda-n393814',
   },
   {
     id: 10,
-    title: 'National Assembly Hansard & Committee Membership (Question No. 353/2021)',
-    publisher: 'Parliament of Kenya / Mzalendo',
-    date: '2013–2022',
-    url: 'https://hansardna.parliament.go.ke/',
+    title: 'Aisha Jumwa: From grassroots councillor to Cabinet Secretary and political realignments ahead of 2027',
+    publisher: 'People Daily (Felix Kyalo)',
+    date: '13 November 2026',
+    url: 'https://peopledaily.digital/insights/aisha-jumwa-from-grassroots-councillor-to-cabinet-secretary-and-political-realignments-ahead-of-2027',
   },
 ];
 
@@ -196,43 +218,71 @@ export const SECTOR_DOSSIERS: SectorDossier[] = [
       { label: 'Cabinet Timeline', value: 'Vetted 18 Oct 2022 · Sworn in 27 Oct 2022 · Reshuffled 4 Oct 2023 · Dissolved 11 Jul 2024' },
       { label: 'Public Service Reforms', value: 'Huduma 7 AM–7 PM hours, Huduma Mashinani, GHRIS & e-payroll audits' },
       { label: 'Gender Reforms', value: 'MSWG Two-Thirds Gender Taskforce (Aug 2023), 16 Days GBV, WEF & NGAAF' },
-      { label: 'Legal Milestones', value: 'Oct & Dec 2022 DPP withdrawals · 20 May 2026 KRB High Court nullification' },
+      { label: 'Legal Milestones', value: 'Oct & Dec 2022 DPP withdrawals · Jan 2025 KRB Chair · 20 May 2026 nullification' },
     ],
     image: {
-      src: parliamentNairobiImg,
-      alt: 'Architectural colonnade of classic Kenyan civic limestone facade in Nairobi',
-      caption: 'Fig. 2 — Civic institutional architecture representing national public administration and legislative oversight in Nairobi.',
-      assetFilename: 'nairobi-civic-colonnade-public-service.jpg',
+      src: cabinetVettingImg,
+      alt: 'Hon. Aisha Jumwa appearing before the National Assembly Committee on Appointments during Cabinet vetting on 18 October 2022',
+      caption: 'Fig. 2 — Parliamentary vetting before the National Assembly Committee on Appointments, 18 October 2022.',
+      assetFilename: 'aisha-jumwa-cabinet-vetting-parliament-2022.jpg',
     },
-    citationIds: [2, 3, 4, 5, 7, 9],
+    secondaryImages: [
+      {
+        src: vettingPortraitImg,
+        alt: 'Hon. Aisha Jumwa in bright magenta blazer responding during the 2022 parliamentary vetting hearing',
+        caption: 'Fig. 2b — Vetting testimony in Parliament (18 October 2022).',
+        assetFilename: 'aisha-jumwa-vetting-portrait-2022.jpg',
+      },
+      {
+        src: pressBriefingImg,
+        alt: 'Hon. Aisha Jumwa addressing press microphones flanked by uniformed National Government Administration Officers',
+        caption: 'Fig. 2c — Press briefing with administration officials (2023).',
+        assetFilename: 'aisha-jumwa-press-briefing-administration-2023.png',
+      },
+    ],
+    citationIds: [3, 4, 5, 10],
   },
   {
     id: 'politics',
     indexLabel: '02 / Political Career',
     folderPath: 'politics/politics.md',
-    title: 'Electoral Record, Parliamentary Committees & Party Realignments',
-    subtitle: 'KANU (1997–2007) · ODM (2013–2018) · PPDT Ruling (2019) · UDA (2022–2026)',
-    timeframe: '1997 – 2026',
+    title: 'Electoral Record, Parliamentary Committees & 2026 Realignments',
+    subtitle: 'KANU (1997–2007) · ODM (2013–2019) · UDA (2022–Jul 2026) · Wiper Offer (Aug 2026) · UDA Return (Nov 2026)',
+    timeframe: '1997 – November 2026',
     leadParagraph:
-      'Entering elective office in 1997 as KANU Councillor for Takaungu Ward and later chairing the Kilifi Town Council until 2007, Aisha Jumwa rose on an ODM ticket to win the inaugural Kilifi County Woman Representative seat in 2013 (87,288 votes; 40.90%) and the Malindi Constituency MP seat in 2017 (28,788 votes; 52.31%).',
+      'Entering elective office at age 22 in 1997 as KANU Councillor for Takaungu Ward (retaining the seat in 2002 and contesting Bahari Constituency in 2007), Aisha Jumwa rose on an ODM ticket to win the inaugural Kilifi County Woman Representative seat in 2013 (87,288 votes; 40.90%) and the Malindi MP seat in 2017 (28,788 votes; 52.31%).',
     paragraphs: [
-      'In the 11th Parliament (2013–2017), Jumwa sat on the Departmental Committee on Environment and Natural Resources and the Departmental Committee on Labour and Social Welfare. In the 12th Parliament (2017–2022), she served as a Commissioner of the Parliamentary Service Commission (PSC) under Article 127 and tabled Hansard interventions including Question No. 353/2021 on school uniform vendor mandates and remedial fees.',
-      'After backing Deputy President William Ruto following the 2018 Handshake, ODM moved to expel her in 2018–2019. In May/June 2019, the Political Parties Disputes Tribunal (PPDT) nullified ODM’s expulsion on procedural grounds, enabling her to complete her term before contesting the 2022 Kilifi Governorship on a UDA ticket—finishing second with 65,893 votes (23.23%) behind Gideon Mung’aro’s 143,773 votes (50.69%) and ahead of George Kithi’s 64,326 votes (22.68%).',
-      'Following the July 2024 Cabinet dissolution and the May 2026 High Court nullification of her Kenya Roads Board post, Jumwa formally resigned from UDA in July 2026, repositioning independently for future Kilifi County gubernatorial contests.',
+      'In the 11th Parliament (2013–2017), Jumwa sat on the Departmental Committee on Environment and Natural Resources and the Departmental Committee on Labour and Social Welfare. In the 12th Parliament (2017–2022), she served as a Commissioner of the Parliamentary Service Commission (PSC) under Article 127 and sat on the Members’ Services and Facilities Committee, while tabling Hansard interventions including Question No. 353/2021 on school uniform mandates.',
+      'After backing Deputy President William Ruto following the 2018 Handshake, ODM moved to expel her in 2018–2019, a move voided by the Political Parties Disputes Tribunal (PPDT) in May/June 2019. Contesting the 2022 Kilifi Governorship on a UDA ticket, she finished second with 65,893 votes (23.23%) behind Gideon Mung’aro’s 143,773 votes (50.69%) and ahead of George Kithi’s 64,326 votes (22.68%).',
+      'Following the May 2026 High Court nullification of her KRB post and disputes over UDA’s 2027 Kilifi gubernatorial nomination plans, Jumwa resigned from UDA on 30 July 2026 at her Kakuyuni residence. On 14 August 2026, Wiper Patriotic Front leader Kalonzo Musyoka proposed her as Deputy Party Leader; however, after a three-month separation, President Ruto welcomed her back into UDA at State House, Mombasa, on 12 November 2026.',
     ],
     keyFacts: [
       { label: 'IEBC Tallies', value: '2013 Woman Rep: 87,288 (40.90%) · 2017 Malindi MP: 28,788 (52.31%) · 2022 Gov: 65,893 (23.23%)' },
-      { label: '11th Parliament', value: 'Environment & Natural Resources; Labour & Social Welfare Committees' },
-      { label: '12th Parliament', value: 'Parliamentary Service Commission (PSC) Commissioner; Hansard Question 353/2021' },
-      { label: 'Party Shifts', value: 'KANU (1997–2007) → ODM (2013–2019) → PPDT Relief (2019) → UDA (2022–Jul 2026)' },
+      { label: 'Committees & PSC', value: 'Environment; Labour (11th Parl.) · PSC Commissioner & Members’ Services (12th Parl.)' },
+      { label: '2026 Realignments', value: 'Quit UDA (30 Jul) → Proposed Wiper Deputy Leader (14 Aug) → Rejoined UDA (12 Nov)' },
+      { label: '2027 Objective', value: 'Kilifi County Gubernatorial Race' },
     ],
     image: {
-      src: kilifiCoastImg,
-      alt: 'Coastal landscape at Kilifi Creek representing the Kilifi and Malindi political base',
-      caption: 'Fig. 3 — Kilifi Creek, connecting the coastal wards and constituencies central to Jumwa’s political career.',
-      assetFilename: 'kilifi-creek-constituency-overview.jpg',
+      src: rejoinsUdaRutoImg,
+      alt: 'President William Ruto placing a yellow UDA cap on Hon. Aisha Jumwa at State House, Mombasa on 12 November 2026',
+      caption: 'Fig. 3 — President William Ruto welcoming Hon. Aisha Jumwa back to UDA at State House, Mombasa, 12 November 2026.',
+      assetFilename: 'aisha-jumwa-rejoins-uda-ruto-mombasa-2026.jpg',
     },
-    citationIds: [1, 7, 8, 10],
+    secondaryImages: [
+      {
+        src: kalonzoWiperImg,
+        alt: 'Wiper Patriotic Front leader Kalonzo Musyoka shaking hands with Hon. Aisha Jumwa in Kakuyuni, Malindi on 14 August 2026',
+        caption: 'Fig. 3b — Kalonzo Musyoka visiting Kakuyuni (14 August 2026).',
+        assetFilename: 'aisha-jumwa-kalonzo-musyoka-wiper-2026.png',
+      },
+      {
+        src: coastalRallyImg,
+        alt: 'Hon. Aisha Jumwa speaking into a microphone at a coastal political rally',
+        caption: 'Fig. 3c — Coastal grassroots mobilization rally.',
+        assetFilename: 'aisha-jumwa-coastal-rally-address.png',
+      },
+    ],
+    citationIds: [1, 7, 8, 9, 10],
   },
   {
     id: 'academics',
@@ -255,10 +305,10 @@ export const SECTOR_DOSSIERS: SectorDossier[] = [
       { label: 'Higher Education', value: 'JKUAT Cert. (2012) & Exec. Dip. (2015) · ILU B.A. (c. 2020) · ANU LLB studies' },
     ],
     image: {
-      src: governanceDeskImg,
-      alt: 'Constitutional law books, cream archival folders, and brass pen on limestone desk',
-      caption: 'Fig. 4 — Governance volumes and archival study materials symbolizing continuing legal and leadership education.',
-      assetFilename: 'governance-academic-archive-desk.jpg',
+      src: coastalCommunityImg,
+      alt: 'Hon. Aisha Jumwa speaking outdoors at a Kilifi coastal community gathering',
+      caption: 'Fig. 4 — Addressing a coastal community forum in Kilifi County, reflecting grassroots roots and continuing education.',
+      assetFilename: 'aisha-jumwa-coastal-community-forum.jpg',
     },
     citationIds: [1, 6],
   },
@@ -266,28 +316,36 @@ export const SECTOR_DOSSIERS: SectorDossier[] = [
     id: 'philanthropy_advocacy',
     indexLabel: '04 / Philanthropy & Advocacy',
     folderPath: 'philanthropy_advocacy/philanthropy.md',
-    title: 'Malindi NG-CDF, Women Enterprise Fund & Advocacy',
-    subtitle: 'Constituency Bursaries, Tuinuke Loans (*222#), NGAAF & Girl-Child Retention',
+    title: 'Malindi NG-CDF, Women Enterprise Fund & IGAD Advocacy',
+    subtitle: 'Constituency Bursaries, Tuinuke Loans (*222#), NGAAF & Women, Peace & Security',
     timeframe: '2013 – 2024',
     leadParagraph:
       'Across Malindi Constituency’s five wards (Malindi Town, Shella, Ganda, Kakuyuni, and Jilore) and later from the national Gender docket, Jumwa directed statutory development funds toward school bursaries, classroom/lab construction, and collateral-free enterprise credit for women.',
     paragraphs: [
       'Through Malindi NG-CDF (2017–2022), annual multi-million-shilling bursary allocations assisted secondary, TVET, and university learners alongside classroom/laboratory builds (including facilities in Ganda ward), school electrical wiring with REREC, boreholes/water piping, and civic social halls.',
       'As Cabinet Secretary (2022–2024), she expanded access to Women Enterprise Fund (WEF) credit—such as the digital Tuinuke Loan accessed via *222#—paired with financial literacy for table-banking chamas and NGAAF equipment/grant distributions for women, youth, and persons with disabilities.',
-      'Drawing on her own return to Ganze Secondary School, she remains a vocal campaigner against child marriage and for girl-child retention, complemented by grassroots welfare outreach in Takaungu and Malindi.',
+      'On 30 November 2023, Jumwa represented Kenya at the IGAD Ministerial Meeting adopting the Regional Action Plan for Women, Peace, and Security alongside Kenya’s National Action Plan (KNAP), reaffirming women’s roles in conflict prevention and decision-making.',
     ],
     keyFacts: [
       { label: 'Malindi Wards Covered', value: 'Malindi Town, Shella, Ganda, Kakuyuni & Jilore (NG-CDF 2017–2022)' },
       { label: 'WEF Flagship', value: 'Collateral-free Tuinuke Loan (*222#) & Huduma Mashinani chama registration' },
-      { label: 'NGAAF & GBV Support', value: 'Grassroots value-addition equipment grants & rescue center coordination' },
+      { label: 'Regional Frameworks', value: 'IGAD Women, Peace & Security Action Plan & Kenya National Action Plan (Nov 2023)' },
       { label: 'Advocacy Core', value: 'Girl-child secondary retention & Two-Thirds Gender Principle implementation' },
     ],
     image: {
-      src: malindiCourtyardImg,
-      alt: 'Sunlit coastal community courtyard with coral-stone arches and bougainvillea in Malindi',
-      caption: 'Fig. 5 — Coastal community courtyard architecture representative of local assembly and grassroots civic spaces in Malindi.',
-      assetFilename: 'malindi-civic-courtyard-community.jpg',
+      src: igadWomenPeaceImg,
+      alt: 'Cabinet Secretary Aisha Jumwa speaking to press at the IGAD Ministerial Meeting on Women, Peace, and Security on 30 November 2023',
+      caption: 'Fig. 5 — Speaking at the IGAD Regional Action Plan on Women, Peace, and Security Ministerial Meeting, 30 November 2023.',
+      assetFilename: 'aisha-jumwa-igad-women-peace-security-2023.jpeg',
     },
+    secondaryImages: [
+      {
+        src: podiumAddressImg,
+        alt: 'Hon. Aisha Jumwa delivering remarks from a national podium during an affirmative action event',
+        caption: 'Fig. 5b — National gender and affirmative action podium address (2023–2024).',
+        assetFilename: 'aisha-jumwa-podium-address-2023.jpg',
+      },
+    ],
     citationIds: [2, 3, 4, 6],
   },
 ];
@@ -311,11 +369,11 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
   },
   {
     year: '1997–2007',
-    title: 'Civic Councillor & Council Chair',
-    institution: 'Takaungu Ward, Kilifi Town Council (KANU)',
+    title: 'Civic Councillor & Bahari Bid',
+    institution: 'Takaungu Ward / Bahari Constituency (KANU)',
     sector: 'politics',
-    summary: 'Elected in 1997 on a KANU ticket and served two terms through 2007, rising to Chair of Kilifi Town Council.',
-    citationId: 1,
+    summary: 'Elected Councillor at age 22 in 1997, retained in 2002, rose to Kilifi Town Council Chair, and contested Bahari MP seat on KANU in 2007.',
+    citationId: 10,
   },
   {
     year: '2012–2015',
@@ -331,31 +389,23 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
     institution: '11th Parliament (ODM · 87,288 votes / 40.90%)',
     sector: 'politics',
     summary: 'Defeated Sophie Kadzo Kombe (49,069) and served on Environment & Natural Resources and Labour & Social Welfare committees.',
-    citationId: 8,
+    citationId: 1,
   },
   {
     year: '2017',
-    title: 'Malindi MP & PSC Commissioner',
+    title: 'Malindi MP, PSC & Committees',
     institution: '12th Parliament (ODM · 28,788 votes / 52.31%)',
     sector: 'politics',
-    summary: 'Defeated Philip Kitsau Charo (14,121); served on Parliamentary Service Commission and tabled Hansard Question No. 353/2021.',
+    summary: 'Defeated Philip Kitsau Charo (14,121); served as PSC Commissioner, on Members’ Services & Facilities Committee, and tabled Question No. 353/2021.',
     citationId: 10,
   },
   {
     year: '2019',
-    title: 'PPDT Expulsion Ruling & Ganda By-Election Incident',
+    title: 'PPDT Ruling & Ganda By-Election Case',
     institution: 'Political Parties Disputes Tribunal / Ganda Ward',
     sector: 'politics',
-    summary: 'PPDT voided ODM’s expulsion in May/June 2019; in Oct 2019, shooting of Ngumbao Jola led to murder charges later withdrawn in Dec 2022.',
-    citationId: 8,
-  },
-  {
-    year: '2020',
-    title: 'B.A. Leadership & Management & NG-CDF Probe',
-    institution: 'International Leadership University (ILU) / Malindi NG-CDF',
-    sector: 'academics',
-    summary: 'Graduated from ILU while also facing Ksh 19M NG-CDF graft charges later withdrawn under Sec. 87(a) CPC in Oct 2022.',
-    citationId: 6,
+    summary: 'PPDT voided ODM’s expulsion in May/June 2019; Oct 2019 shooting of Ngumbao Jola led to charges later withdrawn in Dec 2022.',
+    citationId: 1,
   },
   {
     year: '2022',
@@ -363,14 +413,14 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
     institution: 'UDA (65,893 votes) / Ministry of Public Service & Gender',
     sector: 'public_service',
     summary: 'Runner-up to Gideon Mung’aro (143,773); vetted 18 Oct 2022, sworn in 27 Oct 2022; DPP withdrew NG-CDF (Oct) and murder (Dec) charges.',
-    citationId: 5,
+    citationId: 10,
   },
   {
     year: '2023',
-    title: 'MSWG Two-Thirds Taskforce & Oct 4 Reshuffle',
+    title: 'MSWG Taskforce, Oct 4 Reshuffle & IGAD Plan',
     institution: 'Ministry of Gender, Culture, the Arts & Heritage',
     sector: 'philanthropy_advocacy',
-    summary: 'Gazetted Two-Thirds Gender MSWG (Aug 2023), rolled out Huduma 7 AM–7 PM & Tuinuke Loans (*222#), and shifted portfolio on 4 Oct 2023.',
+    summary: 'Gazetted Two-Thirds Gender MSWG (Aug 2023), shifted portfolio (4 Oct 2023), and adopted IGAD Women, Peace & Security Action Plan (30 Nov 2023).',
     citationId: 2,
   },
   {
@@ -383,61 +433,93 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
   },
   {
     year: '2025–2026',
-    title: 'KRB Nullification & UDA Resignation',
-    institution: 'Kenya Roads Board / Kilifi Politics',
+    title: 'KRB Chairmanship & May 2026 Nullification',
+    institution: 'Kenya Roads Board / High Court of Kenya',
     sector: 'public_service',
-    summary: 'Appointed KRB Chair (Jan 2025); High Court Justice Bahati Mwamuye nullified appointment on 20 May 2026; resigned from UDA in July 2026.',
-    citationId: 7,
+    summary: 'Appointed KRB Chair in Jan 2025; High Court Judge Bahati Mwamuye nullified appointment on 20 May 2026 for violating the KRB Act.',
+    citationId: 5,
+  },
+  {
+    year: 'Jul–Nov 2026',
+    title: 'UDA Exit, Wiper Nomination & Return to UDA',
+    institution: 'Kakuyuni / Kwale / State House, Mombasa',
+    sector: 'politics',
+    summary: 'Quit UDA on 30 July 2026; proposed as Wiper Deputy Party Leader by Kalonzo Musyoka on 14 Aug 2026; rejoined Ruto’s UDA on 12 Nov 2026.',
+    citationId: 9,
   },
 ];
 
 export const ARCHIVED_ARTICLES: ArchivedArticle[] = [
   {
-    id: 'art-huduma-2023',
-    sector: 'public_service',
-    headline: 'Huduma Kenya 7 AM–7 PM Extended Hours, Huduma Mashinani & GHRIS Payroll Reforms',
-    publication: 'Kenya News Agency / Women Enterprise Fund',
-    date: '2022–2023',
-    author: 'Public Service Communications Desk',
-    url: 'https://www.wef.go.ke',
-    summary: '100-day service delivery plan extending Huduma Centre hours and synchronizing GHRIS civil service records.',
-    transcriptExcerpt:
-      'CS Aisha Jumwa introduced two-shift 7:00 AM to 7:00 PM operations at high-traffic Huduma Centres, deployed mobile Huduma Mashinani camps to Malindi and Gongoni, and leveraged GHRIS and e-payroll portals to curb ghost workers.',
-  },
-  {
-    id: 'art-gender-rule-2023',
-    sector: 'philanthropy_advocacy',
-    headline: 'Gazettement of the Two-Thirds Gender Principle MSWG & WEF Tuinuke Credit',
-    publication: 'State Department for Gender / National Treasury',
-    date: 'Aug 2023 – 2024',
-    author: 'Policy & Gender Desk',
-    url: 'https://www.gender.go.ke',
-    summary: 'August 2023 Multi-Sectoral Working Group roadmap, 16 Days of Activism, and *222# Tuinuke Loan rollout.',
-    transcriptExcerpt:
-      'Gazetted in August 2023 under Articles 27(8) and 81(b), the MSWG submitted its final gender-parity roadmap in early 2024 alongside nationwide 16 Days of Activism anti-GBV campaigns and collateral-free WEF Tuinuke credit.',
-  },
-  {
-    id: 'art-legal-2022',
-    sector: 'public_service',
-    headline: 'DPP Withdrawals of NG-CDF Graft (Oct 2022) and Ganda Murder Case (Dec 2022)',
-    publication: 'The Standard / Citizen Digital',
-    date: 'Oct – Dec 2022',
-    author: 'Courts & Justice Desk',
-    url: 'https://www.standardmedia.co.ke',
-    summary: 'Procedural disposition of the Ksh 19M Malindi NG-CDF case and the 2019 Ganda Ward shooting case.',
-    transcriptExcerpt:
-      'In October 2022, DPP Noordin Haji withdrew Ksh 19M NG-CDF charges against Jumwa under Section 87(a) CPC; in December 2022, High Court Judge Ann Onginjo withdrew the Ganda murder charge, converting Jumwa into a State witness against co-accused Geoffrey Okuto.',
-  },
-  {
-    id: 'art-realignment-2026',
+    id: 'art-2026-11-13-pd',
     sector: 'politics',
-    headline: 'High Court Nullifies KRB Appointment (May 2026) Ahead of July 2026 UDA Exit',
-    publication: 'Citizen Digital / NTV Kenya',
-    date: 'May – July 2026',
-    author: 'National Politics Desk',
-    url: 'https://www.citizen.digital',
-    summary: 'Justice Bahati Mwamuye’s 20 May 2026 KRB ruling and Jumwa’s subsequent July 2026 departure from UDA.',
-    transcriptExcerpt:
-      'On 20 May 2026, Justice Bahati Mwamuye nullified Jumwa’s January 2025 KRB Chairmanship for violating the Kenya Roads Board Act and public participation rules. In July 2026, Jumwa resigned from UDA to reposition for Kilifi County politics.',
+    filePath: 'politics/articles/2026-11-13-from-grassroots-councillor-to-cabinet-secretary-realignments-2027.md',
+    headline: 'Aisha Jumwa: From grassroots councillor to Cabinet Secretary and political realignments ahead of 2027',
+    publication: 'People Daily',
+    date: '2026-11-13',
+    author: 'Felix Kyalo',
+    url: 'https://peopledaily.digital/insights/aisha-jumwa-from-grassroots-councillor-to-cabinet-secretary-and-political-realignments-ahead-of-2027',
+    summary: 'Comprehensive profile tracing her career from 1997 KANU councillor at age 22 through ODM, Cabinet, KRB, Wiper, and her Nov 2026 return to UDA.',
+    transcriptBody: stripMarkdownHeader(art2026PeopleDailyMd),
+  },
+  {
+    id: 'art-2026-11-12-uda',
+    sector: 'politics',
+    filePath: 'politics/articles/2026-11-12-aisha-jumwa-dumps-wiper-rejoins-ruto-uda.md',
+    headline: "Aisha Jumwa dumps Wiper after nomination, rejoins Ruto's UDA",
+    publication: 'Citizen Digital',
+    date: '2026-11-12',
+    author: 'Brian Kimani',
+    url: 'https://citizen.digital/article/aisha-jumwa-dumps-wiper-after-nomination-rejoins-rutos-uda-n393814',
+    summary: 'President William Ruto welcomes Jumwa back to UDA at State House, Mombasa, three months after her July exit and August Wiper nomination.',
+    transcriptBody: stripMarkdownHeader(art2026RejoinUdaMd),
+  },
+  {
+    id: 'art-2026-08-14-wiper',
+    sector: 'politics',
+    filePath: 'politics/articles/2026-08-14-kalonzo-names-aisha-jumwa-wiper-deputy-party-leader.md',
+    headline: 'Kalonzo names Aisha Jumwa new Wiper deputy party leader',
+    publication: 'Citizen Digital',
+    date: '2026-08-14',
+    author: 'Joseph Muia',
+    url: 'https://citizen.digital/article/kalonzo-announces-aisha-jumwa-as-new-wiper-deputy-party-leader-n388344',
+    summary: 'Wiper Patriotic Front leader Kalonzo Musyoka proposes Jumwa as Deputy Party Leader alongside coastal leadership restructuring.',
+    transcriptBody: stripMarkdownHeader(art2026WiperMd),
+  },
+  {
+    id: 'art-2026-07-30-quits-uda',
+    sector: 'politics',
+    filePath: 'politics/articles/2026-07-30-former-cs-aisha-jumwa-quits-uda-eyes-kilifi-governor.md',
+    headline: 'Former CS Aisha Jumwa quits UDA, eyes Kilifi governor seat',
+    publication: 'Citizen Digital',
+    date: '2026-07-30',
+    author: 'Rob Liban',
+    url: 'https://citizen.digital/article/former-cs-aisha-jumwa-quits-uda-eyes-kilifi-governor-seat-n387406',
+    summary: 'Speaking at her Kakuyuni residence in Malindi, Jumwa resigns from UDA over party ticket and coalition disputes ahead of 2027.',
+    transcriptBody: stripMarkdownHeader(art2026QuitUdaMd),
+  },
+  {
+    id: 'art-2025-01-22-krb',
+    sector: 'public_service',
+    filePath: 'public_service/articles/2025-01-22-residents-welcome-aisha-jumwa-kenya-roads-board-appointment.md',
+    headline: 'Residents welcome Aisha Jumwa’s appointment to Kenya Roads Board',
+    publication: 'Kenya News Agency',
+    date: '2025-01-22',
+    author: 'Baraka Mweni and Emmanuel Masha',
+    url: 'https://www.kenyanews.go.ke/residents-welcome-aisha-jumwas-appointment-to-kenya-roads-board/',
+    summary: 'Kilifi residents react to Jumwa’s January 2025 appointment as non-executive Chairperson of the Kenya Roads Board.',
+    transcriptBody: stripMarkdownHeader(art2025KrbMd),
+  },
+  {
+    id: 'art-2023-11-30-igad',
+    sector: 'philanthropy_advocacy',
+    filePath: 'philanthropy_advocacy/articles/2023-11-30-govt-reiterates-commitment-women-empowerment-igad.md',
+    headline: 'Govt reiterates its commitment to promote women empowerment',
+    publication: 'Kenya News Agency',
+    date: '2023-11-30',
+    author: 'Fatma Said',
+    url: 'https://www.kenyanews.go.ke/govt-reiterates-its-commitment-to-promote-women-empowerment/',
+    summary: 'CS Jumwa addresses the IGAD Ministerial Meeting on Women, Peace, and Security and Kenya’s National Action Plan (KNAP).',
+    transcriptBody: stripMarkdownHeader(art2023IgadMd),
   },
 ];

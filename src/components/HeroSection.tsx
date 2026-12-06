@@ -74,7 +74,7 @@ export function HeroSection({ onJumpToRepository }: HeroSectionProps) {
               src={HERO_IMAGE.src}
               alt={HERO_IMAGE.alt}
               caption={HERO_IMAGE.caption}
-              aspectClass="aspect-[16/10] lg:aspect-[16/11]"
+              aspectClass="aspect-[3/2]"
               priority
             />
 
@@ -84,8 +84,9 @@ export function HeroSection({ onJumpToRepository }: HeroSectionProps) {
               </p>
               <p className="mt-2 font-serif text-lg leading-relaxed text-[#292524]">
                 Structured from the <span className="font-mono text-sm">rules.md</span> research
-                specification into chronological, cited dossiers across Public Service, Politics,
-                Academics, and Philanthropy &amp; Advocacy.
+                specification into chronological, cited dossiers, archived news transcripts, and
+                sector-indexed photography across Public Service, Politics, Academics, and
+                Philanthropy.
               </p>
             </div>
           </div>
