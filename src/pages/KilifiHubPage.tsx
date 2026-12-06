@@ -31,6 +31,8 @@ import { GrassrootsSignupBanner } from '../components/GrassrootsSignupBanner';
 import { NextStepCountdown } from '../components/NextStepCountdown';
 import { Reveal } from '../components/Reveal';
 import { SubCountyExplorer } from '../components/SubCountyExplorer';
+import { SocialIcon } from '../components/SocialIcon';
+import { SOCIAL_LINKS } from '../config/socialLinks';
 import { copyTextToClipboard } from '../utils/clipboard';
 
 interface KilifiHubPageProps {
@@ -704,45 +706,50 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
             ))}
 
             <Reveal delay={240} className="lg:col-span-4">
-              <div className="flex h-full flex-col justify-between lg:border-l lg:border-[#E4E0D8] lg:pl-8">
+              <div className="flex h-full flex-col justify-between border border-[#E4E0D8] bg-white p-6 sm:p-7">
                 <div>
                   <div className="mb-4 h-[2px] w-8 bg-[#D99B26]" aria-hidden="true" />
                   <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
-                    Official Channels
+                    Verified Broadcasts &amp; Updates
                   </p>
                   <h2 className="mt-2 font-serif text-[22px] font-bold text-[#1A1A1A] sm:text-[24px]">
-                    Follow @HonJumwa
+                    Official Digital Channels (<span className="text-[#5C1319]">@HonJumwa</span>)
                   </h2>
-                  <p className="mt-3 text-[17px] leading-[1.65] text-[#52525B]">
-                    Stay up to date with coastal rallies, ministerial briefings, and grassroots
-                    forums across verified public channels.
+                  <p className="mt-3 text-[16px] leading-[1.62] text-[#52525B]">
+                    Follow live town hall broadcasts, coastal rallies, ministerial briefings, and
+                    grassroots empowerment announcements across our verified platforms.
                   </p>
                 </div>
 
                 <div className="mt-6 flex flex-col divide-y divide-[#E4E0D8] border-y border-[#E4E0D8]">
-                  {[
-                    {
-                      label: 'X (Twitter) · @HonJumwa',
-                      href: 'https://x.com/search?q=Aisha%20Jumwa',
-                    },
-                    {
-                      label: 'Facebook · Hon. Aisha Jumwa',
-                      href: 'https://www.facebook.com/search/top?q=Aisha%20Jumwa',
-                    },
-                    {
-                      label: 'YouTube · Speeches & Briefings',
-                      href: 'https://www.youtube.com/results?search_query=Hon+Aisha+Jumwa',
-                    },
-                  ].map((social) => (
+                  {SOCIAL_LINKS.map((social) => (
                     <a
-                      key={social.label}
-                      href={social.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex min-h-[48px] items-center justify-between py-3 text-sm font-medium text-[#1A1A1A] transition-colors hover:text-[#7A1C24]"
+                      key={social.id}
+                      href={social.url}
+                      target={social.target}
+                      rel={social.rel}
+                      aria-label={social.ariaLabel}
+                      className="group flex min-h-[52px] items-center justify-between gap-3 py-3 text-sm text-[#1A1A1A] transition-colors hover:text-[#5C1319] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
                     >
-                      <span>{social.label}</span>
-                      <ExternalLink className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
+                      <span className="flex min-w-0 items-center gap-3">
+                        <span
+                          className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full shadow-sm transition-transform duration-200 group-hover:scale-105 ${social.brandSurfaceClass}`}
+                        >
+                          <SocialIcon platform={social.id} className="h-[17px] w-[17px]" />
+                        </span>
+                        <span className="min-w-0 truncate">
+                          <span className="block font-semibold text-[#1A1A1A] group-hover:text-[#5C1319]">
+                            {social.platform}
+                          </span>
+                          <span className="block truncate text-xs text-[#52525B]">
+                            {social.handle}
+                          </span>
+                        </span>
+                      </span>
+                      <ExternalLink
+                        className="h-4 w-4 shrink-0 text-[#D99B26] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#5C1319]"
+                        aria-hidden="true"
+                      />
                     </a>
                   ))}
                 </div>

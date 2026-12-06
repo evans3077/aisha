@@ -670,7 +670,7 @@ KEY PUBLIC SERVICE & DEVELOPMENT HIGHLIGHTS
 LIAISON OFFICES
 - Malindi Constituency Liaison Office: Civic Road Corridor, Malindi Town
 - Kilifi County Coordinating Office: Mombasa–Malindi Highway, Kilifi Town
-- Digital Handle: @HonJumwa (X, Facebook, YouTube)
+- Digital Channels: X (@HonJumwa), Facebook (@HonAishaJumwaK), Instagram (@aisha_jumwa), TikTok (@aisha_gvn.kilifi_2027)
 `;
 
 export type PageId = 'home' | 'biography' | 'work' | 'media' | 'kilifi-hub';

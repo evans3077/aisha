@@ -5,6 +5,8 @@ import {
   PageId,
   WorkPillarFilter,
 } from '../data/biographyData';
+import { SOCIAL_LINKS } from '../config/socialLinks';
+import { SocialIcon } from './SocialIcon';
 
 interface NavbarProps {
   currentPage: PageId;
@@ -429,8 +431,32 @@ export function Navbar({ currentPage, forceVisible = false, onNavigate }: Navbar
             </div>
           </nav>
 
-          {/* Natural Thumb Zone Primary CTA */}
-          <div className="border-t border-[#E4E0D8] pt-4 pb-2">
+          {/* Follow Official Channels & Natural Thumb Zone Primary CTA */}
+          <div className="space-y-4 border-t border-[#E4E0D8] pt-4 pb-2">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
+                Follow Official Channels
+              </p>
+              <div
+                aria-label="Official social media channels"
+                className="mt-2.5 flex flex-wrap items-center gap-2.5"
+              >
+                {SOCIAL_LINKS.map((social) => (
+                  <a
+                    key={social.id}
+                    href={social.url}
+                    target={social.target}
+                    rel={social.rel}
+                    aria-label={social.ariaLabel}
+                    title={`${social.platform} · ${social.handle}`}
+                    className={`inline-flex h-12 w-12 items-center justify-center rounded-full shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:ring-2 hover:ring-[#D99B26] hover:ring-offset-2 hover:ring-offset-[#FAF9F6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${social.brandSurfaceClass}`}
+                  >
+                    <SocialIcon platform={social.id} className="h-[18px] w-[18px]" />
+                  </a>
+                ))}
+              </div>
+            </div>
+
             <button
               type="button"
               onClick={() =>

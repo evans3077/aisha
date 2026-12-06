@@ -8,6 +8,8 @@ import { BiographyPage } from './pages/BiographyPage';
 import { WorkImpactPage } from './pages/WorkImpactPage';
 import { SpeechesPressPage } from './pages/SpeechesPressPage';
 import { KilifiHubPage } from './pages/KilifiHubPage';
+import { SOCIAL_LINKS } from './config/socialLinks';
+import { SocialIcon } from './components/SocialIcon';
 
 const PAGE_TO_PATH: Record<PageId, string> = {
   home: '/',
@@ -134,7 +136,7 @@ export function App() {
         </div>
       </main>
 
-      <footer className="border-t border-white/10 bg-[#111113] text-[#FAF9F6]">
+      <footer className="border-t border-white/10 bg-[#161618] text-[#FAF9F6]">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14 lg:px-8">
           <div className="grid grid-cols-1 gap-8 border-b border-white/15 pb-8 md:grid-cols-12">
             <div className="md:col-span-4">
@@ -152,6 +154,25 @@ export function App() {
                 women’s economic empowerment, and inclusive development across Kilifi County and
                 Kenya.
               </p>
+
+              <div
+                aria-label="Official social media channels"
+                className="mt-5 flex flex-wrap items-center gap-2.5"
+              >
+                {SOCIAL_LINKS.map((social) => (
+                  <a
+                    key={social.id}
+                    href={social.url}
+                    target={social.target}
+                    rel={social.rel}
+                    aria-label={social.ariaLabel}
+                    title={`${social.platform} · ${social.handle}`}
+                    className={`inline-flex h-11 w-11 items-center justify-center rounded-full shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:ring-2 hover:ring-[#D99B26] hover:ring-offset-2 hover:ring-offset-[#161618] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D99B26] ${social.brandSurfaceClass}`}
+                  >
+                    <SocialIcon platform={social.id} className="h-[18px] w-[18px]" />
+                  </a>
+                ))}
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-6 sm:grid-cols-4 sm:gap-8 md:col-span-8">
