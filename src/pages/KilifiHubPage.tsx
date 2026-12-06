@@ -778,7 +778,7 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
           onClick={() => setActiveRsvpEvent(null)}
         >
           <div
-            className="max-h-[90vh] w-full max-w-xl overflow-y-auto border border-[#E4E0D8] bg-[#FAF9F6] p-5 shadow-2xl sm:p-8"
+            className="max-h-[90dvh] w-full max-w-xl overflow-y-auto border border-[#E4E0D8] bg-[#FAF9F6] p-5 shadow-2xl sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 border-b border-[#E4E0D8] pb-4">
@@ -936,7 +936,7 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
           onClick={() => setBursaryModalOpen(false)}
         >
           <div
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-[#E4E0D8] bg-[#FAF9F6] p-5 shadow-2xl sm:p-8"
+            className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto border border-[#E4E0D8] bg-[#FAF9F6] p-5 shadow-2xl sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 border-b border-[#E4E0D8] pb-4">
@@ -987,7 +987,7 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
           onClick={() => setVisionModalOpen(false)}
         >
           <div
-            className="max-h-[90vh] w-full max-w-xl overflow-y-auto border border-[#E4E0D8] bg-[#FAF9F6] p-5 shadow-2xl sm:p-8"
+            className="max-h-[90dvh] w-full max-w-xl overflow-y-auto border border-[#E4E0D8] bg-[#FAF9F6] p-5 shadow-2xl sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 border-b border-[#E4E0D8] pb-4">

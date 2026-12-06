@@ -86,7 +86,7 @@ export function App() {
     }
 
     if (options?.scrollToId) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
       window.setTimeout(() => {
         const target = document.getElementById(options.scrollToId as string);
         if (target) {
@@ -94,7 +94,7 @@ export function App() {
         }
       }, 90);
     } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
   };
 
@@ -103,7 +103,7 @@ export function App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#FAF9F6] text-[#1A1A1A]">
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-[#FAF9F6] text-[#1A1A1A]">
       <Navbar
         currentPage={currentPage}
         forceVisible={dossierModalOpen}

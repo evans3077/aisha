@@ -30,7 +30,7 @@ export function RepositoryModal({ open, onClose }: RepositoryModalProps) {
       onClick={onClose}
     >
       <div
-        className="relative max-h-[92vh] w-full max-w-[1200px] overflow-y-auto border border-[#E4E0D8] bg-[#FAF9F6] shadow-2xl"
+        className="relative max-h-[92dvh] w-full max-w-[1200px] overflow-y-auto border border-[#E4E0D8] bg-[#FAF9F6] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#E4E0D8] bg-[#FAF9F6]/95 px-5 py-2.5 backdrop-blur-sm sm:px-8">

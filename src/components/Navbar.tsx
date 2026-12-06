@@ -363,7 +363,7 @@ export function Navbar({ currentPage, forceVisible = false, onNavigate }: Navbar
       {/* Full-Screen Touch-Friendly Mobile Overlay Menu (Closed by Default) */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-[60] flex flex-col justify-between bg-[#FAF9F6] px-4 py-4 sm:px-6 lg:hidden"
+          className="fixed inset-0 z-[60] flex h-dvh flex-col justify-between bg-[#FAF9F6] px-4 py-4 sm:px-6 lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"

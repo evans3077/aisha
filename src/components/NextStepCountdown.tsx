@@ -7,19 +7,22 @@ interface NextStepCountdownProps {
   onContinue: () => void;
   resetKey?: string | number;
   durationSeconds?: number;
+  graceSeconds?: number;
   variant?: 'banner' | 'compact';
   scrollContainerRef?: RefObject<HTMLElement | null>;
 }
 
 const RING_RADIUS = 16;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+const TICK_INTERVAL_MS = 100;
 
 export function NextStepCountdown({
   eyebrow = 'Up Next',
   targetTitle,
   onContinue,
   resetKey,
-  durationSeconds = 10,
+  durationSeconds = 18,
+  graceSeconds = 3.5,
   variant = 'banner',
   scrollContainerRef,
 }: NextStepCountdownProps) {
@@ -28,22 +31,46 @@ export function NextStepCountdown({
   onContinueRef.current = onContinue;
 
   const durationMs = durationSeconds * 1000;
+  const graceMs = graceSeconds * 1000;
+
   const [inView, setInView] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const [manualPaused, setManualPaused] = useState(false);
+
+  // Reader-aware automatic pause states
+  const [hoverPaused, setHoverPaused] = useState(false);
+  const [focusPaused, setFocusPaused] = useState(false);
+  const [touchPaused, setTouchPaused] = useState(false);
+  const [scrollingPaused, setScrollingPaused] = useState(false);
+  const [footerInView, setFooterInView] = useState(false);
+  const [footerInteracting, setFooterInteracting] = useState(false);
+  const [formInputActive, setFormInputActive] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [tabHidden, setTabHidden] = useState(
+    () => typeof document !== 'undefined' && document.hidden
+  );
+
+  const [graceElapsedMs, setGraceElapsedMs] = useState(0);
   const [elapsedMs, setElapsedMs] = useState(0);
+
   const hasBeenSeenRef = useRef(false);
   const triggeredRef = useRef(false);
+  const touchTimerRef = useRef<number | undefined>(undefined);
+  const scrollTimerRef = useRef<number | undefined>(undefined);
 
   // Reset countdown whenever target chapter/article/page changes
   useEffect(() => {
     setInView(false);
+    setGraceElapsedMs(0);
     setElapsedMs(0);
-    setPaused(false);
+    setManualPaused(false);
+    setHoverPaused(false);
+    setFocusPaused(false);
+    setTouchPaused(false);
     hasBeenSeenRef.current = false;
     triggeredRef.current = false;
   }, [resetKey, targetTitle]);
 
-  // Activate only when scrolled into view; automatically pause if user scrolls back up
+  // Observe countdown container visibility; pause if visitor scrolls back up away from it
   useEffect(() => {
     const el = containerRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
@@ -58,8 +85,10 @@ export function NextStepCountdown({
           setInView(true);
         } else {
           setInView(false);
+          // Reset arrival grace period whenever visitor leaves and later returns
+          setGraceElapsedMs(0);
           if (hasBeenSeenRef.current) {
-            setPaused(true);
+            setManualPaused(true);
           }
         }
       },
@@ -73,39 +102,173 @@ export function NextStepCountdown({
     return () => observer.disconnect();
   }, [scrollContainerRef, resetKey]);
 
-  // Smooth 60fps countdown ticker while inView && !paused
+  // Observe page footer (when in main page flow) so visitors reading/exploring footer are never pulled away
   useEffect(() => {
-    if (!inView || paused || triggeredRef.current) return;
+    if (scrollContainerRef || typeof document === 'undefined') {
+      setFooterInView(false);
+      setFooterInteracting(false);
+      return;
+    }
 
-    let rafId = 0;
+    const footerEl = document.querySelector('footer');
+    if (!footerEl) return;
+
+    const checkFooterVisibility = () => {
+      const rect = footerEl.getBoundingClientRect();
+      const visible = rect.top < window.innerHeight - 20 && rect.bottom > 0;
+      setFooterInView(visible);
+    };
+
+    let footerObserver: IntersectionObserver | undefined;
+    if (typeof IntersectionObserver !== 'undefined') {
+      footerObserver = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          setFooterInView(entry.isIntersecting);
+        },
+        { threshold: 0.02 }
+      );
+      footerObserver.observe(footerEl);
+    }
+
+    const onFooterEnter = () => setFooterInteracting(true);
+    const onFooterLeave = () => setFooterInteracting(false);
+    const onFooterFocusIn = () => setFooterInteracting(true);
+    const onFooterFocusOut = (e: FocusEvent) => {
+      if (!footerEl.contains(e.relatedTarget as Node | null)) {
+        setFooterInteracting(false);
+      }
+    };
+    const onFooterTouch = () => {
+      setFooterInteracting(true);
+      if (touchTimerRef.current) window.clearTimeout(touchTimerRef.current);
+      touchTimerRef.current = window.setTimeout(() => {
+        setFooterInteracting(false);
+      }, 4000);
+    };
+
+    checkFooterVisibility();
+    footerEl.addEventListener('mouseenter', onFooterEnter);
+    footerEl.addEventListener('mouseleave', onFooterLeave);
+    footerEl.addEventListener('focusin', onFooterFocusIn);
+    footerEl.addEventListener('focusout', onFooterFocusOut);
+    footerEl.addEventListener('touchstart', onFooterTouch, { passive: true });
+    window.addEventListener('scroll', checkFooterVisibility, { passive: true });
+
+    return () => {
+      footerObserver?.disconnect();
+      footerEl.removeEventListener('mouseenter', onFooterEnter);
+      footerEl.removeEventListener('mouseleave', onFooterLeave);
+      footerEl.removeEventListener('focusin', onFooterFocusIn);
+      footerEl.removeEventListener('focusout', onFooterFocusOut);
+      footerEl.removeEventListener('touchstart', onFooterTouch);
+      window.removeEventListener('scroll', checkFooterVisibility);
+    };
+  }, [scrollContainerRef, resetKey]);
+
+  // Pause during active scrolling, touch interaction, form input focus, modals, or hidden tab
+  useEffect(() => {
+    const scrollTarget: HTMLElement | Window =
+      scrollContainerRef?.current ?? window;
+
+    const handleScrollActivity = () => {
+      setScrollingPaused(true);
+      if (scrollTimerRef.current) {
+        window.clearTimeout(scrollTimerRef.current);
+      }
+      scrollTimerRef.current = window.setTimeout(() => {
+        setScrollingPaused(false);
+      }, 1200);
+    };
+
+    const handleTouchActivity = () => {
+      setTouchPaused(true);
+      if (touchTimerRef.current) {
+        window.clearTimeout(touchTimerRef.current);
+      }
+      touchTimerRef.current = window.setTimeout(() => {
+        setTouchPaused(false);
+      }, 2200);
+    };
+
+    const handleVisibility = () => {
+      setTabHidden(document.hidden);
+    };
+
+    const syncInputAndModal = () => {
+      const activeTag = document.activeElement?.tagName;
+      setFormInputActive(
+        activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT'
+      );
+      if (!scrollContainerRef) {
+        setModalOpen(Boolean(document.querySelector('[aria-modal="true"]')));
+      }
+    };
+
+    syncInputAndModal();
+
+    scrollTarget.addEventListener('scroll', handleScrollActivity, { passive: true });
+    scrollTarget.addEventListener('touchmove', handleTouchActivity, { passive: true });
+    document.addEventListener('visibilitychange', handleVisibility);
+    document.addEventListener('focusin', syncInputAndModal);
+    document.addEventListener('focusout', syncInputAndModal);
+
+    let observer: MutationObserver | undefined;
+    if (!scrollContainerRef && typeof MutationObserver !== 'undefined') {
+      observer = new MutationObserver(syncInputAndModal);
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+
+    return () => {
+      scrollTarget.removeEventListener('scroll', handleScrollActivity);
+      scrollTarget.removeEventListener('touchmove', handleTouchActivity);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      document.removeEventListener('focusin', syncInputAndModal);
+      document.removeEventListener('focusout', syncInputAndModal);
+      observer?.disconnect();
+      if (scrollTimerRef.current) window.clearTimeout(scrollTimerRef.current);
+      if (touchTimerRef.current) window.clearTimeout(touchTimerRef.current);
+    };
+  }, [scrollContainerRef]);
+
+  const isFooterPaused = footerInView || footerInteracting;
+  const isInteractionPaused =
+    hoverPaused || focusPaused || touchPaused || scrollingPaused || formInputActive || modalOpen;
+  const isPaused = manualPaused || isFooterPaused || isInteractionPaused || tabHidden;
+  const isInGracePeriod = inView && !isPaused && graceElapsedMs < graceMs;
+
+  // Smart reader-aware countdown ticker (respects arrival grace period + all auto-pauses)
+  useEffect(() => {
+    if (!inView || isPaused || triggeredRef.current) return;
+
     let lastTime = performance.now();
-    let localElapsed = elapsedMs;
-
-    const tick = (now: number) => {
+    const intervalId = window.setInterval(() => {
+      const now = performance.now();
       const delta = now - lastTime;
       lastTime = now;
-      localElapsed = Math.min(durationMs, localElapsed + delta);
-      setElapsedMs(localElapsed);
 
-      if (localElapsed >= durationMs) {
-        if (!triggeredRef.current) {
-          triggeredRef.current = true;
-          onContinueRef.current();
-        }
+      if (graceElapsedMs < graceMs) {
+        setGraceElapsedMs((prev) => Math.min(graceMs, prev + delta));
         return;
       }
 
-      rafId = window.requestAnimationFrame(tick);
-    };
+      setElapsedMs((prev) => {
+        const next = Math.min(durationMs, prev + delta);
+        if (next >= durationMs && !triggeredRef.current) {
+          triggeredRef.current = true;
+          onContinueRef.current();
+        }
+        return next;
+      });
+    }, TICK_INTERVAL_MS);
 
-    rafId = window.requestAnimationFrame(tick);
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, [inView, paused, durationMs, resetKey]);
+    return () => window.clearInterval(intervalId);
+  }, [inView, isPaused, graceElapsedMs < graceMs, graceMs, durationMs, resetKey]);
 
   const progress = Math.max(0, Math.min(1, elapsedMs / durationMs));
   const secondsLeft = Math.max(0, Math.ceil((durationMs - elapsedMs) / 1000));
+  const graceSecondsLeft = Math.max(1, Math.ceil((graceMs - graceElapsedMs) / 1000));
   const strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress);
 
   const handleContinueNow = () => {
@@ -114,11 +277,53 @@ export function NextStepCountdown({
     onContinueRef.current();
   };
 
+  const handleTouchBanner = () => {
+    setTouchPaused(true);
+    if (touchTimerRef.current) window.clearTimeout(touchTimerRef.current);
+    touchTimerRef.current = window.setTimeout(() => {
+      setTouchPaused(false);
+    }, 3500);
+  };
+
+  const getStatusHeadline = (isCompact: boolean) => {
+    if (manualPaused) {
+      return isCompact ? `Paused · ${targetTitle}` : `Paused · Next: ${targetTitle}`;
+    }
+    if (isFooterPaused) {
+      return isCompact
+        ? `Paused while reading · ${targetTitle}`
+        : `Paused while viewing footer · Next: ${targetTitle}`;
+    }
+    if (isInteractionPaused || tabHidden) {
+      return isCompact
+        ? `Paused while reading · ${targetTitle}`
+        : `Paused while reading · Next: ${targetTitle}`;
+    }
+    if (isInGracePeriod) {
+      return isCompact
+        ? `Up next: ${targetTitle} (starts in ${graceSecondsLeft}s)`
+        : `Up next: ${targetTitle} · Countdown starts in ${graceSecondsLeft}s`;
+    }
+    return `Continuing to ${targetTitle} in ${secondsLeft}s...`;
+  };
+
+  const containerInteractionProps = {
+    onMouseEnter: () => setHoverPaused(true),
+    onMouseLeave: () => setHoverPaused(false),
+    onFocusCapture: () => setFocusPaused(true),
+    onBlurCapture: (e: React.FocusEvent<HTMLDivElement>) => {
+      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+        setFocusPaused(false);
+      }
+    },
+    onTouchStart: handleTouchBanner,
+  };
+
   if (variant === 'compact') {
     return (
       <div
         ref={containerRef}
-        onPointerDown={() => setPaused(true)}
+        {...containerInteractionProps}
         className="relative overflow-hidden border border-[#D99B26]/50 bg-[#5C1319] p-4 text-white sm:p-5"
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -147,6 +352,7 @@ export function NextStepCountdown({
                   strokeLinecap="round"
                   strokeDasharray={RING_CIRCUMFERENCE}
                   strokeDashoffset={strokeDashoffset}
+                  className="transition-[stroke-dashoffset] duration-150 ease-linear"
                 />
               </svg>
               <span className="absolute text-[11px] font-bold tabular-nums text-[#D99B26]">
@@ -159,23 +365,21 @@ export function NextStepCountdown({
                 {eyebrow}
               </p>
               <p className="truncate font-serif text-base font-bold text-white">
-                {paused
-                  ? `Paused · ${targetTitle}`
-                  : `Continuing to ${targetTitle} in ${secondsLeft}s...`}
+                {getStatusHeadline(true)}
               </p>
             </div>
           </div>
 
           <div
             className="flex flex-wrap items-center gap-2.5 shrink-0"
-            onPointerDown={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
           >
             <button
               type="button"
-              onClick={() => setPaused((p) => !p)}
+              onClick={() => setManualPaused((p) => !p)}
               className="inline-flex min-h-[44px] items-center gap-1.5 border border-[#FAF9F6]/35 px-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#FAF9F6] transition-colors hover:border-[#D99B26] hover:text-[#D99B26] whitespace-nowrap"
             >
-              {paused ? (
+              {manualPaused ? (
                 <>
                   <Play className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Resume</span>
@@ -206,7 +410,7 @@ export function NextStepCountdown({
         >
           <div
             style={{ transform: `scaleX(${progress})` }}
-            className="h-full w-full origin-left bg-[#D99B26] will-change-transform"
+            className="h-full w-full origin-left bg-[#D99B26] transition-transform duration-150 ease-linear will-change-transform"
           />
         </div>
       </div>
@@ -216,7 +420,7 @@ export function NextStepCountdown({
   return (
     <div
       ref={containerRef}
-      onPointerDown={() => setPaused(true)}
+      {...containerInteractionProps}
       className="relative overflow-hidden border-y border-[#D99B26]/40 bg-[#5C1319] text-white"
     >
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-7 lg:px-8">
@@ -247,6 +451,7 @@ export function NextStepCountdown({
                   strokeLinecap="round"
                   strokeDasharray={RING_CIRCUMFERENCE}
                   strokeDashoffset={strokeDashoffset}
+                  className="transition-[stroke-dashoffset] duration-150 ease-linear"
                 />
               </svg>
               <span className="absolute text-xs font-bold tabular-nums text-[#D99B26]">
@@ -259,23 +464,21 @@ export function NextStepCountdown({
                 {eyebrow}
               </p>
               <p className="mt-0.5 font-serif text-lg font-bold leading-snug text-white sm:text-xl">
-                {paused
-                  ? `Paused · Next: ${targetTitle}`
-                  : `Continuing to ${targetTitle} in ${secondsLeft}s...`}
+                {getStatusHeadline(false)}
               </p>
             </div>
           </div>
 
           <div
             className="flex flex-wrap items-center gap-3 shrink-0"
-            onPointerDown={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
           >
             <button
               type="button"
-              onClick={() => setPaused((p) => !p)}
+              onClick={() => setManualPaused((p) => !p)}
               className="inline-flex min-h-[44px] items-center justify-center gap-2 border border-[#FAF9F6]/40 px-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#FAF9F6] transition-colors hover:border-[#D99B26] hover:text-[#D99B26] whitespace-nowrap"
             >
-              {paused ? (
+              {manualPaused ? (
                 <>
                   <Play className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Resume</span>
@@ -307,7 +510,7 @@ export function NextStepCountdown({
       >
         <div
           style={{ transform: `scaleX(${progress})` }}
-          className="h-full w-full origin-left bg-[#D99B26] will-change-transform"
+          className="h-full w-full origin-left bg-[#D99B26] transition-transform duration-150 ease-linear will-change-transform"
         />
       </div>
     </div>
