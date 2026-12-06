@@ -28,7 +28,7 @@ export function EditorialImage({
   curtainReveal = true,
 }: EditorialImageProps) {
   const [hasError, setHasError] = useState(false);
-  const { ref, visible } = useReveal(0.1);
+  const { ref, visible } = useReveal(0.01, '0px 0px 280px 0px');
 
   return (
     <figure ref={ref} className="w-full">
@@ -36,10 +36,10 @@ export function EditorialImage({
         style={
           curtainReveal
             ? {
-                clipPath: visible ? 'inset(0% 0% 0% 0%)' : 'inset(6% 0% 0% 0%)',
+                clipPath: visible ? 'inset(0% 0% 0% 0%)' : 'inset(4% 0% 0% 0%)',
                 opacity: visible ? 1 : 0,
                 transitionProperty: 'clip-path, opacity',
-                transitionDuration: '800ms',
+                transitionDuration: '320ms',
                 transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
               }
             : undefined
@@ -52,6 +52,7 @@ export function EditorialImage({
             alt={alt}
             referrerPolicy="no-referrer"
             loading={priority ? 'eager' : 'lazy'}
+            decoding="async"
             onError={() => setHasError(true)}
             className={`h-full w-full object-cover ${objectPositionClass} ${
               zoomOnHover

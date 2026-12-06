@@ -9,7 +9,7 @@ function prefersReducedMotion(): boolean {
 
 export function useReveal(
   threshold = 0.01,
-  rootMargin = '0px 0px -10px 0px'
+  rootMargin = '0px 0px 280px 0px'
 ) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState<boolean>(() => prefersReducedMotion());
@@ -22,6 +22,12 @@ export function useReveal(
 
     const el = ref.current;
     if (!el) return;
+
+    const rect = el.getBoundingClientRect();
+    if (rect.top <= window.innerHeight + 280) {
+      setVisible(true);
+      return;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -50,19 +56,19 @@ interface RevealProps {
 }
 
 export function Reveal({ children, delay = 0, className = '' }: RevealProps) {
-  const { ref, visible } = useReveal(0.01, '0px 0px -10px 0px');
+  const { ref, visible } = useReveal(0.01, '0px 0px 280px 0px');
 
   return (
     <div
       ref={ref}
       style={{
         transitionProperty: 'opacity, transform',
-        transitionDuration: '420ms',
+        transitionDuration: '180ms',
         transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
-        transitionDelay: `${delay}ms`,
+        transitionDelay: `${Math.min(delay, 80)}ms`,
       }}
       className={`${
-        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
       } ${className}`}
     >
       {children}

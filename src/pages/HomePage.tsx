@@ -28,8 +28,6 @@ interface HomePageProps {
   ) => void;
 }
 
-const AUTO_ADVANCE_MS = 5500;
-
 const PILLAR_TO_FILTER: Record<string, WorkPillarFilter> = {
   'pillar-public-service': 'public-service',
   'pillar-kilifi-development': 'kilifi-ngcdf',
@@ -43,7 +41,6 @@ export function HomePage({ onNavigate }: HomePageProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isHoverPaused, setIsHoverPaused] = useState(false);
   const [isManualPaused, setIsManualPaused] = useState(false);
-  const [cycleProgress, setCycleProgress] = useState(0);
 
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
     typeof window !== 'undefined' &&
@@ -57,40 +54,9 @@ export function HomePage({ onNavigate }: HomePageProps) {
     return () => mq.removeEventListener?.('change', onChange);
   }, []);
 
-  const isAutoStopped = isHoverPaused || isManualPaused || prefersReducedMotion;
-
-  useEffect(() => {
-    if (isAutoStopped) return;
-
-    let rafId = 0;
-    let lastTimestamp = performance.now();
-    let elapsed = cycleProgress * AUTO_ADVANCE_MS;
-
-    const tick = (now: number) => {
-      const delta = now - lastTimestamp;
-      lastTimestamp = now;
-      elapsed += delta;
-
-      if (elapsed >= AUTO_ADVANCE_MS) {
-        setActiveIndex((prev) => (prev + 1) % IDEOLOGY_PILLARS.length);
-        setCycleProgress(0);
-        return;
-      }
-
-      setCycleProgress(elapsed / AUTO_ADVANCE_MS);
-      rafId = window.requestAnimationFrame(tick);
-    };
-
-    rafId = window.requestAnimationFrame(tick);
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, [activeIndex, isAutoStopped]);
-
   const handleManualSelect = (index: number) => {
     setActiveIndex(index);
     setIsManualPaused(true);
-    setCycleProgress(1);
   };
 
   const activeIdeology = IDEOLOGY_PILLARS[activeIndex] ?? IDEOLOGY_PILLARS[0];
@@ -157,6 +123,8 @@ export function HomePage({ onNavigate }: HomePageProps) {
                       alt={HERO_MOSAIC_PHOTOS.primary.alt}
                       referrerPolicy="no-referrer"
                       loading="eager"
+                      decoding="async"
+                      fetchPriority="high"
                       className="h-full w-full object-cover object-top"
                     />
                   </div>
@@ -170,6 +138,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                         alt={HERO_MOSAIC_PHOTOS.secondaryTop.alt}
                         referrerPolicy="no-referrer"
                         loading="eager"
+                        decoding="async"
                         className="h-full w-full object-cover object-[center_20%]"
                       />
                     </div>
@@ -181,6 +150,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                         alt={HERO_MOSAIC_PHOTOS.secondaryBottom.alt}
                         referrerPolicy="no-referrer"
                         loading="eager"
+                        decoding="async"
                         className="h-full w-full object-cover object-[center_20%]"
                       />
                     </div>
@@ -199,6 +169,8 @@ export function HomePage({ onNavigate }: HomePageProps) {
                           alt={HERO_MOSAIC_PHOTOS.primary.alt}
                           referrerPolicy="no-referrer"
                           loading="eager"
+                          decoding="async"
+                          fetchPriority="high"
                           className="h-full w-full object-cover object-[44%_18%] transition-transform duration-700 ease-out group-hover:scale-105"
                         />
                       </div>
@@ -215,6 +187,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                           alt={HERO_MOSAIC_PHOTOS.secondaryTop.alt}
                           referrerPolicy="no-referrer"
                           loading="eager"
+                          decoding="async"
                           className="h-full w-full object-cover object-[center_20%] transition-transform duration-700 ease-out group-hover:scale-105"
                         />
                       </div>
@@ -229,6 +202,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                           alt={HERO_MOSAIC_PHOTOS.secondaryBottom.alt}
                           referrerPolicy="no-referrer"
                           loading="eager"
+                          decoding="async"
                           className="h-full w-full object-cover object-[center_20%] transition-transform duration-700 ease-out group-hover:scale-105"
                         />
                       </div>
@@ -241,7 +215,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      {/* 2. 2×2 Mobile / 4-Column Desktop Proof Bar on Pure White (#FFFFFF) */}
+      {/* 2. 2×2 Mobile / 4-Column Desktop Proof Bar on Pure White (#FFFFFF) — Instant Render */}
       <section aria-label="Leadership by the Numbers" className="border-b border-[#E4E0D8] bg-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <dl className="grid grid-cols-2 md:grid-cols-4">
@@ -256,9 +230,8 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   : '';
 
               return (
-                <Reveal
+                <div
                   key={item.figure}
-                  delay={idx * 100}
                   className={`px-3.5 py-5 sm:px-6 md:py-7 ${borderClasses}`}
                 >
                   <dt className="font-serif text-[clamp(1.375rem,3vw,2.25rem)] font-bold leading-tight tracking-tight tabular-nums text-[#5C1319]">
@@ -267,7 +240,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   <dd className="mt-1 text-xs font-medium leading-snug text-[#52525B] sm:text-sm">
                     {item.label}
                   </dd>
-                </Reveal>
+                </div>
               );
             })}
           </dl>
@@ -420,11 +393,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
           >
             {IDEOLOGY_PILLARS.map((pillar, idx) => {
               const isSelected = idx === activeIndex;
-              const fillScale = isSelected
-                ? isManualPaused || prefersReducedMotion
-                  ? 1
-                  : Math.max(0.04, cycleProgress)
-                : 0;
+              const isStaticBar = isManualPaused || prefersReducedMotion;
 
               return (
                 <button
@@ -469,10 +438,21 @@ export function HomePage({ onNavigate }: HomePageProps) {
                       aria-hidden="true"
                       className="absolute inset-x-0 bottom-0 h-[3px] bg-white/15"
                     >
-                      <span
-                        style={{ transform: `scaleX(${fillScale})` }}
-                        className="block h-full w-full origin-left bg-[#D99B26] will-change-transform"
-                      />
+                      {isStaticBar ? (
+                        <span className="block h-full w-full origin-left scale-x-100 bg-[#D99B26]" />
+                      ) : (
+                        <span
+                          key={activeIndex}
+                          onAnimationEnd={() =>
+                            setActiveIndex((prev) => (prev + 1) % IDEOLOGY_PILLARS.length)
+                          }
+                          className={`block h-full w-full origin-left bg-[#D99B26] will-change-transform animate-ideology-progress ${
+                            isHoverPaused
+                              ? '[animation-play-state:paused]'
+                              : '[animation-play-state:running]'
+                          }`}
+                        />
+                      )}
                     </span>
                   )}
                 </button>
