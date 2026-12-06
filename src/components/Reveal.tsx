@@ -7,7 +7,7 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-export function useReveal(threshold = 0.12) {
+export function useReveal(threshold = 0.1) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState<boolean>(() => prefersReducedMotion());
 
@@ -47,7 +47,7 @@ interface RevealProps {
 }
 
 export function Reveal({ children, delay = 0, className = '' }: RevealProps) {
-  const { ref, visible } = useReveal(0.12);
+  const { ref, visible } = useReveal(0.1);
 
   return (
     <div
@@ -55,11 +55,11 @@ export function Reveal({ children, delay = 0, className = '' }: RevealProps) {
       style={{
         transitionProperty: 'opacity, transform',
         transitionDuration: '800ms',
-        transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
         transitionDelay: `${delay}ms`,
       }}
       className={`${
-        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
       } ${className}`}
     >
       {children}
@@ -75,7 +75,7 @@ interface ParallaxFrameProps {
 
 export function ParallaxFrame({
   children,
-  range = 16,
+  range = 18,
   className = '',
 }: ParallaxFrameProps) {
   const frameRef = useRef<HTMLDivElement | null>(null);

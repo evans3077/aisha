@@ -114,14 +114,25 @@ export const HERO_PORTRAIT: EditorialPhoto = {
   assetFilename: 'aisha-jumwa-official-cabinet-portrait.jpg',
 };
 
-export const BRAND_LOGO_PORTRAIT = {
-  src: officialPortraitImg,
-  alt: 'Hon. Aisha Jumwa official portrait crest',
+export const HERO_MOSAIC_PHOTOS = {
+  primary: HERO_PORTRAIT,
+  secondaryTop: {
+    src: coastalCommunityImg,
+    alt: 'Hon. Aisha Jumwa engaging residents at a Kilifi coastal community forum',
+    caption: 'Kilifi Community Forum',
+    assetFilename: 'aisha-jumwa-coastal-community-forum.jpg',
+  } satisfies EditorialPhoto,
+  secondaryBottom: {
+    src: rejoinsUdaRutoImg,
+    alt: 'President William Ruto welcoming Hon. Aisha Jumwa back to UDA at State House, Mombasa',
+    caption: 'State House, Mombasa · Nov 2026',
+    assetFilename: 'aisha-jumwa-rejoins-uda-ruto-mombasa-2026.jpg',
+  } satisfies EditorialPhoto,
 };
 
 export const LEADERSHIP_NUMBERS = [
   { figure: '29+ Years', label: 'Grassroots to Cabinet Public Service' },
-  { figure: '87,288', label: 'Historic Kilifi Woman Rep Mandate' },
+  { figure: '87,288 Votes', label: 'Historic Kilifi Woman Rep Mandate' },
   { figure: '7 AM – 7 PM', label: 'Huduma Kenya Citizen Service Extension' },
   { figure: '5 Wards', label: 'Malindi NG-CDF Schools, Labs & Bursaries' },
 ];
@@ -132,9 +143,9 @@ export const WORK_PILLARS: WorkPillar[] = [
     personaId: 'reformer',
     category: 'Public Service Modernization',
     timeframe: '2022 – 2025',
-    title: 'Huduma Kenya & Civil Service Reform',
+    title: 'Huduma Centre Reform & Civil Service Modernization',
     summary:
-      'Extended Huduma Centre operating hours to 7:00 AM–7:00 PM within 100 days and launched Huduma Mashinani clinics in Malindi and Gongoni. Accelerated GHRIS and SPAS digitization to deliver faster, citizen-first administration.',
+      'Extended Huduma Centre operating hours to 7:00 AM–7:00 PM within 100 days so working citizens can collect essential documents without losing daily income. Launched Huduma Mashinani mobile clinics in Malindi and Gongoni alongside GHRIS and e-payroll digitization.',
     metrics: [
       { label: 'Extended Hours', value: '7 AM – 7 PM' },
       { label: 'Outreach Clinics', value: 'Huduma Mashinani' },
@@ -152,9 +163,9 @@ export const WORK_PILLARS: WorkPillar[] = [
     personaId: 'legislator',
     category: 'Kilifi & Malindi Development',
     timeframe: '1997 – 2026',
-    title: 'Schools, Bursaries & Coastal Roads',
+    title: 'Malindi Five-Ward Schools, Bursaries & Coastal Roads',
     summary:
-      'Channeled multi-million-shilling Malindi NG-CDF bursaries, classrooms, and science labs across all five wards alongside REREC school electrification. Later championed critical coastal feeder road upgrades as Kenya Roads Board Chair.',
+      'Channeled multi-million-shilling Malindi NG-CDF bursaries, classrooms, and science labs across Malindi Town, Shella, Ganda, Kakuyuni, and Jilore alongside REREC school electrification. Later brought executive focus to coastal feeder roads as Kenya Roads Board Chair.',
     metrics: [
       { label: '2013 Mandate', value: '87,288 Votes' },
       { label: '2017 Malindi MP', value: '52.31% Share' },
@@ -170,20 +181,20 @@ export const WORK_PILLARS: WorkPillar[] = [
   {
     id: 'pillar-women-youth',
     personaId: 'champion',
-    category: 'Women & Youth Empowerment',
+    category: 'Women & Youth Capital',
     timeframe: '2013 – 2024',
-    title: 'Tuinuke Capital & Gender Equity',
+    title: 'Tuinuke Digital Credit & Constitutional Gender Parity',
     summary:
-      'Expanded collateral-free Women Enterprise Fund (*222#) Tuinuke Loans and NGAAF value-addition grants for chamas nationwide. Gazetted the Two-Thirds Gender Working Group and represented Kenya on the IGAD Women, Peace & Security plan.',
+      'Expanded collateral-free Women Enterprise Fund (*222#) Tuinuke Loans and NGAAF value-addition grants for grassroots chamas across Kenya. Gazetted the Two-Thirds Gender Working Group and represented Kenya on the IGAD Women, Peace & Security plan.',
     metrics: [
       { label: 'Digital Credit', value: 'Tuinuke *222#' },
       { label: 'Regional Pact', value: 'IGAD Nov 2023' },
     ],
     image: {
-      src: igadWomenPeaceImg,
-      alt: 'Hon. Aisha Jumwa speaking to national media at the IGAD Ministerial Meeting on Women, Peace, and Security',
-      caption: 'IGAD Ministerial Meeting on Women, Peace, and Security · Nairobi, 2023.',
-      assetFilename: 'aisha-jumwa-igad-women-peace-security-2023.jpeg',
+      src: podiumAddressImg,
+      alt: 'Hon. Aisha Jumwa delivering a national keynote on affirmative action and women empowerment',
+      caption: 'Advancing women’s enterprise financing and gender parity · Nairobi, 2023.',
+      assetFilename: 'aisha-jumwa-podium-address-2023.jpg',
     },
     targetChapterId: 'chapter-women-empowerment',
   },

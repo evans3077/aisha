@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ImageOff } from 'lucide-react';
+import { useReveal } from './Reveal';
 
 interface EditorialImageProps {
   src: string;
@@ -11,6 +12,7 @@ interface EditorialImageProps {
   priority?: boolean;
   captionAlign?: 'left' | 'center';
   zoomOnHover?: boolean;
+  curtainReveal?: boolean;
 }
 
 export function EditorialImage({
@@ -18,18 +20,31 @@ export function EditorialImage({
   alt,
   caption,
   aspectClass = 'aspect-[4/3]',
-  radiusClass = 'rounded-[16px]',
+  radiusClass = 'rounded-sm',
   objectPositionClass = 'object-[center_20%]',
   priority = false,
   captionAlign = 'left',
   zoomOnHover = false,
+  curtainReveal = true,
 }: EditorialImageProps) {
   const [hasError, setHasError] = useState(false);
+  const { ref, visible } = useReveal(0.1);
 
   return (
-    <figure className="w-full">
+    <figure ref={ref} className="w-full">
       <div
-        className={`relative w-full overflow-hidden border border-[#E4E0D8] bg-[#F3EFEA] shadow-sm ${radiusClass} ${aspectClass}`}
+        style={
+          curtainReveal
+            ? {
+                clipPath: visible ? 'inset(0% 0% 0% 0%)' : 'inset(6% 0% 0% 0%)',
+                opacity: visible ? 1 : 0,
+                transitionProperty: 'clip-path, opacity',
+                transitionDuration: '800ms',
+                transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
+              }
+            : undefined
+        }
+        className={`relative w-full overflow-hidden border border-[#E4E0D8] bg-[#F3EFEA] ${radiusClass} ${aspectClass}`}
       >
         {!hasError ? (
           <img
@@ -40,12 +55,12 @@ export function EditorialImage({
             onError={() => setHasError(true)}
             className={`h-full w-full object-cover ${objectPositionClass} ${
               zoomOnHover
-                ? 'transition-transform duration-700 ease-out group-hover:scale-[1.04]'
+                ? 'transition-transform duration-700 ease-out group-hover:scale-105'
                 : ''
             }`}
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#F3EFEA] to-[#E4E0D8] p-6 text-center text-[#52525B]">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[#F3EFEA] p-6 text-center text-[#52525B]">
             <ImageOff className="h-6 w-6 text-[#7A1C24]" aria-hidden="true" />
             <p className="max-w-xs font-serif text-sm italic text-[#1A1A1A]">{alt}</p>
           </div>
@@ -53,7 +68,7 @@ export function EditorialImage({
       </div>
       {caption && (
         <figcaption
-          className={`mt-4 font-sans text-[14px] italic leading-relaxed text-[#52525B] ${
+          className={`mt-3 font-sans text-[13px] italic leading-relaxed text-[#52525B] ${
             captionAlign === 'center' ? 'text-center' : 'text-left'
           }`}
         >

@@ -30,21 +30,21 @@ export function RepositoryModal({ open, onClose }: RepositoryModalProps) {
       onClick={onClose}
     >
       <div
-        className="relative max-h-[92vh] w-full max-w-[1200px] overflow-y-auto rounded-[20px] border border-[#E4E0D8] bg-[#FAF9F6] shadow-2xl"
+        className="relative max-h-[92vh] w-full max-w-[1200px] overflow-y-auto border border-[#E4E0D8] bg-[#FAF9F6] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#E4E0D8] bg-[#FAF9F6]/95 px-5 py-3 backdrop-blur-sm sm:px-8">
-          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#52525B]">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#E4E0D8] bg-[#FAF9F6]/95 px-5 py-2.5 backdrop-blur-sm sm:px-8">
+          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5C1319]">
             Archive &amp; Research Repository
           </span>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close Dossier Explorer"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E0D8] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#1A1A1A] transition-colors hover:border-[#7A1C24] hover:text-[#7A1C24]"
+            className="inline-flex min-h-[48px] items-center gap-2 border border-[#E4E0D8] bg-white px-4 text-xs font-semibold uppercase tracking-[0.1em] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
           >
             <span>Close</span>
-            <X className="h-3.5 w-3.5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 

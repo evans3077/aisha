@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
 import {
-  BRAND_LOGO_PORTRAIT,
   POLICY_DELIVERY_DETAILS,
   PageId,
   WorkPillarFilter,
@@ -48,9 +47,17 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
     computeProgress();
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleScroll, { passive: true });
+
+    let resizeObserver: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(handleScroll);
+      resizeObserver.observe(document.body);
+    }
+
     return () => {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
+      resizeObserver?.disconnect();
       if (rafId) {
         window.cancelAnimationFrame(rafId);
       }
@@ -82,46 +89,40 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
   };
 
   const navLinkClass = (isActive: boolean) =>
-    `relative py-2 text-xs lg:text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7A1C24] ${
+    `relative min-h-[48px] inline-flex items-center text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
       isActive
-        ? 'text-[#7A1C24] font-semibold'
+        ? 'text-[#5C1319] font-semibold'
         : 'text-[#52525B] hover:text-[#1A1A1A]'
     }`;
 
   return (
     <>
+      {/* Fixed-Position Top Window Scroll Progress Bar (#D99B26 Gold) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[45] h-[3px] bg-transparent"
+      >
+        <div
+          style={{ transform: `scaleX(${scrollProgress})` }}
+          className="h-full w-full origin-left bg-[#D99B26] transition-transform duration-75 ease-out will-change-transform motion-reduce:transition-none"
+        />
+      </div>
+
       <header className="sticky top-0 z-40 border-b border-[#E4E0D8] bg-[#FAF9F6]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 lg:gap-6 px-4 py-3 sm:px-6 lg:px-8">
-          {/* Left: Brand Wordmark with Circular Portrait Crest */}
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-2 sm:px-6 lg:gap-8 lg:px-8">
+          {/* Left: Clean Typographic Wordmark */}
           <button
             type="button"
             onClick={() => handleNav('home')}
-            className="group flex items-center gap-2.5 lg:gap-3 text-left shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7A1C24]"
+            className="inline-flex min-h-[48px] items-center font-serif text-sm font-bold uppercase tracking-[0.12em] text-[#1A1A1A] transition-colors hover:text-[#5C1319] whitespace-nowrap shrink-0 sm:text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
           >
-            <span
-              aria-hidden="true"
-              className="relative h-9 w-9 lg:h-10 lg:w-10 shrink-0 overflow-hidden rounded-full border-2 border-[#D99B26] bg-[#F3EFEA] shadow-xs ring-1 ring-[#7A1C24]/15 transition-transform duration-300 group-hover:scale-105"
-            >
-              <img
-                src={BRAND_LOGO_PORTRAIT.src}
-                alt=""
-                className="h-full w-full object-cover object-[32%_20%] scale-[1.7] origin-[50%_18%]"
-              />
-            </span>
-            <span className="flex flex-col leading-none">
-              <span className="font-serif text-[12px] lg:text-[15px] font-bold uppercase tracking-[0.1em] lg:tracking-[0.12em] text-[#1A1A1A] whitespace-nowrap">
-                HON. AISHA JUMWA
-              </span>
-              <span className="mt-1 text-[9px] lg:text-[10px] font-semibold uppercase tracking-[0.16em] lg:tracking-[0.18em] text-[#52525B] whitespace-nowrap">
-                KILIFI · KENYA
-              </span>
-            </span>
+            HON. AISHA JUMWA
           </button>
 
-          {/* Center: Interactive 5-Page Navigation */}
+          {/* Center: Desktop 5-Page Navigation with Warm Gold Active Indicators */}
           <nav
             aria-label="Primary page navigation"
-            className="hidden md:flex items-center gap-5 lg:gap-7"
+            className="hidden lg:flex items-center gap-7"
           >
             <button
               type="button"
@@ -130,7 +131,7 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
             >
               <span>Home</span>
               {currentPage === 'home' && (
-                <span className="absolute inset-x-0 -bottom-[1px] h-[2px] bg-[#D99B26]" />
+                <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D99B26]" />
               )}
             </button>
 
@@ -141,11 +142,11 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
             >
               <span>Biography</span>
               {currentPage === 'biography' && (
-                <span className="absolute inset-x-0 -bottom-[1px] h-[2px] bg-[#D99B26]" />
+                <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D99B26]" />
               )}
             </button>
 
-            {/* Our Work & Impact with Desktop Hover Mega-Menu */}
+            {/* Our Work with Desktop Hover Mega-Menu */}
             <div
               className="relative"
               onMouseEnter={() => setWorkMenuOpen(true)}
@@ -155,11 +156,9 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
                 type="button"
                 aria-expanded={workMenuOpen}
                 onClick={() => handleNav('work', { pillarFilter: 'all' })}
-                className={`inline-flex items-center gap-1 ${navLinkClass(
-                  currentPage === 'work'
-                )}`}
+                className={`gap-1 ${navLinkClass(currentPage === 'work')}`}
               >
-                <span>Our Work &amp; Impact</span>
+                <span>Our Work</span>
                 <ChevronDown
                   className={`h-3.5 w-3.5 transition-transform duration-150 ${
                     workMenuOpen ? 'rotate-180 text-[#7A1C24]' : ''
@@ -167,51 +166,58 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
                   aria-hidden="true"
                 />
                 {currentPage === 'work' && (
-                  <span className="absolute inset-x-0 -bottom-[1px] h-[2px] bg-[#D99B26]" />
+                  <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D99B26]" />
                 )}
               </button>
 
               {workMenuOpen && (
-                <div className="absolute left-1/2 top-full z-50 w-[680px] -translate-x-1/2 pt-3">
-                  <div className="rounded-[20px] border border-[#E4E0D8] bg-white p-5 shadow-xl">
-                    <div className="mb-3 flex items-center justify-between border-b border-[#E4E0D8] pb-2.5">
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
+                <div className="absolute left-1/2 top-full z-50 w-[700px] -translate-x-1/2 pt-2">
+                  <div className="border border-[#E4E0D8] bg-white p-6 shadow-xl">
+                    <div className="mb-4 flex items-center justify-between border-b border-[#E4E0D8] pb-3">
+                      <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
                         Explore Delivery Pillars
                       </span>
                       <button
                         type="button"
                         onClick={() => handleNav('work', { pillarFilter: 'all' })}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#7A1C24] hover:underline"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] hover:underline"
                       >
-                        <span>View All Impact</span>
-                        <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                        <span>View All Work</span>
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-3.5">
-                      {POLICY_DELIVERY_DETAILS.map((pillar) => (
+                    <div className="grid grid-cols-3 divide-x divide-[#E4E0D8]">
+                      {POLICY_DELIVERY_DETAILS.map((pillar, idx) => (
                         <button
                           key={pillar.id}
                           type="button"
                           onClick={() =>
                             handleNav('work', { pillarFilter: pillar.id })
                           }
-                          className="group flex flex-col justify-between rounded-[14px] border border-[#E4E0D8] bg-[#FAF9F6] p-4 text-left transition-colors hover:border-[#7A1C24] hover:bg-white"
+                          className={`group flex min-h-[48px] flex-col justify-between text-left transition-colors hover:bg-[#FAF9F6] ${
+                            idx === 0 ? 'pr-5 py-2' : idx === 1 ? 'px-5 py-2' : 'pl-5 py-2'
+                          }`}
                         >
                           <div>
-                            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7A1C24]">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7A1C24]">
                               {pillar.timeframe}
                             </p>
-                            <p className="mt-1.5 font-serif text-sm font-bold text-[#1A1A1A] group-hover:text-[#7A1C24]">
+                            <p className="mt-1.5 font-serif text-base font-bold text-[#1A1A1A] group-hover:text-[#5C1319]">
                               {pillar.megaMenuTitle}
                             </p>
-                            <p className="mt-1 text-xs leading-relaxed text-[#52525B]">
+                            <p className="mt-1.5 text-xs leading-relaxed text-[#52525B]">
                               {pillar.megaMenuSubtitle}
                             </p>
                           </div>
-                          <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-[#7A1C24]">
-                            <span>Open Pillar</span>
-                            <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                          <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#5C1319]">
+                            <span className="inline-block after:content-[''] after:block after:h-[1.5px] after:bg-[#D99B26] after:scale-x-0 group-hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-300">
+                              Read more
+                            </span>
+                            <ArrowRight
+                              className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                              aria-hidden="true"
+                            />
                           </span>
                         </button>
                       ))}
@@ -226,9 +232,9 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
               onClick={() => handleNav('media')}
               className={navLinkClass(currentPage === 'media')}
             >
-              <span>Speeches &amp; Press</span>
+              <span>Highlights &amp; Press</span>
               {currentPage === 'media' && (
-                <span className="absolute inset-x-0 -bottom-[1px] h-[2px] bg-[#D99B26]" />
+                <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D99B26]" />
               )}
             </button>
 
@@ -239,19 +245,19 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
             >
               <span>Kilifi Hub</span>
               {currentPage === 'kilifi-hub' && (
-                <span className="absolute inset-x-0 -bottom-[1px] h-[2px] bg-[#D99B26]" />
+                <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D99B26]" />
               )}
             </button>
           </nav>
 
-          {/* Right: Join Movement CTA + Mobile Menu Trigger */}
+          {/* Right: Single Primary Action + 48px Touch-Friendly Mobile Toggle */}
           <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={() =>
                 handleNav('kilifi-hub', { scrollToId: 'grassroots-network' })
               }
-              className="hidden sm:inline-flex items-center justify-center rounded-full bg-[#7A1C24] px-4 py-2.5 lg:px-5 text-xs font-semibold tracking-[0.06em] text-white transition-colors duration-150 hover:bg-[#5E141B] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1C24]"
+              className="hidden lg:inline-flex min-h-[48px] items-center justify-center bg-[#5C1319] px-6 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors duration-200 hover:bg-[#161618] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
             >
               Join Movement
             </button>
@@ -261,139 +267,98 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
               onClick={() => setMobileOpen(true)}
               aria-expanded={mobileOpen}
               aria-label="Open navigation menu"
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#E4E0D8] bg-white px-4 py-2 text-xs font-semibold text-[#1A1A1A] transition-colors duration-150 hover:border-[#7A1C24] hover:text-[#7A1C24] whitespace-nowrap shrink-0 md:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1C24]"
+              className="inline-flex min-h-[48px] min-w-[48px] items-center justify-center gap-2 border border-[#E4E0D8] bg-white px-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#1A1A1A] transition-colors duration-150 hover:border-[#5C1319] hover:text-[#5C1319] whitespace-nowrap shrink-0 lg:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
             >
               <span>Menu</span>
               <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[#E4E0D8]/40"
-        >
-          <div
-            style={{ transform: `scaleX(${scrollProgress})` }}
-            className="h-full w-full origin-left bg-[#D99B26] transition-transform duration-75"
-          />
-        </div>
+
       </header>
 
-      {/* Mobile Slide-Over Drawer (Closed by Default) */}
+      {/* Full-Screen Touch-Friendly Mobile Overlay Menu (Closed by Default) */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-[#161618]/50 backdrop-blur-[2px] md:hidden"
+          className="fixed inset-0 z-50 flex flex-col justify-between bg-[#FAF9F6] px-5 py-4 lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"
-          onClick={() => setMobileOpen(false)}
         >
-          <div
-            className="flex h-full w-full max-w-sm flex-col justify-between border-l border-[#E4E0D8] bg-[#FAF9F6] p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+          <div className="flex items-center justify-between border-b border-[#E4E0D8] pb-3">
+            <span className="font-serif text-sm font-bold uppercase tracking-[0.12em] text-[#1A1A1A]">
+              HON. AISHA JUMWA
+            </span>
+            <button
+              type="button"
+              onClick={() => setMobileOpen(false)}
+              aria-label="Close navigation menu"
+              className="inline-flex h-12 w-12 items-center justify-center border border-[#E4E0D8] bg-white text-[#1A1A1A] hover:border-[#5C1319] hover:text-[#5C1319]"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+
+          <nav
+            aria-label="Mobile page links"
+            className="flex-1 overflow-y-auto py-4"
           >
-            <div className="overflow-y-auto">
-              <div className="flex items-center justify-between border-b border-[#E4E0D8] pb-4">
-                <div className="flex items-center gap-2.5">
-                  <span
-                    aria-hidden="true"
-                    className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border border-[#D99B26] bg-[#F3EFEA]"
+            <div className="flex flex-col divide-y divide-[#E4E0D8]">
+              {(
+                [
+                  { id: 'home', label: 'Home', tag: 'Executive Overview & Track Record' },
+                  { id: 'biography', label: 'Biography', tag: 'Takaungu to National Cabinet' },
+                  { id: 'work', label: 'Our Work', tag: 'Huduma, Malindi 5-Ward & Women’s Capital' },
+                  { id: 'media', label: 'Highlights & Press', tag: 'Keynotes & Dispatches' },
+                  { id: 'kilifi-hub', label: 'Kilifi Hub', tag: 'Bursaries & Liaison Offices' },
+                ] as const
+              ).map((item) => {
+                const isActive = currentPage === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() =>
+                      handleNav(
+                        item.id,
+                        item.id === 'work' ? { pillarFilter: 'all' } : undefined
+                      )
+                    }
+                    className="flex min-h-[64px] w-full items-center justify-between py-4 text-left"
                   >
-                    <img
-                      src={BRAND_LOGO_PORTRAIT.src}
-                      alt=""
-                      className="h-full w-full object-cover object-[32%_20%] scale-[1.7] origin-[50%_18%]"
+                    <div>
+                      <p
+                        className={`font-serif text-2xl font-bold ${
+                          isActive ? 'text-[#5C1319]' : 'text-[#1A1A1A]'
+                        }`}
+                      >
+                        {item.label}
+                      </p>
+                      <p className="mt-0.5 text-xs font-medium tracking-wide text-[#7A1C24]">
+                        {item.tag}
+                      </p>
+                    </div>
+                    <ArrowRight
+                      className={`h-4 w-4 ${isActive ? 'text-[#D99B26]' : 'text-[#52525B]'}`}
+                      aria-hidden="true"
                     />
-                  </span>
-                  <span className="font-serif text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
-                    Hon. Aisha Jumwa
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setMobileOpen(false)}
-                  aria-label="Close navigation menu"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E4E0D8] bg-white text-[#1A1A1A] hover:border-[#7A1C24] hover:text-[#7A1C24]"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-
-              <nav
-                aria-label="Mobile page links"
-                className="mt-4 flex flex-col divide-y divide-[#E4E0D8]"
-              >
-                {(
-                  [
-                    { id: 'home', label: 'Home', desc: 'Executive Overview & Numbers' },
-                    { id: 'biography', label: 'Biography', desc: 'Four Chapters from Takaungu to Cabinet' },
-                    { id: 'work', label: 'Our Work & Impact', desc: 'Huduma, Malindi 5-Ward NG-CDF & WEF' },
-                    { id: 'media', label: 'Speeches & Press', desc: 'Keynotes, Interviews & Newsroom' },
-                    { id: 'kilifi-hub', label: 'Kilifi Hub', desc: 'Bursaries, Liaison Offices & 2027 Vision' },
-                  ] as const
-                ).map((item) => {
-                  const isActive = currentPage === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() =>
-                        handleNav(
-                          item.id,
-                          item.id === 'work' ? { pillarFilter: 'all' } : undefined
-                        )
-                      }
-                      className="flex w-full items-center justify-between py-4 text-left"
-                    >
-                      <div>
-                        <p
-                          className={`font-serif text-lg font-bold ${
-                            isActive ? 'text-[#7A1C24]' : 'text-[#1A1A1A]'
-                          }`}
-                        >
-                          {item.label}
-                        </p>
-                        <p className="mt-0.5 text-xs text-[#52525B]">{item.desc}</p>
-                      </div>
-                      {isActive && (
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#D99B26]" aria-hidden="true" />
-                      )}
-                    </button>
-                  );
-                })}
-              </nav>
-
-              <div className="mt-5 rounded-[14px] border border-[#E4E0D8] bg-[#F3EFEA] p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7A1C24]">
-                  Work Pillars Quick-Jump
-                </p>
-                <div className="mt-2.5 flex flex-col gap-2">
-                  {POLICY_DELIVERY_DETAILS.map((pillar) => (
-                    <button
-                      key={pillar.id}
-                      type="button"
-                      onClick={() => handleNav('work', { pillarFilter: pillar.id })}
-                      className="flex items-center justify-between text-left text-xs font-medium text-[#1A1A1A] hover:text-[#7A1C24]"
-                    >
-                      <span>{pillar.megaMenuTitle}</span>
-                      <ArrowRight className="h-3 w-3 text-[#7A1C24]" aria-hidden="true" />
-                    </button>
-                  ))}
-                </div>
-              </div>
+                  </button>
+                );
+              })}
             </div>
+          </nav>
 
-            <div className="border-t border-[#E4E0D8] pt-5">
-              <button
-                type="button"
-                onClick={() =>
-                  handleNav('kilifi-hub', { scrollToId: 'grassroots-network' })
-                }
-                className="flex w-full items-center justify-center rounded-full bg-[#7A1C24] px-5 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-white hover:bg-[#5E141B]"
-              >
-                Join Movement
-              </button>
-            </div>
+          {/* Natural Thumb Zone Primary CTA */}
+          <div className="border-t border-[#E4E0D8] pt-4 pb-2">
+            <button
+              type="button"
+              onClick={() =>
+                handleNav('kilifi-hub', { scrollToId: 'grassroots-network' })
+              }
+              className="flex min-h-[48px] w-full items-center justify-center bg-[#5C1319] px-6 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-[#161618]"
+            >
+              Join 2027 Movement
+            </button>
           </div>
         </div>
       )}
