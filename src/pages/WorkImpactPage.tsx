@@ -90,59 +90,59 @@ export function WorkImpactPage({
 
   return (
     <div>
-      {/* Bespoke Photo-Free Deep Coastal Burgundy Executive Scorecard Hero */}
-      <section className="border-b border-[#D99B26]/35 bg-[#5C1319] pt-5 pb-9 text-[#FAF9F6] sm:pt-8 sm:pb-12">
+      {/* Bespoke Photo-Free High-Contrast Executive Delivery Ledger Hero */}
+      <section className="border-b border-[#E4E0D8] bg-[#FAF9F6] pt-5 pb-9 text-[#1A1A1A] sm:pt-8 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-3">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E0D8] pb-3">
             <nav
               aria-label="Breadcrumb"
-              className="flex items-center gap-2 text-xs font-medium text-[#FAF9F6]/75"
+              className="flex items-center gap-2 text-xs font-medium text-[#3F3F46]"
             >
               <a
                 href={PAGE_TO_PATH.home}
                 onClick={(e) => handleAnchorClick(e, 'home')}
-                className="inline-flex min-h-[44px] items-center transition-colors hover:text-[#EAB34B] hover:underline"
+                className="inline-flex min-h-[44px] items-center transition-colors hover:text-[#5C1319] hover:underline"
               >
                 Home
               </a>
-              <ChevronRight className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
-              <span className="font-semibold text-[#EAB34B]">Our Work</span>
+              <ChevronRight className="h-3.5 w-3.5 text-[#9A6B12]" aria-hidden="true" />
+              <span className="font-semibold text-[#5C1319]">Our Work</span>
             </nav>
 
-            <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#EAB34B] tabular-nums">
+            <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#5C1319] tabular-nums">
               Record Period · 1997 — 2026
             </span>
           </div>
 
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-            {/* Left Column: Command Headline & Narrative */}
+            {/* Left Column: High-Contrast Serif Headline & Narrative */}
             <div className="lg:col-span-6">
               <div className="flex items-center gap-3">
                 <span aria-hidden="true" className="h-[2px] w-10 bg-[#D99B26]" />
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#EAB34B]">
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#7A1C24]">
                   Policy &amp; Constituency Delivery Record
                 </p>
               </div>
 
-              <h1 className="mt-3 font-serif text-[clamp(2rem,4.4vw,3.25rem)] font-bold leading-[1.08] tracking-tight text-white text-balance">
+              <h1 className="mt-3 font-serif text-[clamp(2rem,4.4vw,3.25rem)] font-bold leading-[1.08] tracking-tight text-[#1A1A1A] text-balance">
                 Huduma Reform, Malindi 5-Ward Delivery &amp; Women’s Capital
               </h1>
 
-              <p className="mt-4 max-w-xl text-[16px] leading-[1.65] text-[#FAF9F6]/90 sm:text-[17px]">
+              <p className="mt-4 max-w-xl text-[16px] leading-[1.65] text-[#27272A] sm:text-[17px]">
                 Every commitment verified by institutional delivery: extended national Huduma citizen
                 service hours, equitable NG-CDF classrooms and roads across Malindi’s five wards,
                 and affirmative chama credit.
               </p>
             </div>
 
-            {/* Right Column: Photo-Free 2x2 Framed Executive Performance Scorecard */}
+            {/* Right Column: High-Contrast Pure White 2x2 Quantitative Scorecard */}
             <div className="lg:col-span-6">
-              <div className="border border-[#D99B26]/45 bg-[#460D12] shadow-xl">
-                <div className="flex items-center justify-between border-b border-white/15 px-5 py-3">
-                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#EAB34B]">
+              <div className="border border-[#D8D2C7] border-t-[3px] border-t-[#5C1319] bg-white shadow-sm">
+                <div className="flex items-center justify-between border-b border-[#E4E0D8] bg-[#F3EFEA] px-5 py-3">
+                  <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#5C1319]">
                     Quantitative Delivery Scorecard
                   </span>
-                  <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#FAF9F6]/75">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#3F3F46]">
                     County &amp; National
                   </span>
                 </div>
@@ -152,16 +152,20 @@ export function WorkImpactPage({
                     <div
                       key={cell.label}
                       className={`p-5 ${
-                        idx < 2 ? 'border-b border-white/15' : idx === 2 ? 'border-b border-white/15 sm:border-b-0' : ''
-                      } ${idx % 2 === 0 ? 'sm:border-r sm:border-white/15' : ''}`}
+                        idx < 2
+                          ? 'border-b border-[#E4E0D8]'
+                          : idx === 2
+                          ? 'border-b border-[#E4E0D8] sm:border-b-0'
+                          : ''
+                      } ${idx % 2 === 0 ? 'sm:border-r sm:border-[#E4E0D8]' : ''}`}
                     >
-                      <dt className="font-serif text-xl font-bold tabular-nums text-[#EAB34B] sm:text-2xl">
+                      <dt className="font-serif text-xl font-bold tabular-nums text-[#5C1319] sm:text-2xl">
                         {cell.value}
                       </dt>
-                      <dd className="mt-1 text-xs font-semibold uppercase tracking-[0.11em] text-white">
+                      <dd className="mt-1 text-xs font-bold uppercase tracking-[0.11em] text-[#1A1A1A]">
                         {cell.label}
                       </dd>
-                      <dd className="mt-1 text-xs leading-relaxed text-[#FAF9F6]/75">
+                      <dd className="mt-1 text-xs leading-relaxed text-[#3F3F46]">
                         {cell.note}
                       </dd>
                     </div>
@@ -171,9 +175,9 @@ export function WorkImpactPage({
             </div>
           </div>
 
-          {/* Integrated 4-Tab Pillar Filter Dock Anchored on Hero Base */}
-          <div className="mt-8 border-t border-white/15 pt-6">
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.15em] text-[#FAF9F6]/75">
+          {/* Integrated 4-Tab Pillar Filter Dock */}
+          <div className="mt-8 border-t border-[#E4E0D8] pt-6">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-[#3F3F46]">
               Inspect Delivery Record by Pillar
             </p>
             <div
@@ -190,20 +194,24 @@ export function WorkImpactPage({
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => onSelectFilter(tab.id)}
-                    className={`group relative flex min-h-[62px] flex-col justify-between px-4 py-3 text-left transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D99B26] ${
+                    className={`group relative flex min-h-[62px] flex-col justify-between px-4 py-3 text-left transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
                       isActive
-                        ? 'border border-white bg-white text-[#5C1319] shadow-md'
-                        : 'border border-white/25 bg-[#460D12]/65 text-white hover:border-[#D99B26] hover:bg-[#460D12]'
+                        ? 'border border-[#5C1319] bg-[#5C1319] text-white shadow-md'
+                        : 'border border-[#CFC8BC] bg-white text-[#1A1A1A] hover:border-[#5C1319]'
                     }`}
                   >
                     <span
-                      className={`text-[10px] font-semibold uppercase tracking-[0.12em] tabular-nums ${
-                        isActive ? 'text-[#7A1C24]' : 'text-[#EAB34B]'
+                      className={`text-[11px] font-bold uppercase tracking-[0.12em] tabular-nums ${
+                        isActive ? 'text-[#F5C45E]' : 'text-[#7A1C24]'
                       }`}
                     >
                       {tab.tag}
                     </span>
-                    <span className="mt-1 font-serif text-[14px] font-bold leading-snug sm:text-[15px]">
+                    <span
+                      className={`mt-1 font-serif text-[14px] font-bold leading-snug sm:text-[15px] ${
+                        isActive ? 'text-white' : 'text-[#1A1A1A] group-hover:text-[#5C1319]'
+                      }`}
+                    >
                       {tab.label}
                     </span>
                     {isActive && (
