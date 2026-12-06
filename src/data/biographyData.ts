@@ -1363,4 +1363,152 @@ export const PRESS_KIT_SECTIONS: PressKitSection[] = [
   },
 ];
 
+export const PERSONAL_LETTER = {
+  eyebrow: 'A Word From Hon. Aisha Jumwa',
+  headline: 'I Know What It Means to Fight for a Seat at the Table.',
+  pullQuote:
+    'I did not enter leadership from comfort—I rose from the same dusty roads, school-fee struggles, and market stalls that our families in Kilifi navigate every day.',
+  portrait: {
+    src: coastalCommunityImg,
+    alt: 'Hon. Aisha Jumwa listening and speaking warmly with community members in Kilifi County',
+    caption: 'Speaking face-to-face with families and elders across Kilifi County.',
+    assetFilename: 'aisha-jumwa-coastal-community-forum.jpg',
+  } satisfies EditorialPhoto,
+  paragraphs: [
+    'When I think about leadership, I do not start in boardrooms in Nairobi—I start in Takaungu village, where I was born to Karisa Katana and Sidi Kazungu. Like so many daughters across Kilifi County, I learned early that dignity is earned through hard work, resilience, and standing firmly by your community when times are tough.',
+    'My path was never handed to me. When financial hardship and early motherhood interrupted my secondary schooling at Murray Girls’ in Form Two, some assumed my ambitions had ended. Instead, raising my children—Karisa, Selina Sidi, and Ruth—became my greatest strength. I returned to school at Ganze Secondary as a private candidate, sat for my exams, and kept learning alongside public service—earning governance credentials at JKUAT, graduating from International Leadership University, and studying law at Africa Nazarene University.',
+    'Because I have walked that road myself, I refuse to accept a Kilifi where a bright girl drops out over school fees, where a mama mboga cannot grow her stall without title deeds, or where a worker loses a day’s wage waiting in a government queue. Everything we fight for—from Malindi bursaries and Tuinuke (*222#) mobile capital to 7 AM–7 PM Huduma Centres and better coastal roads—comes from one simple conviction: every family in Kilifi deserves a fair shot at prosperity.',
+  ],
+  signature: 'Hon. Aisha Jumwa Karisa Katana',
+  signatureTitle: 'Daughter of Takaungu · Public Servant · Kilifi Leadership',
+};
+
+export const MISSION_VISION_STATEMENT = {
+  missionLabel: 'Our Mission',
+  missionText:
+    'To champion accessible, citizen-first governance that unlocks economic dignity, quality education, and infrastructure across Kilifi County.',
+  visionLabel: '2027 Kilifi Vision',
+  visionText:
+    'A self-reliant, prosperous Kilifi where every ward thrives through blue economy enterprise, modern roads, and empowered women and youth.',
+};
+
+export interface IdeologyPillar {
+  id: 'economic-dignity' | 'education-equalizer' | 'women-youth-leadership' | 'government-wanjiku';
+  indexLabel: string;
+  title: string;
+  shortDesc: string;
+  detailHeadline: string;
+  detailParagraph: string;
+  provenPrecedent: string;
+  kilifiFocus: string[];
+  targetFilter: WorkPillarFilter;
+}
+
+export const IDEOLOGY_PILLARS: IdeologyPillar[] = [
+  {
+    id: 'economic-dignity',
+    indexLabel: '01',
+    title: 'Grassroots Economic Dignity',
+    shortDesc:
+      'Putting capital directly into the hands of mama mbogas, fishermen, and youth chamas rather than trickle-down promises.',
+    detailHeadline: 'Direct Household Capital & Coastal Enterprise',
+    detailParagraph:
+      'Prosperity in Kilifi begins at the market stall, the landing site, and the rural cooperative. When small traders, fisherfolk, and youth groups receive affordable credit without collateral barriers, families feed themselves, pay school fees, and build lasting local wealth.',
+    provenPrecedent:
+      'Scaled collateral-free Women Enterprise Fund Tuinuke Loans (*222#) and NGAAF value-addition grants for grassroots chamas.',
+    kilifiFocus: [
+      'Cold-storage and cooperative value-addition hubs from Watamu to Kilifi Creek and Mariakani.',
+      'Dedicated solar-lit market shades and low-interest enterprise capital for women and boda-boda Saccos.',
+    ],
+    targetFilter: 'women-youth',
+  },
+  {
+    id: 'education-equalizer',
+    indexLabel: '02',
+    title: 'Education as the Great Equalizer',
+    shortDesc:
+      'Ensuring no child in Kilifi drops out for lack of fees, backed by bursaries, science labs, and technical training.',
+    detailHeadline: 'Protecting Every Learner From Takaungu to Ganze',
+    detailParagraph:
+      'My own journey back to Ganze Secondary School taught me that education transforms an entire lineage. No coastal child should lose a classroom desk over uniform monopolies, missing labs, or unpaid tuition.',
+    provenPrecedent:
+      'Delivered five-ward Malindi NG-CDF bursaries, Ganda science labs, REREC school electrification, and Hansard Question No. 353/2021 protecting parents from uniform vendor monopolies.',
+    kilifiFocus: [
+      'Guaranteed, transparent secondary, TVET, and university bursary pipelines across all 35 Kilifi wards.',
+      'Modernized STEM laboratories, solar power, and marine/digital technical toolkits for coastal youth.',
+    ],
+    targetFilter: 'kilifi-ngcdf',
+  },
+  {
+    id: 'women-youth-leadership',
+    indexLabel: '03',
+    title: 'Women & Youth in Leadership',
+    shortDesc:
+      'Moving women and young people from spectators to decision-makers in county and national governance.',
+    detailHeadline: 'From Campaign Mobilizers to Policy Architects',
+    detailParagraph:
+      'First elected at 22 in Takaungu Ward and later serving as Kilifi’s inaugural Woman Representative and Parliamentary Service Commissioner, I know firsthand that when women and youth sit at budget tables, communities receive real priorities—water, health, and schools.',
+    provenPrecedent:
+      'Gazetted the Multi-Sectoral Working Group on the Two-Thirds Gender Principle (Aug 2023) and anchored Kenya in the IGAD Women, Peace & Security Action Plan.',
+    kilifiFocus: [
+      'Mentorship pipelines and reserved seats for Kilifi youth, women, and persons with disabilities in ward development committees.',
+      'Structured civic participation ensuring grassroots voices shape county budgets before allocations are finalized.',
+    ],
+    targetFilter: 'women-youth',
+  },
+  {
+    id: 'government-wanjiku',
+    indexLabel: '04',
+    title: 'Government That Works for Wanjiku',
+    shortDesc:
+      'Bringing essential services closer to the village (Mashinani) with transparency and speed.',
+    detailHeadline: 'Zero-Friction Service & Passable Feeder Roads',
+    detailParagraph:
+      'Public institutions must respect the time and dignity of working Kenyans. Whether collecting an ID, registering a group, or transporting farm produce to market, citizens in Gongoni, Bamba, or Rabai deserve reliable, timely delivery right where they live.',
+    provenPrecedent:
+      'Extended Huduma Centres to 7:00 AM–7:00 PM within 100 days, launched Huduma Mashinani clinics in Malindi and Gongoni, and championed coastal feeder roads at the Kenya Roads Board.',
+    kilifiFocus: [
+      'Regular Huduma Mashinani mobile registration camps across remote wards in Magarini, Ganze, and Kaloleni.',
+      'All-weather feeder road rehabilitation and last-mile clean water lines linking farms and classrooms.',
+    ],
+    targetFilter: 'public-service',
+  },
+];
+
+export interface HumanizingMilestone {
+  index: string;
+  title: string;
+  subtitle: string;
+  detail: string;
+  chapterId: string;
+}
+
+export const HUMANIZING_MILESTONES: HumanizingMilestone[] = [
+  {
+    index: '01',
+    title: 'Daughter of Takaungu',
+    subtitle: 'Born 1975 · Kilifi Roots',
+    detail:
+      'Born on 28 March 1975 in Takaungu village to Karisa Katana and Sidi Kazungu, shaped early by coastal community solidarity and Takaungu Primary School.',
+    chapterId: 'chapter-takaungu-roots',
+  },
+  {
+    index: '02',
+    title: 'Mother & Lifelong Learner',
+    subtitle: 'Ganze Secondary · JKUAT · ILU & Africa Nazarene',
+    detail:
+      'Raised her three children while returning to Ganze Secondary as a private candidate, earning governance credentials from JKUAT, a leadership degree from ILU, and pursuing law at Africa Nazarene University.',
+    chapterId: 'chapter-takaungu-roots',
+  },
+  {
+    index: '03',
+    title: 'Fearless Grassroots Mobilizer Since Age 22',
+    subtitle: 'Councillor (1997) to Cabinet Secretary',
+    detail:
+      'Won her first election at 22 in Takaungu Ward before serving as Kilifi Town Council Chair, Inaugural Kilifi Woman Rep (87,288 votes), Malindi MP, PSC Commissioner, and Cabinet Secretary.',
+    chapterId: 'chapter-kilifi-mandate',
+  },
+];
+
+
 
