@@ -1,7 +1,6 @@
 import { MouseEvent, useRef } from 'react';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import {
-  PAGE_HERO_MEDIA,
   POLICY_DELIVERY_DETAILS,
   PageId,
   PolicyDeliveryDetail,
@@ -37,10 +36,27 @@ const FILTER_TABS: { id: WorkPillarFilter; label: string; tag: string }[] = [
   { id: 'women-youth', label: 'Women & Youth Capital', tag: 'National' },
 ];
 
-const HERO_PROOF_LEDGER = [
-  { value: '7 AM – 7 PM', label: 'Huduma Hours' },
-  { value: '5 Wards', label: 'Malindi NG-CDF' },
-  { value: 'Tuinuke *222#', label: 'Chama Credit' },
+const HERO_SCORECARD_CELLS = [
+  {
+    value: '7 AM – 7 PM',
+    label: 'Extended Huduma Centres',
+    note: 'Plus Huduma Mashinani mobile clinics',
+  },
+  {
+    value: '87,288 Votes',
+    label: '2013 Kilifi Mandate',
+    note: 'Followed by 52.31% Malindi MP win',
+  },
+  {
+    value: '5 Wards',
+    label: 'Malindi NG-CDF Delivery',
+    note: 'Classrooms, science labs & bursaries',
+  },
+  {
+    value: 'Tuinuke *222#',
+    label: 'Affirmative Capital',
+    note: 'County-wide chama & youth revolving funds',
+  },
 ];
 
 const GOLD_UNDERLINE_LINK =
@@ -72,121 +88,133 @@ export function WorkImpactPage({
     onNavigate(page, options);
   };
 
-  const heroPhoto = PAGE_HERO_MEDIA.work;
-
   return (
     <div>
-      {/* Bespoke Architectural Delivery Ledger Hero */}
-      <section className="border-b border-[#E4E0D8] bg-[#F3EFEA] pt-5 pb-8 sm:pt-8 sm:pb-10">
+      {/* Bespoke Photo-Free Deep Coastal Burgundy Executive Scorecard Hero */}
+      <section className="border-b border-[#D99B26]/35 bg-[#5C1319] pt-5 pb-9 text-[#FAF9F6] sm:pt-8 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <nav
-            aria-label="Breadcrumb"
-            className="mb-4 flex items-center gap-2 text-xs font-medium text-[#52525B]"
-          >
-            <a
-              href={PAGE_TO_PATH.home}
-              onClick={(e) => handleAnchorClick(e, 'home')}
-              className="inline-flex min-h-[44px] items-center hover:text-[#5C1319] hover:underline"
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-3">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center gap-2 text-xs font-medium text-[#FAF9F6]/75"
             >
-              Home
-            </a>
-            <ChevronRight className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
-            <span className="font-semibold text-[#5C1319]">Our Work</span>
-          </nav>
+              <a
+                href={PAGE_TO_PATH.home}
+                onClick={(e) => handleAnchorClick(e, 'home')}
+                className="inline-flex min-h-[44px] items-center transition-colors hover:text-[#EAB34B] hover:underline"
+              >
+                Home
+              </a>
+              <ChevronRight className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
+              <span className="font-semibold text-[#EAB34B]">Our Work</span>
+            </nav>
+
+            <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#EAB34B] tabular-nums">
+              Record Period · 1997 — 2026
+            </span>
+          </div>
 
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-            {/* Left Column: Headline, Context & Pillar Selector Grid */}
-            <div className="lg:col-span-7">
+            {/* Left Column: Command Headline & Narrative */}
+            <div className="lg:col-span-6">
               <div className="flex items-center gap-3">
                 <span aria-hidden="true" className="h-[2px] w-10 bg-[#D99B26]" />
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#EAB34B]">
                   Policy &amp; Constituency Delivery Record
                 </p>
               </div>
 
-              <h1 className="mt-3 font-serif text-[clamp(2rem,4.5vw,3.25rem)] font-bold leading-[1.08] tracking-tight text-[#1A1A1A] text-balance">
+              <h1 className="mt-3 font-serif text-[clamp(2rem,4.4vw,3.25rem)] font-bold leading-[1.08] tracking-tight text-white text-balance">
                 Huduma Reform, Malindi 5-Ward Delivery &amp; Women’s Capital
               </h1>
 
-              <p className="mt-4 max-w-2xl text-[16px] leading-[1.65] text-[#3F3F46] sm:text-[17px]">
-                Verified record of ministerial public-service modernization, ward-level Malindi
-                NG-CDF schools and roads, and national affirmative capital programs.
+              <p className="mt-4 max-w-xl text-[16px] leading-[1.65] text-[#FAF9F6]/90 sm:text-[17px]">
+                Every commitment verified by institutional delivery: extended national Huduma citizen
+                service hours, equitable NG-CDF classrooms and roads across Malindi’s five wards,
+                and affirmative chama credit.
               </p>
-
-              {/* Bespoke 2x2 / 4-col Delivery Filter Grid */}
-              <div
-                role="tablist"
-                aria-label="Filter policy and delivery pillars"
-                className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4"
-              >
-                {FILTER_TABS.map((tab) => {
-                  const isActive = pillarFilter === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => onSelectFilter(tab.id)}
-                      className={`group relative flex min-h-[60px] flex-col justify-between px-3.5 py-2.5 text-left transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
-                        isActive
-                          ? 'border border-[#5C1319] bg-[#5C1319] text-white shadow-sm'
-                          : 'border border-[#DDD7CD] bg-white text-[#1A1A1A] hover:border-[#5C1319]'
-                      }`}
-                    >
-                      <span
-                        className={`text-[10px] font-semibold uppercase tracking-[0.12em] tabular-nums ${
-                          isActive ? 'text-[#EAB34B]' : 'text-[#7A1C24]'
-                        }`}
-                      >
-                        {tab.tag}
-                      </span>
-                      <span
-                        className={`mt-1 font-serif text-[13px] font-bold leading-snug sm:text-sm ${
-                          isActive ? 'text-white' : 'text-[#1A1A1A] group-hover:text-[#5C1319]'
-                        }`}
-                      >
-                        {tab.label}
-                      </span>
-                      {isActive && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-x-0 bottom-0 h-[3px] bg-[#D99B26]"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
             </div>
 
-            {/* Right Column: Editorial Delivery Plate + Burgundy Proof Ledger */}
-            <div className="lg:col-span-5">
-              <div className="overflow-hidden border border-[#E4E0D8] bg-white shadow-lg">
-                <div className="aspect-[16/10] w-full overflow-hidden">
-                  <img
-                    src={heroPhoto.src}
-                    alt={heroPhoto.alt}
-                    referrerPolicy="no-referrer"
-                    loading="eager"
-                    decoding="async"
-                    className="h-full w-full object-cover object-[center_18%]"
-                  />
+            {/* Right Column: Photo-Free 2x2 Framed Executive Performance Scorecard */}
+            <div className="lg:col-span-6">
+              <div className="border border-[#D99B26]/45 bg-[#460D12] shadow-xl">
+                <div className="flex items-center justify-between border-b border-white/15 px-5 py-3">
+                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#EAB34B]">
+                    Quantitative Delivery Scorecard
+                  </span>
+                  <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#FAF9F6]/75">
+                    County &amp; National
+                  </span>
                 </div>
 
-                <dl className="grid grid-cols-3 divide-x divide-white/15 bg-[#5C1319] text-white">
-                  {HERO_PROOF_LEDGER.map((stat) => (
-                    <div key={stat.label} className="px-3 py-3.5 sm:px-4">
-                      <dt className="font-serif text-sm font-bold tabular-nums text-[#EAB34B] sm:text-base">
-                        {stat.value}
+                <dl className="grid grid-cols-1 sm:grid-cols-2">
+                  {HERO_SCORECARD_CELLS.map((cell, idx) => (
+                    <div
+                      key={cell.label}
+                      className={`p-5 ${
+                        idx < 2 ? 'border-b border-white/15' : idx === 2 ? 'border-b border-white/15 sm:border-b-0' : ''
+                      } ${idx % 2 === 0 ? 'sm:border-r sm:border-white/15' : ''}`}
+                    >
+                      <dt className="font-serif text-xl font-bold tabular-nums text-[#EAB34B] sm:text-2xl">
+                        {cell.value}
                       </dt>
-                      <dd className="mt-0.5 text-[11px] font-medium leading-tight text-[#FAF9F6]/85 sm:text-xs">
-                        {stat.label}
+                      <dd className="mt-1 text-xs font-semibold uppercase tracking-[0.11em] text-white">
+                        {cell.label}
+                      </dd>
+                      <dd className="mt-1 text-xs leading-relaxed text-[#FAF9F6]/75">
+                        {cell.note}
                       </dd>
                     </div>
                   ))}
                 </dl>
               </div>
+            </div>
+          </div>
+
+          {/* Integrated 4-Tab Pillar Filter Dock Anchored on Hero Base */}
+          <div className="mt-8 border-t border-white/15 pt-6">
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.15em] text-[#FAF9F6]/75">
+              Inspect Delivery Record by Pillar
+            </p>
+            <div
+              role="tablist"
+              aria-label="Filter policy and delivery pillars"
+              className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:gap-3.5"
+            >
+              {FILTER_TABS.map((tab) => {
+                const isActive = pillarFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => onSelectFilter(tab.id)}
+                    className={`group relative flex min-h-[62px] flex-col justify-between px-4 py-3 text-left transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D99B26] ${
+                      isActive
+                        ? 'border border-white bg-white text-[#5C1319] shadow-md'
+                        : 'border border-white/25 bg-[#460D12]/65 text-white hover:border-[#D99B26] hover:bg-[#460D12]'
+                    }`}
+                  >
+                    <span
+                      className={`text-[10px] font-semibold uppercase tracking-[0.12em] tabular-nums ${
+                        isActive ? 'text-[#7A1C24]' : 'text-[#EAB34B]'
+                      }`}
+                    >
+                      {tab.tag}
+                    </span>
+                    <span className="mt-1 font-serif text-[14px] font-bold leading-snug sm:text-[15px]">
+                      {tab.label}
+                    </span>
+                    {isActive && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 bottom-0 h-[3px] bg-[#D99B26]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -314,7 +342,7 @@ function PillarArticleSection({
                       </dl>
                     )}
 
-                    <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-5">
+                    <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
                       <a
                         href={PAGE_TO_PATH.biography}
                         onClick={(e) =>
@@ -322,7 +350,7 @@ function PillarArticleSection({
                             chapterId: pillar.targetChapterId,
                           })
                         }
-                        className="inline-flex min-h-[48px] w-full items-center justify-between gap-2 bg-[#5C1319] px-6 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#161618] sm:w-auto sm:justify-center"
+                        className="inline-flex min-h-[48px] w-full items-center justify-between gap-2 bg-[#5C1319] px-5 text-xs font-semibold uppercase tracking-[0.13em] text-white transition-colors hover:bg-[#161618] sm:w-auto sm:justify-center whitespace-nowrap"
                       >
                         <span>Read Biography Chapter</span>
                         <ArrowRight className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
@@ -331,9 +359,9 @@ function PillarArticleSection({
                       <a
                         href={PAGE_TO_PATH['kilifi-hub']}
                         onClick={(e) => onAnchorClick(e, 'kilifi-hub')}
-                        className="group inline-flex min-h-[48px] items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319]"
+                        className="group inline-flex min-h-[48px] items-center justify-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] sm:justify-start whitespace-nowrap"
                       >
-                        <span className={GOLD_UNDERLINE_LINK}>Access Constituent Programs</span>
+                        <span className={GOLD_UNDERLINE_LINK}>Access Kilifi Programs</span>
                         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </a>
                     </div>

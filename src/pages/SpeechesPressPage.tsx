@@ -1,4 +1,4 @@
-import { MouseEvent, useEffect, useRef, useState } from 'react';
+import { MouseEvent, useRef, useState } from 'react';
 import {
   ArrowRight,
   Check,
@@ -18,7 +18,6 @@ import {
   FEATURED_SPEECHES,
   FeaturedSpeech,
   MEDIA_KIT_TEXT,
-  PAGE_HERO_MEDIA,
   PRESS_KIT_ASSETS,
   PRESS_KIT_SECTIONS,
   PageId,
@@ -34,6 +33,7 @@ import {
 } from '../config/platformConfig';
 import { EditorialImage } from '../components/EditorialImage';
 import { GrassrootsSignupBanner } from '../components/GrassrootsSignupBanner';
+import { ModalPortal } from '../components/ModalPortal';
 import { NextStepCountdown } from '../components/NextStepCountdown';
 import {
   DrawerProgressHairline,
@@ -97,18 +97,6 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
   const [activeKitId, setActiveKitId] = useState<PressKitSection['id']>('short-bio');
   const [copiedKitId, setCopiedKitId] = useState<PressKitSection['id'] | null>(null);
   const [kitDownloaded, setKitDownloaded] = useState(false);
-
-  useEffect(() => {
-    if (!activeArticle && !activeSpeech) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setActiveArticle(null);
-        setActiveSpeech(null);
-      }
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [activeArticle, activeSpeech]);
 
   const activeKitSection =
     PRESS_KIT_SECTIONS.find((sec) => sec.id === activeKitId) ?? PRESS_KIT_SECTIONS[0];
@@ -179,16 +167,15 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
     'Media Inquiry — Requesting press accreditation or interview schedule with Hon. Aisha Jumwa.'
   );
 
-  const heroPhoto = PAGE_HERO_MEDIA.media;
-  const leadSpeech = FEATURED_SPEECHES[0];
+  const headlineBriefings = FEATURED_SPEECHES.slice(0, 2);
 
   return (
     <div>
-      {/* Bespoke Broadsheet Newsroom Masthead Hero */}
+      {/* Bespoke Photo-Free Broadsheet Newsroom Masthead Hero */}
       <section className="border-b border-[#E4E0D8] bg-[#F3EFEA] pt-5 pb-9 sm:pt-8 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {/* Masthead Utility Rule */}
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#1A1A1A]/15 pb-3">
+          {/* Masthead Double-Rule Edition Strip */}
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-y border-[#1A1A1A]/15 py-1.5">
             <nav
               aria-label="Breadcrumb"
               className="flex items-center gap-2 text-xs font-medium text-[#52525B]"
@@ -205,12 +192,13 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
             </nav>
 
             <p className="hidden text-xs font-semibold uppercase tracking-[0.14em] text-[#52525B] sm:block tabular-nums">
-              {FEATURED_SPEECHES.length} Keynotes · {ARCHIVED_ARTICLES.length} Verified Dispatches ·
-              Press Kit Ready
+              {FEATURED_SPEECHES.length} Keynotes · {ARCHIVED_ARTICLES.length} Verified Dispatches ·{' '}
+              {PRESS_KIT_ASSETS.length} Cleared Press Portraits
             </p>
           </div>
 
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+            {/* Left Column: Masthead Serif Typography & Direct Press Actions */}
             <div className="lg:col-span-7">
               <div className="flex items-center gap-3">
                 <span aria-hidden="true" className="h-[2px] w-10 bg-[#D99B26]" />
@@ -219,22 +207,22 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                 </p>
               </div>
 
-              <h1 className="mt-3 font-serif text-[clamp(2rem,4.5vw,3.25rem)] font-bold leading-[1.08] tracking-tight text-[#1A1A1A] text-balance">
+              <h1 className="mt-3 font-serif text-[clamp(2rem,4.5vw,3.35rem)] font-bold leading-[1.06] tracking-tight text-[#1A1A1A] text-balance">
                 Keynote Addresses, Press Kit &amp; Verified Dispatches
               </h1>
 
               <p className="mt-4 max-w-2xl text-[16px] leading-[1.65] text-[#3F3F46] sm:text-[17px]">
-                Access official biographies, downloadable press portraits, parliamentary vetting
+                Access official biographies, cleared print-ready portraits, parliamentary vetting
                 remarks, and national coverage from People Daily, Citizen Digital, and Kenya News
                 Agency.
               </p>
 
               {/* Direct Journalist & Reader Actions */}
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="mt-6 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center">
                 <button
                   type="button"
                   onClick={handleDownloadFullKit}
-                  className="inline-flex min-h-[48px] items-center gap-2 bg-[#5C1319] px-5 text-xs font-bold uppercase tracking-[0.13em] text-white transition-colors hover:bg-[#161618] whitespace-nowrap"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 bg-[#5C1319] px-5 text-xs font-bold uppercase tracking-[0.13em] text-white transition-colors hover:bg-[#161618] sm:w-auto whitespace-nowrap"
                 >
                   <Download className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
                   <span>{kitDownloaded ? 'Press Kit Downloaded' : 'Download Press Kit (.TXT)'}</span>
@@ -248,16 +236,16 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                       .getElementById('media-press-kit')
                       ?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="inline-flex min-h-[48px] items-center border border-[#DDD7CD] bg-white px-5 text-xs font-semibold uppercase tracking-[0.12em] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319] whitespace-nowrap"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center border border-[#DDD7CD] bg-white px-5 text-xs font-semibold uppercase tracking-[0.12em] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319] sm:w-auto whitespace-nowrap"
                 >
-                  Browse Press Assets
+                  Browse Press Kit
                 </a>
 
                 <a
                   href={mediaWhatsAppUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[48px] items-center gap-2 px-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] hover:underline whitespace-nowrap"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 px-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] hover:underline sm:justify-start whitespace-nowrap"
                 >
                   <MessageCircle className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
                   <span>Media Desk WhatsApp</span>
@@ -265,43 +253,59 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
               </div>
             </div>
 
-            {/* Right Column: Lead Broadsheet Briefing Plate */}
+            {/* Right Column: Typographic Broadsheet Briefing Ledger (Photo-Free) */}
             <div className="lg:col-span-5">
-              <div className="border border-[#E4E0D8] border-t-[3px] border-t-[#5C1319] bg-white p-4 shadow-md sm:p-5">
-                <div className="aspect-[16/10] w-full overflow-hidden rounded-sm">
-                  <img
-                    src={heroPhoto.src}
-                    alt={heroPhoto.alt}
-                    referrerPolicy="no-referrer"
-                    loading="eager"
-                    decoding="async"
-                    className="h-full w-full object-cover object-[center_18%]"
-                  />
+              <div className="border border-[#E4E0D8] border-t-[3px] border-t-[#5C1319] bg-white p-5 shadow-sm sm:p-6">
+                <div className="flex items-center justify-between gap-2 border-b border-[#E4E0D8] pb-3">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
+                    On-Record Remarks Desk
+                  </p>
+                  <span className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#52525B]">
+                    Open Reader
+                  </span>
                 </div>
 
-                <div className="mt-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
-                    Lead Record · {leadSpeech?.date ?? '2022–2025'}
-                  </p>
-                  <h2 className="mt-1 font-serif text-lg font-bold leading-snug text-[#1A1A1A] sm:text-xl">
-                    {leadSpeech?.title ?? 'Joint National Public Service Briefings'}
-                  </h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#52525B]">
-                    {heroPhoto.caption}
-                  </p>
-
-                  {leadSpeech && (
+                <div className="divide-y divide-[#E4E0D8]">
+                  {headlineBriefings.map((speech) => (
                     <button
+                      key={speech.id}
                       type="button"
-                      onClick={() => setActiveSpeech(leadSpeech)}
-                      className="mt-3 inline-flex min-h-[44px] items-center gap-2 text-xs font-bold uppercase tracking-[0.13em] text-[#5C1319] transition-colors hover:text-[#7A1C24]"
+                      onClick={() => setActiveSpeech(speech)}
+                      className="group flex w-full items-start justify-between gap-4 py-4 text-left transition-colors hover:bg-[#FAF9F6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
                     >
-                      <span className="underline decoration-[#D99B26] decoration-2 underline-offset-4">
-                        Read Keynote Remarks
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.13em] text-[#7A1C24]">
+                          {speech.topic} ·{' '}
+                          <span className="tabular-nums text-[#52525B]">{speech.date}</span>
+                        </p>
+                        <p className="mt-1 font-serif text-base font-bold leading-snug text-[#1A1A1A] transition-colors group-hover:text-[#5C1319] sm:text-lg">
+                          {speech.title}
+                        </p>
+                        <p className="mt-1 text-xs text-[#52525B]">
+                          {speech.venue} · {speech.duration}
+                        </p>
+                      </div>
+                      <span className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center border border-[#E4E0D8] bg-[#FAF9F6] text-[#5C1319] transition-colors group-hover:border-[#5C1319] group-hover:bg-[#5C1319] group-hover:text-white">
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </span>
-                      <ArrowRight className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
                     </button>
-                  )}
+                  ))}
+                </div>
+
+                <div className="mt-2 flex items-center justify-between gap-3 border-t border-[#E4E0D8] pt-3.5 text-xs">
+                  <a
+                    href="#cleared-press-photos"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      document
+                        .getElementById('cleared-press-photos')
+                        ?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="font-semibold uppercase tracking-[0.12em] text-[#5C1319] underline decoration-[#D99B26] decoration-2 underline-offset-4 hover:text-[#1A1A1A]"
+                  >
+                    Cleared Press Photos
+                  </a>
+                  <span className="text-[#52525B]">Accredited Print &amp; Broadcast</span>
                 </div>
               </div>
             </div>
@@ -478,7 +482,7 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
           </div>
 
           {/* High-Resolution Official Press Photographs (Direct Semantic Downloads) */}
-          <div className="mt-10 border-t border-[#E4E0D8] pt-8">
+          <div id="cleared-press-photos" className="mt-10 border-t border-[#E4E0D8] pt-8">
             <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#7A1C24]">
@@ -646,10 +650,10 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
               </p>
             </div>
 
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-              <div className="relative">
+            <div className="flex flex-col gap-4 lg:items-end">
+              <div className="relative w-full lg:w-72">
                 <Search
-                  className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7A1C24]"
+                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7A1C24]"
                   aria-hidden="true"
                 />
                 <input
@@ -658,14 +662,14 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search press coverage..."
                   aria-label="Search press articles"
-                  className="min-h-[48px] w-full rounded-none border-0 border-b border-[#1A1A1A]/30 bg-transparent pl-7 pr-2 text-[16px] text-[#1A1A1A] placeholder:text-[#52525B]/85 transition-colors focus:border-[#D99B26] focus:outline-none sm:w-56 sm:text-sm"
+                  className="min-h-[48px] w-full rounded-sm border border-[#CFC8BC] bg-white pl-10 pr-3 text-[16px] text-[#1A1A1A] placeholder:text-[#71717A] transition-colors focus:border-[#5C1319] focus:outline-none focus:ring-2 focus:ring-[#5C1319]/15 sm:text-sm"
                 />
               </div>
 
               <div
                 role="tablist"
                 aria-label="Filter press highlights"
-                className="flex items-center gap-5 overflow-x-auto no-scrollbar md:flex-wrap"
+                className="flex items-center gap-5 overflow-x-auto no-scrollbar border-b border-[#E4E0D8] sm:flex-wrap sm:border-b-0"
               >
                 {PRESS_FILTERS.map((filter) => {
                   const isActive = pressFilter === filter.id;
@@ -782,10 +786,11 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                               sourceUrl: article.url,
                             })
                           }
+                          aria-label={`Share quote from ${article.publication}`}
                           className="inline-flex min-h-[48px] items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.1em] text-[#5C1319] transition-colors hover:text-[#7A1C24] whitespace-nowrap"
                         >
                           <Share2 className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
-                          <span>Share Quote</span>
+                          <span>Quote</span>
                         </button>
 
                         <a
@@ -793,7 +798,7 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`Open original ${article.publication} source`}
-                          className="inline-flex min-h-[48px] items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.1em] text-[#52525B] transition-colors hover:text-[#7A1C24]"
+                          className="inline-flex min-h-[48px] items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.1em] text-[#52525B] transition-colors hover:text-[#7A1C24] whitespace-nowrap"
                         >
                           <span>Source</span>
                           <ExternalLink className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
@@ -818,25 +823,27 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
       />
 
       {/* Slide-over Article Reader Drawer */}
-      {activeArticle && (
-        <div
-          className="fixed inset-0 z-50 flex justify-end bg-[#161618]/65 backdrop-blur-[2px]"
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeArticle.headline}
-          onClick={() => setActiveArticle(null)}
-        >
+      <ModalPortal
+        open={Boolean(activeArticle)}
+        onClose={() => setActiveArticle(null)}
+        align="right"
+        zIndexClass="z-[70]"
+        ariaLabel={activeArticle ? activeArticle.headline : 'Dispatch Article Reader'}
+      >
+        {activeArticle && (
           <div
             className="flex h-full w-full max-w-2xl flex-col overflow-hidden border-l border-[#E4E0D8] bg-[#FAF9F6] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative bg-[#F3EFEA]">
+            <div className="relative shrink-0 bg-[#F3EFEA]">
               <div className="flex items-start justify-between gap-4 border-b border-[#E4E0D8] px-5 py-4 sm:px-8">
                 <div className="min-w-0">
                   <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]">
                     {activeArticle.publication} ·{' '}
                     <span className="tabular-nums text-[#52525B]">{activeArticle.date}</span> ·{' '}
-                    <span className="tabular-nums text-[#5C1319]">{articleReadPercent}% Read</span>
+                    <span className="tabular-nums text-[#5C1319]">
+                      {articleReadPercent}% Read
+                    </span>
                   </p>
                   <h3 className="mt-1.5 font-serif text-xl font-bold leading-snug text-[#1A1A1A] sm:text-2xl">
                     {activeArticle.headline}
@@ -847,9 +854,9 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                   type="button"
                   onClick={() => setActiveArticle(null)}
                   aria-label="Close article reader"
-                  className="inline-flex h-12 w-12 shrink-0 items-center justify-center border border-[#E4E0D8] bg-[#FAF9F6] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-[#E4E0D8] bg-[#FAF9F6] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>
               <DrawerProgressHairline progress={articleReadPercent} />
@@ -904,7 +911,7 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E4E0D8] bg-[#F3EFEA] px-5 py-4 sm:px-8">
+            <div className="grid shrink-0 grid-cols-1 gap-2.5 border-t border-[#E4E0D8] bg-[#F3EFEA] px-5 py-3.5 sm:flex sm:items-center sm:justify-between sm:px-8">
               <button
                 type="button"
                 onClick={() =>
@@ -915,7 +922,7 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                     sourceUrl: activeArticle.url,
                   })
                 }
-                className="inline-flex min-h-[48px] items-center gap-2 border border-[#5C1319] bg-white px-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] transition-colors hover:bg-[#5C1319] hover:text-white"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 border border-[#5C1319] bg-white px-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] transition-colors hover:bg-[#5C1319] hover:text-white"
               >
                 <Share2 className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
                 <span>Share Quote Card</span>
@@ -925,36 +932,38 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                 href={activeArticle.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[48px] items-center gap-2 bg-[#5C1319] px-5 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#7A1C24]"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 bg-[#5C1319] px-5 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#7A1C24]"
               >
                 <span>Open Original Dispatch</span>
                 <ExternalLink className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
               </a>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </ModalPortal>
 
       {/* Slide-over Speech Remarks Drawer */}
-      {activeSpeech && (
-        <div
-          className="fixed inset-0 z-50 flex justify-end bg-[#161618]/65 backdrop-blur-[2px]"
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeSpeech.title}
-          onClick={() => setActiveSpeech(null)}
-        >
+      <ModalPortal
+        open={Boolean(activeSpeech)}
+        onClose={() => setActiveSpeech(null)}
+        align="right"
+        zIndexClass="z-[70]"
+        ariaLabel={activeSpeech ? activeSpeech.title : 'Keynote Remarks Reader'}
+      >
+        {activeSpeech && (
           <div
             className="flex h-full w-full max-w-2xl flex-col overflow-hidden border-l border-[#E4E0D8] bg-[#FAF9F6] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative bg-[#F3EFEA]">
+            <div className="relative shrink-0 bg-[#F3EFEA]">
               <div className="flex items-start justify-between gap-4 border-b border-[#E4E0D8] px-5 py-4 sm:px-8">
                 <div className="min-w-0">
                   <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]">
                     {activeSpeech.topic} ·{' '}
                     <span className="tabular-nums text-[#52525B]">{activeSpeech.date}</span> ·{' '}
-                    <span className="tabular-nums text-[#5C1319]">{speechReadPercent}% Read</span>
+                    <span className="tabular-nums text-[#5C1319]">
+                      {speechReadPercent}% Read
+                    </span>
                   </p>
                   <h3 className="mt-1.5 font-serif text-xl font-bold leading-snug text-[#1A1A1A] sm:text-2xl">
                     {activeSpeech.title}
@@ -967,9 +976,9 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                   type="button"
                   onClick={() => setActiveSpeech(null)}
                   aria-label="Close speech highlights"
-                  className="inline-flex h-12 w-12 shrink-0 items-center justify-center border border-[#E4E0D8] bg-[#FAF9F6] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-[#E4E0D8] bg-[#FAF9F6] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>
               <DrawerProgressHairline progress={speechReadPercent} />
@@ -1031,9 +1040,34 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                 ))}
               </div>
             </div>
+
+            <div className="grid shrink-0 grid-cols-1 gap-2.5 border-t border-[#E4E0D8] bg-[#F3EFEA] px-5 py-3.5 sm:flex sm:items-center sm:justify-between sm:px-8">
+              <button
+                type="button"
+                onClick={() =>
+                  setShareQuote({
+                    text: activeSpeech.remarksExcerpt[0],
+                    attribution: 'Hon. Aisha Jumwa Karisa Katana',
+                    context: `${activeSpeech.venue} · ${activeSpeech.date}`,
+                  })
+                }
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 border border-[#5C1319] bg-white px-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] transition-colors hover:bg-[#5C1319] hover:text-white"
+              >
+                <Share2 className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
+                <span>Share Lead Quote</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveSpeech(null)}
+                className="inline-flex min-h-[48px] items-center justify-center bg-[#5C1319] px-6 text-xs font-bold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#161618]"
+              >
+                Close Remarks
+              </button>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </ModalPortal>
 
       {/* Branded Shareable Quote Modal */}
       <ShareQuoteModal quote={shareQuote} onClose={() => setShareQuote(null)} />

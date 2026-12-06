@@ -12,6 +12,8 @@ interface SubCountyExplorerProps {
   surface?: 'white' | 'alabaster';
   onActionClick?: (subCounty: SubCountyProfile) => void;
   actionLabel?: string;
+  activeSubCountyId?: KilifiSubCountyId;
+  onSelectSubCounty?: (id: KilifiSubCountyId) => void;
 }
 
 export function SubCountyExplorer({
@@ -19,8 +21,15 @@ export function SubCountyExplorer({
   surface = 'alabaster',
   onActionClick,
   actionLabel,
+  activeSubCountyId,
+  onSelectSubCounty,
 }: SubCountyExplorerProps) {
-  const [selectedId, setSelectedId] = useState<KilifiSubCountyId>('Malindi');
+  const [internalId, setInternalId] = useState<KilifiSubCountyId>('Malindi');
+  const selectedId = activeSubCountyId ?? internalId;
+  const handleSelectId = (id: KilifiSubCountyId) => {
+    setInternalId(id);
+    onSelectSubCounty?.(id);
+  };
 
   const activeProfile =
     KILIFI_SUB_COUNTY_PROFILES.find((sc) => sc.id === selectedId) ??
@@ -72,7 +81,7 @@ export function SubCountyExplorer({
                 type="button"
                 role="tab"
                 aria-selected={isSelected}
-                onClick={() => setSelectedId(sc.id)}
+                onClick={() => handleSelectId(sc.id)}
                 className={`relative inline-flex min-h-[48px] items-center justify-center px-4 text-xs font-semibold uppercase tracking-[0.12em] transition-colors duration-150 whitespace-nowrap shrink-0 sm:px-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
                   isSelected
                     ? 'bg-[#5C1319] text-white'

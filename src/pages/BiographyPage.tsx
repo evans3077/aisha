@@ -564,9 +564,9 @@ export function BiographyPage({
                   <button
                     type="button"
                     onClick={() => handleSelectChapter(prevChapter.id)}
-                    className="group inline-flex min-h-[48px] items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#52525B] transition-colors hover:text-[#5C1319]"
+                    className="group inline-flex min-h-[48px] w-full items-center justify-between gap-2 border border-[#E4E0D8] bg-white px-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#52525B] transition-colors hover:border-[#5C1319] hover:text-[#5C1319] sm:w-auto sm:border-0 sm:bg-transparent sm:px-0"
                   >
-                    <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                    <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span className={GOLD_UNDERLINE_LINK}>{prevChapter.tabLabel}</span>
                   </button>
                 ) : (
@@ -577,7 +577,7 @@ export function BiographyPage({
                   <button
                     type="button"
                     onClick={() => handleSelectChapter(nextChapter.id)}
-                    className="group inline-flex min-h-[48px] items-center gap-2 bg-[#5C1319] px-5 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#161618]"
+                    className="group inline-flex min-h-[48px] w-full items-center justify-between gap-2 bg-[#5C1319] px-5 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#161618] sm:w-auto sm:justify-center"
                   >
                     <span>Next: {nextChapter.tabLabel}</span>
                     <ArrowRight className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
@@ -586,7 +586,7 @@ export function BiographyPage({
                   <a
                     href={PAGE_TO_PATH.work}
                     onClick={(e) => handleAnchorClick(e, 'work', { pillarFilter: 'all' })}
-                    className="group inline-flex min-h-[48px] items-center gap-2 bg-[#5C1319] px-5 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#161618]"
+                    className="group inline-flex min-h-[48px] w-full items-center justify-between gap-2 bg-[#5C1319] px-5 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#161618] sm:w-auto sm:justify-center"
                   >
                     <span>Explore Our Work</span>
                     <ArrowRight className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />

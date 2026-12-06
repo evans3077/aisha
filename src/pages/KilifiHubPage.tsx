@@ -1,9 +1,11 @@
-import { FormEvent, MouseEvent, useEffect, useState } from 'react';
+import { FormEvent, MouseEvent, useState } from 'react';
 import {
+  AlertCircle,
   ArrowRight,
   Calendar,
   Check,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   ClipboardCheck,
   Copy,
@@ -21,7 +23,6 @@ import {
   KilifiSubCountyId,
   LIAISON_OFFICES,
   MEDIA_KIT_TEXT,
-  PAGE_HERO_MEDIA,
   PageId,
   READINESS_CHECKLISTS,
   SubCountyProfile,
@@ -40,6 +41,7 @@ import {
 } from '../services/submissions';
 import { EditorialImage } from '../components/EditorialImage';
 import { GrassrootsSignupBanner } from '../components/GrassrootsSignupBanner';
+import { ModalPortal } from '../components/ModalPortal';
 import { NextStepCountdown } from '../components/NextStepCountdown';
 import { Reveal } from '../components/Reveal';
 import { SubCountyExplorer } from '../components/SubCountyExplorer';
@@ -67,9 +69,13 @@ const TOWN_HALL_FILTERS: TownHallFilter[] = [
 ];
 
 const MODAL_INPUT_CLASS =
-  'mt-1 min-h-[48px] w-full rounded-none border-0 border-b border-[#1A1A1A]/30 bg-transparent px-0 py-2.5 text-[16px] text-[#1A1A1A] placeholder:text-[#52525B]/85 transition-colors focus:border-[#7A1C24] focus:outline-none';
+  'mt-1.5 min-h-[48px] w-full rounded-sm border border-[#CFC8BC] bg-white px-3.5 py-2.5 text-[16px] text-[#1A1A1A] placeholder:text-[#71717A] transition-colors focus:border-[#5C1319] focus:outline-none focus:ring-2 focus:ring-[#5C1319]/15';
+
+const MODAL_SELECT_CLASS =
+  'min-h-[48px] w-full appearance-none rounded-sm border border-[#CFC8BC] bg-white py-2.5 pl-3.5 pr-10 text-[16px] text-[#1A1A1A] transition-colors focus:border-[#5C1319] focus:outline-none focus:ring-2 focus:ring-[#5C1319]/15';
 
 export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) {
+  const [selectedSubCountyId, setSelectedSubCountyId] = useState<KilifiSubCountyId>('Malindi');
   const [bursaryModalOpen, setBursaryModalOpen] = useState(false);
   const [visionModalOpen, setVisionModalOpen] = useState(false);
   const [mediaKitDownloaded, setMediaKitDownloaded] = useState(false);
@@ -100,18 +106,12 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
   const [checklistCopied, setChecklistCopied] = useState(false);
 
-  useEffect(() => {
-    if (!bursaryModalOpen && !visionModalOpen && !activeRsvpEvent) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setBursaryModalOpen(false);
-        setVisionModalOpen(false);
-        setActiveRsvpEvent(null);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [bursaryModalOpen, visionModalOpen, activeRsvpEvent]);
+  const handleJumpToSubCounty = (id: KilifiSubCountyId) => {
+    setSelectedSubCountyId(id);
+    document
+      .getElementById('hub-subcounty-explorer')
+      ?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   const handleAnchorClick = (
     e: MouseEvent<HTMLAnchorElement>,
@@ -254,31 +254,35 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
     }
   };
 
-  const heroPhoto = PAGE_HERO_MEDIA['kilifi-hub'];
-
   return (
     <div>
-      {/* Bespoke Constituent Portal & Sub-County Command Hero */}
+      {/* Bespoke Photo-Free 7-Sub-County Constituent Switchboard Hero */}
       <section className="border-b border-[#E4E0D8] bg-[#FAF9F6] pt-5 pb-9 sm:pt-8 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <nav
-            aria-label="Breadcrumb"
-            className="mb-4 flex items-center gap-2 text-xs font-medium text-[#52525B]"
-          >
-            <a
-              href={PAGE_TO_PATH.home}
-              onClick={(e) => handleAnchorClick(e, 'home')}
-              className="inline-flex min-h-[44px] items-center transition-colors hover:text-[#7A1C24] hover:underline"
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E0D8] pb-3">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center gap-2 text-xs font-medium text-[#52525B]"
             >
-              Home
-            </a>
-            <ChevronRight className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
-            <span className="font-semibold text-[#5C1319]">Kilifi Hub</span>
-          </nav>
+              <a
+                href={PAGE_TO_PATH.home}
+                onClick={(e) => handleAnchorClick(e, 'home')}
+                className="inline-flex min-h-[44px] items-center transition-colors hover:text-[#7A1C24] hover:underline"
+              >
+                Home
+              </a>
+              <ChevronRight className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
+              <span className="font-semibold text-[#5C1319]">Kilifi Hub</span>
+            </nav>
+
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24] tabular-nums">
+              7 Sub-Counties · 35 Electoral Wards
+            </span>
+          </div>
 
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-            {/* Left Column: Title, Context & Quick-Jump Service Bar */}
-            <div className="lg:col-span-7">
+            {/* Left Column: Title, Context & Direct Priority Submission CTAs */}
+            <div className="lg:col-span-6">
               <div className="flex items-center gap-3">
                 <span aria-hidden="true" className="h-[2px] w-10 bg-[#D99B26]" />
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
@@ -286,97 +290,154 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
                 </p>
               </div>
 
-              <h1 className="mt-3 font-serif text-[clamp(2rem,4.5vw,3.25rem)] font-bold leading-[1.08] tracking-tight text-[#1A1A1A] text-balance">
+              <h1 className="mt-3 font-serif text-[clamp(2rem,4.4vw,3.2rem)] font-bold leading-[1.08] tracking-tight text-[#1A1A1A] text-balance">
                 Serving Families Across All Seven Kilifi Sub-Counties
               </h1>
 
-              <p className="mt-4 max-w-2xl text-[16px] leading-[1.65] text-[#3F3F46] sm:text-[17px]">
-                Explore sub-county delivery, RSVP for upcoming town halls, prepare bursary or chama
-                documents, and connect directly with our Malindi and Kilifi Town liaison desks.
+              <p className="mt-4 max-w-xl text-[16px] leading-[1.65] text-[#3F3F46] sm:text-[17px]">
+                Select your sub-county to inspect ward delivery records, reserve seats for upcoming
+                town halls, prepare bursary or chama checklists, and send ward priorities directly to
+                our liaison desks.
               </p>
 
-              {/* Constituent Quick-Jump Strip */}
-              <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-[#E4E0D8] pt-5">
-                <a
-                  href="#hub-subcounty-explorer"
-                  className="inline-flex min-h-[44px] items-center border border-[#DDD7CD] bg-white px-4 text-xs font-semibold uppercase tracking-[0.11em] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setVisionError('');
+                    setVisionRefCode(null);
+                    setVisionModalOpen(true);
+                  }}
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 bg-[#5C1319] px-6 text-xs font-bold uppercase tracking-[0.13em] text-white transition-colors hover:bg-[#161618] whitespace-nowrap"
                 >
-                  7 Sub-Counties
-                </a>
-                <a
-                  href="#upcoming-town-halls"
-                  className="inline-flex min-h-[44px] items-center border border-[#DDD7CD] bg-white px-4 text-xs font-semibold uppercase tracking-[0.11em] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
-                >
-                  Town Hall Calendar
-                </a>
-                <a
-                  href="#empowerment-readiness"
-                  className="inline-flex min-h-[44px] items-center border border-[#DDD7CD] bg-white px-4 text-xs font-semibold uppercase tracking-[0.11em] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
-                >
-                  Bursary &amp; Chama Checklist
-                </a>
-                <a
-                  href="#liaison-offices"
-                  className="inline-flex min-h-[44px] items-center border border-[#DDD7CD] bg-white px-4 text-xs font-semibold uppercase tracking-[0.11em] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
-                >
-                  Liaison Desks
-                </a>
+                  <span>Submit Ward Priority</span>
+                  <ArrowRight className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
+                </button>
+
                 {onOpenDonate && (
                   <button
                     type="button"
                     onClick={onOpenDonate}
-                    className="inline-flex min-h-[44px] items-center gap-2 bg-[#5C1319] px-4 text-xs font-semibold uppercase tracking-[0.11em] text-white transition-colors hover:bg-[#161618]"
+                    className="inline-flex min-h-[48px] items-center justify-center gap-2 border border-[#5C1319]/40 bg-white px-5 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] transition-colors hover:border-[#5C1319] hover:bg-[#F3EFEA] whitespace-nowrap"
                   >
-                    <HeartHandshake className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
+                    <HeartHandshake className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
                     <span>Support Movement</span>
                   </button>
                 )}
               </div>
             </div>
 
-            {/* Right Column: Kilifi Field Photo + Sub-County Command Card */}
-            <div className="lg:col-span-5">
-              <div className="overflow-hidden border border-[#E4E0D8] bg-[#5C1319] text-white shadow-lg">
-                <div className="aspect-[16/10] w-full overflow-hidden">
-                  <img
-                    src={heroPhoto.src}
-                    alt={heroPhoto.alt}
-                    referrerPolicy="no-referrer"
-                    loading="eager"
-                    decoding="async"
-                    className="h-full w-full object-cover object-[center_18%]"
-                  />
+            {/* Right Column: Interactive Photo-Free 7 Sub-Counties Constituent Switchboard */}
+            <div className="lg:col-span-6">
+              <div className="border border-[#E4E0D8] border-t-[3px] border-t-[#5C1319] bg-white p-5 shadow-sm sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E0D8] pb-3.5">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
+                      Kilifi Sub-County Directory
+                    </p>
+                    <p className="mt-0.5 text-sm text-[#52525B]">
+                      Jump directly to any sub-county dossier &amp; 2027 agenda
+                    </p>
+                  </div>
+                  <a
+                    href="#liaison-offices"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      document
+                        .getElementById('liaison-offices')
+                        ?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] underline underline-offset-4 hover:text-[#1A1A1A]"
+                  >
+                    Liaison Desks
+                  </a>
                 </div>
 
-                <div className="p-5">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#EAB34B]">
-                    7 Sub-Counties · 35 Electoral Wards
-                  </p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#FAF9F6]/90">
-                    Malindi · Kilifi North · Kilifi South · Magarini · Ganze · Kaloleni · Rabai
-                  </p>
+                <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  {KILIFI_SUB_COUNTY_PROFILES.map((sc) => {
+                    const isSelected = sc.id === selectedSubCountyId;
+                    return (
+                      <button
+                        key={sc.id}
+                        type="button"
+                        onClick={() => handleJumpToSubCounty(sc.id)}
+                        className={`flex min-h-[62px] flex-col justify-between border px-3 py-2.5 text-left transition-colors ${
+                          isSelected
+                            ? 'border-[#5C1319] bg-[#5C1319] text-white'
+                            : 'border-[#E4E0D8] bg-[#FAF9F6] text-[#1A1A1A] hover:border-[#5C1319] hover:bg-white'
+                        }`}
+                      >
+                        <span
+                          className={`text-[11px] font-semibold uppercase tracking-[0.11em] tabular-nums ${
+                            isSelected ? 'text-[#EAB34B]' : 'text-[#7A1C24]'
+                          }`}
+                        >
+                          {sc.wards.length} Wards
+                        </span>
+                        <span className="mt-1 font-serif text-sm font-bold leading-tight">
+                          {sc.id}
+                        </span>
+                      </button>
+                    );
+                  })}
 
-                  <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-white/15 pt-4">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setVisionError('');
-                        setVisionRefCode(null);
-                        setVisionModalOpen(true);
-                      }}
-                      className="inline-flex min-h-[44px] items-center gap-2 bg-[#D99B26] px-4 text-xs font-bold uppercase tracking-[0.12em] text-[#161618] transition-colors hover:bg-white whitespace-nowrap"
-                    >
-                      <span>Submit Ward Priority</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
+                  <a
+                    href="#upcoming-town-halls"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      document
+                        .getElementById('upcoming-town-halls')
+                        ?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="flex min-h-[62px] flex-col justify-between border border-[#D99B26]/65 bg-[#F3EFEA] px-3 py-2.5 text-left transition-colors hover:border-[#5C1319] hover:bg-white"
+                  >
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.11em] text-[#7A1C24]">
+                      Schedule
+                    </span>
+                    <span className="mt-1 inline-flex items-center justify-between font-serif text-sm font-bold leading-tight text-[#5C1319]">
+                      <span>Town Halls</span>
+                      <ArrowRight className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
+                    </span>
+                  </a>
+                </div>
 
-                    <a
-                      href="#upcoming-town-halls"
-                      className="inline-flex min-h-[44px] items-center text-xs font-semibold uppercase tracking-[0.12em] text-[#EAB34B] hover:text-white hover:underline whitespace-nowrap"
-                    >
-                      RSVP Town Halls
-                    </a>
-                  </div>
+                <div className="mt-4 grid grid-cols-1 gap-2 border-t border-[#E4E0D8] pt-4 sm:grid-cols-3">
+                  <a
+                    href="#empowerment-readiness"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      document
+                        .getElementById('empowerment-readiness')
+                        ?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="inline-flex min-h-[44px] items-center justify-between border border-[#E4E0D8] bg-[#FAF9F6] px-3 text-xs font-semibold uppercase tracking-[0.1em] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
+                  >
+                    <span>Bursary Checklist</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={() => setBursaryModalOpen(true)}
+                    className="inline-flex min-h-[44px] items-center justify-between border border-[#E4E0D8] bg-[#FAF9F6] px-3 text-xs font-semibold uppercase tracking-[0.1em] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
+                  >
+                    <span>Tuinuke *222# Guide</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
+                  </button>
+
+                  <a
+                    href="#grassroots-network"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      document
+                        .getElementById('grassroots-network')
+                        ?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="inline-flex min-h-[44px] items-center justify-between border border-[#E4E0D8] bg-[#FAF9F6] px-3 text-xs font-semibold uppercase tracking-[0.1em] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
+                  >
+                    <span>Join Movement</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
+                  </a>
                 </div>
               </div>
             </div>
@@ -505,6 +566,8 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
       <SubCountyExplorer
         sectionId="hub-subcounty-explorer"
         surface="alabaster"
+        activeSubCountyId={selectedSubCountyId}
+        onSelectSubCounty={setSelectedSubCountyId}
         onActionClick={handleOpenVisionForSubCounty}
         actionLabel="Share Priority for This Sub-County"
       />
@@ -798,11 +861,11 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
                 {activeTrack.submissionNote}
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <div className="grid shrink-0 grid-cols-1 gap-3 sm:flex sm:items-center">
                 <button
                   type="button"
                   onClick={handleCopyChecklist}
-                  className="inline-flex min-h-[48px] items-center gap-2 border border-[#5C1319] bg-white px-5 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] transition-colors hover:bg-[#5C1319] hover:text-white whitespace-nowrap"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 border border-[#5C1319] bg-white px-5 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] transition-colors hover:bg-[#5C1319] hover:text-white sm:w-auto whitespace-nowrap"
                 >
                   {checklistCopied ? (
                     <>
@@ -825,7 +888,7 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
                       .getElementById('liaison-offices')
                       ?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="inline-flex min-h-[48px] items-center gap-2 bg-[#5C1319] px-5 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#161618] whitespace-nowrap"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 bg-[#5C1319] px-5 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#161618] sm:w-auto whitespace-nowrap"
                 >
                   <span>Visit Liaison Desk</span>
                   <ArrowRight className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
@@ -946,24 +1009,25 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
       />
 
       {/* Town Hall RSVP Modal */}
-      {activeRsvpEvent && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#161618]/70 p-4 backdrop-blur-[2px]"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`RSVP for ${activeRsvpEvent.title}`}
-          onClick={() => setActiveRsvpEvent(null)}
-        >
+      <ModalPortal
+        open={Boolean(activeRsvpEvent)}
+        onClose={() => setActiveRsvpEvent(null)}
+        ariaLabel={
+          activeRsvpEvent ? `RSVP for ${activeRsvpEvent.title}` : 'Town Hall RSVP'
+        }
+      >
+        {activeRsvpEvent && (
           <div
-            className="max-h-[90dvh] w-full max-w-xl overflow-y-auto border border-[#E4E0D8] bg-[#FAF9F6] p-5 shadow-2xl sm:p-8"
+            className="flex max-h-[88dvh] w-full max-w-xl flex-col overflow-hidden border border-[#E4E0D8] bg-[#FAF9F6] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[#E4E0D8] pb-4">
+            {/* Pinned Header */}
+            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#E4E0D8] bg-[#FAF9F6] px-5 py-4 sm:px-7">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
                   {activeRsvpEvent.subCounty} · {activeRsvpEvent.date}
                 </p>
-                <h3 className="mt-1 font-serif text-2xl font-bold text-[#1A1A1A]">
+                <h3 className="mt-1 font-serif text-xl font-bold text-[#1A1A1A] sm:text-2xl">
                   {activeRsvpEvent.title}
                 </h3>
                 <p className="mt-1 text-sm text-[#52525B]">
@@ -974,241 +1038,302 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
                 type="button"
                 onClick={() => setActiveRsvpEvent(null)}
                 aria-label="Close RSVP dialog"
-                className="inline-flex h-12 w-12 shrink-0 items-center justify-center border border-[#E4E0D8] bg-[#F3EFEA] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-[#E4E0D8] bg-[#F3EFEA] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
-            {rsvpPassCode ? (
-              <div className="mt-6 bg-[#5C1319] p-6 text-white sm:p-7">
-                <div className="flex items-start gap-3">
-                  <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-[#EAB34B]" />
-                  <div>
-                    <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#EAB34B]">
-                      Seat Reserved · Reference {rsvpPassCode}
-                    </p>
-                    <h4 className="mt-1 font-serif text-2xl font-bold text-white">
-                      See You in {activeRsvpEvent.subCounty}
-                    </h4>
-                    <p className="mt-2 text-sm leading-relaxed text-[#FAF9F6]/85">
-                      Confirmed for{' '}
-                      <span className="font-semibold text-white">{activeRsvpEvent.venue}</span> on{' '}
-                      <span className="font-semibold text-white">{activeRsvpEvent.date}</span> (
-                      {activeRsvpEvent.time}). Please arrive 15 minutes early for ward check-in.
-                    </p>
-                    <div className="mt-5 flex flex-wrap items-center gap-3">
-                      <a
-                        href={buildWhatsAppCoordinatorUrl(
-                          `Join me at Hon. Aisha Jumwa's ${activeRsvpEvent.title} on ${activeRsvpEvent.date} at ${activeRsvpEvent.venue}. Ref: ${rsvpPassCode}`
-                        )}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[48px] items-center gap-2 border border-white/30 px-4 text-xs font-semibold uppercase tracking-[0.12em] text-white hover:border-[#D99B26] hover:text-[#EAB34B]"
-                      >
-                        <MessageCircle className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
-                        <span>Share Invite</span>
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() => setActiveRsvpEvent(null)}
-                        className="min-h-[48px] bg-[#D99B26] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#1A1A1A] transition-colors hover:bg-white"
-                      >
-                        Done
-                      </button>
+            {/* Scrollable Body */}
+            <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-7">
+              {rsvpPassCode ? (
+                <div className="bg-[#5C1319] p-6 text-white">
+                  <div className="flex items-start gap-3">
+                    <CheckCircle2
+                      className="mt-0.5 h-6 w-6 shrink-0 text-[#EAB34B]"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#EAB34B]">
+                        Seat Reserved · Reference {rsvpPassCode}
+                      </p>
+                      <h4 className="mt-1 font-serif text-2xl font-bold text-white">
+                        See You in {activeRsvpEvent.subCounty}
+                      </h4>
+                      <p className="mt-2 text-sm leading-relaxed text-[#FAF9F6]/85">
+                        Confirmed for{' '}
+                        <span className="font-semibold text-white">
+                          {activeRsvpEvent.venue}
+                        </span>{' '}
+                        on{' '}
+                        <span className="font-semibold text-white">
+                          {activeRsvpEvent.date}
+                        </span>{' '}
+                        ({activeRsvpEvent.time}). Please arrive 15 minutes early for ward
+                        check-in.
+                      </p>
                     </div>
                   </div>
                 </div>
-              </div>
-            ) : (
-              <form onSubmit={handleRsvpSubmit} noValidate className="mt-6 space-y-5">
-                <div>
-                  <label
-                    htmlFor="rsvp-name"
-                    className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]"
-                  >
-                    Full Name
-                  </label>
-                  <input
-                    id="rsvp-name"
-                    type="text"
-                    value={rsvpName}
-                    onChange={(e) => setRsvpName(e.target.value)}
-                    placeholder="e.g. Halima Karisa"
-                    className={MODAL_INPUT_CLASS}
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              ) : (
+                <form
+                  id="rsvp-modal-form"
+                  onSubmit={handleRsvpSubmit}
+                  noValidate
+                  className="space-y-4"
+                >
                   <div>
                     <label
-                      htmlFor="rsvp-phone"
-                      className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]"
+                      htmlFor="rsvp-name"
+                      className="block text-xs font-bold uppercase tracking-[0.11em] text-[#1A1A1A]"
                     >
-                      Mobile / WhatsApp Number
+                      Full Name
                     </label>
                     <input
-                      id="rsvp-phone"
-                      type="tel"
-                      value={rsvpPhone}
-                      onChange={(e) => setRsvpPhone(e.target.value)}
-                      placeholder="07XX XXX XXX"
+                      id="rsvp-name"
+                      type="text"
+                      value={rsvpName}
+                      onChange={(e) => setRsvpName(e.target.value)}
+                      placeholder="e.g. Halima Karisa"
                       className={MODAL_INPUT_CLASS}
                     />
                   </div>
 
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="rsvp-phone"
+                        className="block text-xs font-bold uppercase tracking-[0.11em] text-[#1A1A1A]"
+                      >
+                        Mobile / WhatsApp Number
+                      </label>
+                      <input
+                        id="rsvp-phone"
+                        type="tel"
+                        value={rsvpPhone}
+                        onChange={(e) => setRsvpPhone(e.target.value)}
+                        placeholder="07XX XXX XXX"
+                        className={MODAL_INPUT_CLASS}
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="rsvp-seats"
+                        className="block text-xs font-bold uppercase tracking-[0.11em] text-[#1A1A1A]"
+                      >
+                        Attendees
+                      </label>
+                      <div className="relative mt-1.5">
+                        <select
+                          id="rsvp-seats"
+                          value={rsvpSeats}
+                          onChange={(e) => setRsvpSeats(e.target.value)}
+                          className={MODAL_SELECT_CLASS}
+                        >
+                          <option value="1">1 Resident</option>
+                          <option value="2">2 Residents</option>
+                          <option value="5">Chama / Youth Delegation (5)</option>
+                        </select>
+                        <ChevronDown
+                          className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5C1319]"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
                   <div>
                     <label
-                      htmlFor="rsvp-seats"
-                      className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]"
+                      htmlFor="rsvp-ward"
+                      className="block text-xs font-bold uppercase tracking-[0.11em] text-[#1A1A1A]"
                     >
-                      Attendees
+                      Ward or Community Group
                     </label>
-                    <select
-                      id="rsvp-seats"
-                      value={rsvpSeats}
-                      onChange={(e) => setRsvpSeats(e.target.value)}
+                    <input
+                      id="rsvp-ward"
+                      type="text"
+                      value={rsvpWard}
+                      onChange={(e) => setRsvpWard(e.target.value)}
+                      placeholder="Your ward or chama name"
                       className={MODAL_INPUT_CLASS}
-                    >
-                      <option value="1">1 Resident</option>
-                      <option value="2">2 Residents</option>
-                      <option value="5">Chama / Youth Delegation (5)</option>
-                    </select>
+                    />
                   </div>
-                </div>
 
-                <div>
-                  <label
-                    htmlFor="rsvp-ward"
-                    className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]"
+                  {rsvpError && (
+                    <div
+                      role="alert"
+                      className="flex items-start gap-2.5 rounded-sm border border-[#7A1C24]/30 bg-[#FEF2F2] px-3.5 py-2.5 text-sm font-medium text-[#7A1C24]"
+                    >
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{rsvpError}</span>
+                    </div>
+                  )}
+                </form>
+              )}
+            </div>
+
+            {/* Pinned Footer */}
+            <div className="flex shrink-0 flex-col gap-2.5 border-t border-[#E4E0D8] bg-[#F3EFEA] px-5 py-3.5 sm:flex-row sm:items-center sm:justify-end sm:px-7">
+              {rsvpPassCode ? (
+                <>
+                  <a
+                    href={buildWhatsAppCoordinatorUrl(
+                      `Join me at Hon. Aisha Jumwa's ${activeRsvpEvent.title} on ${activeRsvpEvent.date} at ${activeRsvpEvent.venue}. Ref: ${rsvpPassCode}`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[48px] items-center justify-center gap-2 border border-[#5C1319] bg-white px-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] transition-colors hover:bg-[#5C1319] hover:text-white"
                   >
-                    Ward or Community Group
-                  </label>
-                  <input
-                    id="rsvp-ward"
-                    type="text"
-                    value={rsvpWard}
-                    onChange={(e) => setRsvpWard(e.target.value)}
-                    placeholder="Your ward or chama name"
-                    className={MODAL_INPUT_CLASS}
-                  />
-                </div>
-
-                {rsvpError && (
-                  <p className="text-sm font-medium text-[#7A1C24]" role="alert">
-                    {rsvpError}
-                  </p>
-                )}
-
-                <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:justify-end">
+                    <MessageCircle className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
+                    <span>Share Invite</span>
+                  </a>
                   <button
                     type="button"
                     onClick={() => setActiveRsvpEvent(null)}
-                    className="min-h-[48px] border border-[#E4E0D8] bg-[#F3EFEA] px-5 text-xs font-semibold uppercase tracking-[0.12em] text-[#1A1A1A] transition-colors hover:border-[#1A1A1A]"
+                    className="min-h-[48px] bg-[#5C1319] px-6 text-xs font-bold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#161618]"
+                  >
+                    Done
+                  </button>
+                </>
+              ) : (
+                <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto sm:items-center">
+                  <button
+                    type="button"
+                    onClick={() => setActiveRsvpEvent(null)}
+                    className="min-h-[48px] border border-[#D8D2C7] bg-white px-5 text-xs font-semibold uppercase tracking-[0.12em] text-[#1A1A1A] transition-colors hover:border-[#1A1A1A]"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
+                    form="rsvp-modal-form"
                     disabled={rsvpSubmitting}
-                    className="min-h-[48px] bg-[#5C1319] px-6 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#7A1C24] disabled:opacity-60"
+                    className="min-h-[48px] bg-[#5C1319] px-6 text-xs font-bold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#161618] disabled:opacity-60"
                   >
                     {rsvpSubmitting ? 'Reserving...' : 'Confirm RSVP'}
                   </button>
                 </div>
-              </form>
-            )}
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </ModalPortal>
 
       {/* Bursary & Empowerment Modal */}
-      {bursaryModalOpen && (
+      <ModalPortal
+        open={bursaryModalOpen}
+        onClose={() => setBursaryModalOpen(false)}
+        ariaLabel="Kilifi Bursary and Empowerment Programs Guide"
+      >
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#161618]/65 p-4 backdrop-blur-[2px]"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Kilifi Bursary and Empowerment Programs Guide"
-          onClick={() => setBursaryModalOpen(false)}
+          className="flex max-h-[88dvh] w-full max-w-2xl flex-col overflow-hidden border border-[#E4E0D8] bg-[#FAF9F6] shadow-2xl"
+          onClick={(e) => e.stopPropagation()}
         >
-          <div
-            className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto border border-[#E4E0D8] bg-[#FAF9F6] p-5 shadow-2xl sm:p-8"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4 border-b border-[#E4E0D8] pb-4">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
-                  Constituent Resource Desk
-                </p>
-                <h3 className="mt-1 font-serif text-2xl font-bold text-[#1A1A1A]">
-                  Bursary &amp; Empowerment Programs
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setBursaryModalOpen(false)}
-                aria-label="Close program guide"
-                className="inline-flex h-12 w-12 shrink-0 items-center justify-center border border-[#E4E0D8] bg-[#F3EFEA] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
-              >
-                <X className="h-5 w-5" />
-              </button>
+          {/* Pinned Header */}
+          <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#E4E0D8] bg-[#FAF9F6] px-5 py-4 sm:px-7">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
+                Constituent Resource Desk
+              </p>
+              <h3 className="mt-1 font-serif text-xl font-bold text-[#1A1A1A] sm:text-2xl">
+                Bursary &amp; Empowerment Programs
+              </h3>
             </div>
+            <button
+              type="button"
+              onClick={() => setBursaryModalOpen(false)}
+              aria-label="Close program guide"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-[#E4E0D8] bg-[#F3EFEA] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
 
-            <div className="mt-6 divide-y divide-[#E4E0D8]">
-              {BURSARY_PROGRAM_GUIDE.map((item) => (
-                <div key={item.program} className="py-5">
-                  <h4 className="font-serif text-lg font-bold text-[#1A1A1A]">{item.program}</h4>
-                  <p className="mt-2 text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">
-                    <span className="font-semibold text-[#1A1A1A]">Eligibility:</span>{' '}
-                    {item.eligibility}
-                  </p>
-                  <p className="mt-2 text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">
-                    <span className="font-semibold text-[#7A1C24]">How to Access:</span>{' '}
-                    {item.howToAccess}
-                  </p>
-                </div>
-              ))}
-            </div>
+          {/* Scrollable Body */}
+          <div className="flex-1 divide-y divide-[#E4E0D8] overflow-y-auto px-5 py-2 sm:px-7">
+            {BURSARY_PROGRAM_GUIDE.map((item) => (
+              <div key={item.program} className="py-5">
+                <h4 className="font-serif text-lg font-bold text-[#1A1A1A]">
+                  {item.program}
+                </h4>
+                <p className="mt-2 text-[15px] leading-[1.65] text-[#52525B] sm:text-[16px]">
+                  <span className="font-semibold text-[#1A1A1A]">Eligibility:</span>{' '}
+                  {item.eligibility}
+                </p>
+                <p className="mt-2 text-[15px] leading-[1.65] text-[#52525B] sm:text-[16px]">
+                  <span className="font-semibold text-[#7A1C24]">How to Access:</span>{' '}
+                  {item.howToAccess}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Pinned Footer */}
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[#E4E0D8] bg-[#F3EFEA] px-5 py-3.5 sm:px-7">
+            <button
+              type="button"
+              onClick={() => {
+                setBursaryModalOpen(false);
+                document
+                  .getElementById('empowerment-readiness')
+                  ?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="inline-flex min-h-[48px] items-center gap-2 bg-[#5C1319] px-5 text-xs font-bold uppercase tracking-[0.13em] text-white transition-colors hover:bg-[#161618]"
+            >
+              <span>Open Readiness Checklist</span>
+              <ArrowRight className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setBursaryModalOpen(false)}
+              className="min-h-[48px] border border-[#D8D2C7] bg-white px-5 text-xs font-semibold uppercase tracking-[0.12em] text-[#1A1A1A] transition-colors hover:border-[#1A1A1A]"
+            >
+              Close
+            </button>
           </div>
         </div>
-      )}
+      </ModalPortal>
 
       {/* Share Your Vision 2027 Modal */}
-      {visionModalOpen && (
+      <ModalPortal
+        open={visionModalOpen}
+        onClose={() => setVisionModalOpen(false)}
+        ariaLabel="Share Your Vision for Kilifi 2027"
+      >
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#161618]/65 p-4 backdrop-blur-[2px]"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Share Your Vision for Kilifi 2027"
-          onClick={() => setVisionModalOpen(false)}
+          className="flex max-h-[88dvh] w-full max-w-xl flex-col overflow-hidden border border-[#E4E0D8] bg-[#FAF9F6] shadow-2xl"
+          onClick={(e) => e.stopPropagation()}
         >
-          <div
-            className="max-h-[90dvh] w-full max-w-xl overflow-y-auto border border-[#E4E0D8] bg-[#FAF9F6] p-5 shadow-2xl sm:p-8"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4 border-b border-[#E4E0D8] pb-4">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
-                  Kilifi 2027 Listening Desk
-                </p>
-                <h3 className="mt-1 font-serif text-2xl font-bold text-[#1A1A1A]">
-                  Share Your Vision for Kilifi
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setVisionModalOpen(false)}
-                aria-label="Close vision submission form"
-                className="inline-flex h-12 w-12 shrink-0 items-center justify-center border border-[#E4E0D8] bg-[#F3EFEA] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
-              >
-                <X className="h-5 w-5" />
-              </button>
+          {/* Pinned Header */}
+          <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#E4E0D8] bg-[#FAF9F6] px-5 py-4 sm:px-7">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
+                Kilifi 2027 Listening Desk
+              </p>
+              <h3 className="mt-1 font-serif text-xl font-bold text-[#1A1A1A] sm:text-2xl">
+                Share Your Vision for Kilifi
+              </h3>
             </div>
+            <button
+              type="button"
+              onClick={() => setVisionModalOpen(false)}
+              aria-label="Close vision submission form"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-[#E4E0D8] bg-[#F3EFEA] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
 
+          {/* Scrollable Body */}
+          <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-7">
             {visionRefCode ? (
-              <div className="mt-6 border-y border-[#E4E0D8] py-6">
+              <div className="border border-[#E4E0D8] bg-white p-5 sm:p-6">
                 <div className="flex items-start gap-3">
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#D99B26]" />
+                  <CheckCircle2
+                    className="mt-0.5 h-6 w-6 shrink-0 text-[#D99B26]"
+                    aria-hidden="true"
+                  />
                   <div>
                     <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]">
                       Logged · Ref {visionRefCode}
@@ -1216,90 +1341,95 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
                     <h4 className="mt-1 font-serif text-xl font-bold text-[#1A1A1A]">
                       Priority Recorded for {visionWard}
                     </h4>
-                    <p className="mt-2 text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">
+                    <p className="mt-2 text-[16px] leading-[1.65] text-[#52525B]">
                       Thank you for contributing under{' '}
                       <span className="font-semibold text-[#7A1C24]">{visionFocus}</span>. Your
                       input helps shape ward consultations across Kilifi County.
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setVisionModalOpen(false);
-                        setVisionNote('');
-                        setVisionContact('');
-                        setVisionRefCode(null);
-                      }}
-                      className="mt-5 min-h-[48px] bg-[#5C1319] px-6 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#7A1C24]"
-                    >
-                      Done
-                    </button>
                   </div>
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleVisionSubmit} noValidate className="mt-6 space-y-5">
+              <form
+                id="vision-modal-form"
+                onSubmit={handleVisionSubmit}
+                noValidate
+                className="space-y-4"
+              >
                 <div>
                   <label
                     htmlFor="vision-ward"
-                    className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]"
+                    className="block text-xs font-bold uppercase tracking-[0.11em] text-[#1A1A1A]"
                   >
                     Your Sub-County / Ward
                   </label>
-                  <select
-                    id="vision-ward"
-                    value={visionWard}
-                    onChange={(e) => setVisionWard(e.target.value)}
-                    className={MODAL_INPUT_CLASS}
-                  >
-                    {KILIFI_SUB_COUNTIES.map((w) => (
-                      <option key={w} value={w}>
-                        {w}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="relative mt-1.5">
+                    <select
+                      id="vision-ward"
+                      value={visionWard}
+                      onChange={(e) => setVisionWard(e.target.value)}
+                      className={MODAL_SELECT_CLASS}
+                    >
+                      {KILIFI_SUB_COUNTIES.map((w) => (
+                        <option key={w} value={w}>
+                          {w}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown
+                      className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5C1319]"
+                      aria-hidden="true"
+                    />
+                  </div>
                 </div>
 
                 <div>
                   <label
                     htmlFor="vision-focus"
-                    className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]"
+                    className="block text-xs font-bold uppercase tracking-[0.11em] text-[#1A1A1A]"
                   >
                     Key Priority Pillar
                   </label>
-                  <select
-                    id="vision-focus"
-                    value={visionFocus}
-                    onChange={(e) => setVisionFocus(e.target.value)}
-                    className={MODAL_INPUT_CLASS}
-                  >
-                    <option>Roads &amp; Coastal Connectivity</option>
-                    <option>Schools, Science Labs &amp; Bursaries</option>
-                    <option>Clean Water &amp; Rural Electrification</option>
-                    <option>Women’s Chamas &amp; Youth Enterprise</option>
-                  </select>
+                  <div className="relative mt-1.5">
+                    <select
+                      id="vision-focus"
+                      value={visionFocus}
+                      onChange={(e) => setVisionFocus(e.target.value)}
+                      className={MODAL_SELECT_CLASS}
+                    >
+                      <option>Roads &amp; Coastal Connectivity</option>
+                      <option>Schools, Science Labs &amp; Bursaries</option>
+                      <option>Clean Water &amp; Rural Electrification</option>
+                      <option>Women’s Chamas &amp; Youth Enterprise</option>
+                    </select>
+                    <ChevronDown
+                      className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5C1319]"
+                      aria-hidden="true"
+                    />
+                  </div>
                 </div>
 
                 <div>
                   <label
                     htmlFor="vision-note"
-                    className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]"
+                    className="block text-xs font-bold uppercase tracking-[0.11em] text-[#1A1A1A]"
                   >
                     Specific Community Need or Proposal
                   </label>
                   <textarea
                     id="vision-note"
-                    rows={4}
+                    rows={3}
                     value={visionNote}
                     onChange={(e) => setVisionNote(e.target.value)}
                     placeholder="Describe a road, school facility, water point, or empowerment priority in your ward..."
-                    className={MODAL_INPUT_CLASS}
+                    className="mt-1.5 w-full rounded-sm border border-[#CFC8BC] bg-white px-3.5 py-2.5 text-[16px] text-[#1A1A1A] placeholder:text-[#71717A] transition-colors focus:border-[#5C1319] focus:outline-none focus:ring-2 focus:ring-[#5C1319]/15"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="vision-contact"
-                    className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]"
+                    className="block text-xs font-bold uppercase tracking-[0.11em] text-[#1A1A1A]"
                   >
                     Your Phone or Email (Optional, for ward follow-up)
                   </label>
@@ -1314,32 +1444,55 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
                 </div>
 
                 {visionError && (
-                  <p className="text-sm font-medium text-[#7A1C24]" role="alert">
-                    {visionError}
-                  </p>
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2.5 rounded-sm border border-[#7A1C24]/30 bg-[#FEF2F2] px-3.5 py-2.5 text-sm font-medium text-[#7A1C24]"
+                  >
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{visionError}</span>
+                  </div>
                 )}
-
-                <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:justify-end">
-                  <button
-                    type="button"
-                    onClick={() => setVisionModalOpen(false)}
-                    className="min-h-[48px] border border-[#E4E0D8] bg-[#F3EFEA] px-5 text-xs font-semibold uppercase tracking-[0.12em] text-[#1A1A1A] transition-colors hover:border-[#1A1A1A]"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={visionSubmitting}
-                    className="min-h-[48px] bg-[#5C1319] px-6 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#7A1C24] disabled:opacity-60"
-                  >
-                    {visionSubmitting ? 'Recording...' : 'Submit Vision'}
-                  </button>
-                </div>
               </form>
             )}
           </div>
+
+          {/* Pinned Action Footer */}
+          <div className="flex shrink-0 items-center justify-end gap-3 border-t border-[#E4E0D8] bg-[#F3EFEA] px-5 py-3.5 sm:px-7">
+            {visionRefCode ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setVisionModalOpen(false);
+                  setVisionNote('');
+                  setVisionContact('');
+                  setVisionRefCode(null);
+                }}
+                className="min-h-[48px] bg-[#5C1319] px-6 text-xs font-bold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#161618]"
+              >
+                Done
+              </button>
+            ) : (
+              <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto sm:items-center">
+                <button
+                  type="button"
+                  onClick={() => setVisionModalOpen(false)}
+                  className="min-h-[48px] border border-[#D8D2C7] bg-white px-5 text-xs font-semibold uppercase tracking-[0.12em] text-[#1A1A1A] transition-colors hover:border-[#1A1A1A]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  form="vision-modal-form"
+                  disabled={visionSubmitting}
+                  className="min-h-[48px] bg-[#5C1319] px-6 text-xs font-bold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#161618] disabled:opacity-60 whitespace-nowrap"
+                >
+                  {visionSubmitting ? 'Recording...' : 'Submit Vision'}
+                </button>
+              </div>
+            )}
+          </div>
         </div>
-      )}
+      </ModalPortal>
     </div>
   );
 }

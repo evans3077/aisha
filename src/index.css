@@ -63,7 +63,7 @@
 }
 
 .animate-page-enter {
-  animation: editorialPageEnter 220ms ease-out both;
+  animation: editorialPageEnter 220ms ease-out backwards;
 }
 
 @keyframes ideologyPanelEnter {
