@@ -1,17 +1,26 @@
-import { useState, useEffect } from 'react';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { BIOGRAPHY_CHAPTERS } from '../data/biographyData';
-import { EditorialImage } from './EditorialImage';
+import { useEffect, useState } from 'react';
+import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react';
+import { BIOGRAPHY_CHAPTERS, PageId, WorkPillarFilter } from '../data/biographyData';
+import { EditorialImage } from '../components/EditorialImage';
 
-interface NarrativeBiographySectionProps {
+interface BiographyPageProps {
   activeChapterId: string;
   onSelectChapter: (chapterId: string) => void;
+  onNavigate: (
+    page: PageId,
+    options?: {
+      pillarFilter?: WorkPillarFilter;
+      chapterId?: string;
+      scrollToId?: string;
+    }
+  ) => void;
 }
 
-export function NarrativeBiographySection({
+export function BiographyPage({
   activeChapterId,
   onSelectChapter,
-}: NarrativeBiographySectionProps) {
+  onNavigate,
+}: BiographyPageProps) {
   const activeIndex = Math.max(
     0,
     BIOGRAPHY_CHAPTERS.findIndex((c) => c.id === activeChapterId)
@@ -34,25 +43,38 @@ export function NarrativeBiographySection({
     activeIndex < BIOGRAPHY_CHAPTERS.length - 1 ? BIOGRAPHY_CHAPTERS[activeIndex + 1] : null;
 
   return (
-    <section id="biography" className="bg-[#FAF9F6] py-24">
+    <div className="bg-[#FAF9F6] py-14 sm:py-20">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        {/* Section Header */}
-        <div className="flex flex-col justify-between gap-6 border-b border-[#E4E0D8] pb-8 md:flex-row md:items-end">
-          <div className="max-w-2xl">
+        {/* Breadcrumb */}
+        <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-xs font-medium text-[#52525B]">
+          <button
+            type="button"
+            onClick={() => onNavigate('home')}
+            className="hover:text-[#7A1C24] hover:underline"
+          >
+            Home
+          </button>
+          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="font-semibold text-[#7A1C24]">Biography</span>
+        </nav>
+
+        {/* Page Intro */}
+        <div className="flex flex-col justify-between gap-6 border-b border-[#E4E0D8] pb-10 md:flex-row md:items-end">
+          <div className="max-w-3xl">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
-              Biographical Story
+              Full Editorial Story
             </p>
-            <h2 className="mt-2 font-serif text-[32px] font-bold leading-[1.18] tracking-tight text-[#1A1A1A] text-balance sm:text-[40px]">
-              The Journey from Takaungu to National Cabinet
-            </h2>
+            <h1 className="mt-2 font-serif text-4xl font-bold leading-[1.12] tracking-tight text-[#1A1A1A] text-balance sm:text-5xl">
+              From Takaungu Village to National Cabinet Leadership
+            </h1>
           </div>
           <p className="max-w-md text-[15px] leading-relaxed text-[#52525B]">
-            Explore four defining chapters of personal perseverance, coastal service, ministerial
-            modernization, and regional empowerment.
+            Explore four chapters chronicling Hon. Aisha Jumwa’s coastal roots, maternal resilience,
+            parliamentary mandates, and citizen-first Cabinet reforms.
           </p>
         </div>
 
-        {/* 4 Interactive Chapter Tabs */}
+        {/* 4 Interactive Chapter Selector Tabs */}
         <div
           role="tablist"
           aria-label="Biography chapters"
@@ -84,7 +106,7 @@ export function NarrativeBiographySection({
           key={activeChapter.id}
           className="mt-12 grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-14"
         >
-          {/* Left Column: Featured Chapter Photo + Photo Switcher (if multiple) + Pull-Quote */}
+          {/* Left Column: Real Photography & Centered Pull-Quote */}
           <div className="space-y-8 lg:col-span-5">
             {currentPhotoBlock?.photo && (
               <div>
@@ -98,7 +120,7 @@ export function NarrativeBiographySection({
                 />
 
                 {photos.length > 1 && (
-                  <div className="mt-4 flex items-center gap-2">
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
                     {photos.map((_p, idx) => (
                       <button
                         key={idx}
@@ -119,7 +141,7 @@ export function NarrativeBiographySection({
             )}
 
             {pullQuote?.text && (
-              <blockquote className="border-y border-[#E4E0D8] py-7">
+              <blockquote className="border-y border-[#E4E0D8] py-8 text-center">
                 <p className="font-serif text-xl italic leading-[1.5] text-[#7A1C24] sm:text-2xl">
                   “{pullQuote.text}”
                 </p>
@@ -137,9 +159,9 @@ export function NarrativeBiographySection({
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
               {activeChapter.kicker}
             </p>
-            <h3 className="mt-3 font-serif text-[30px] font-bold leading-[1.18] tracking-tight text-[#1A1A1A] text-balance sm:text-[38px]">
+            <h2 className="mt-3 font-serif text-[30px] font-bold leading-[1.18] tracking-tight text-[#1A1A1A] text-balance sm:text-[38px]">
               {activeChapter.title}
-            </h3>
+            </h2>
 
             <div className="mt-7 space-y-6">
               {paragraphs.map((block, idx) => (
@@ -154,7 +176,6 @@ export function NarrativeBiographySection({
               ))}
             </div>
 
-            {/* Chapter Stepper */}
             <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#E4E0D8] pt-6">
               {prevChapter ? (
                 <button
@@ -169,7 +190,7 @@ export function NarrativeBiographySection({
                 <span />
               )}
 
-              {nextChapter && (
+              {nextChapter ? (
                 <button
                   type="button"
                   onClick={() => onSelectChapter(nextChapter.id)}
@@ -178,11 +199,20 @@ export function NarrativeBiographySection({
                   <span>Next: {nextChapter.tabLabel}</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('work', { pillarFilter: 'all' })}
+                  className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#7A1C24] transition-colors hover:text-[#1A1A1A]"
+                >
+                  <span>Explore Our Work &amp; Impact</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
               )}
             </div>
           </div>
         </article>
       </div>
-    </section>
+    </div>
   );
 }

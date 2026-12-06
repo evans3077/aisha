@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import {
   CheckCircle2,
+  ChevronRight,
   Download,
   ExternalLink,
   GraduationCap,
@@ -13,16 +14,23 @@ import {
   KILIFI_SUB_COUNTIES,
   LIAISON_OFFICES,
   MEDIA_KIT_TEXT,
+  PageId,
+  WorkPillarFilter,
 } from '../data/biographyData';
+import { GrassrootsSignupBanner } from '../components/GrassrootsSignupBanner';
 
-export function KilifiConstituentHub() {
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [contact, setContact] = useState('');
-  const [ward, setWard] = useState(KILIFI_SUB_COUNTIES[0]);
-  const [signupError, setSignupError] = useState('');
-  const [signupSuccess, setSignupSuccess] = useState(false);
+interface KilifiHubPageProps {
+  onNavigate: (
+    page: PageId,
+    options?: {
+      pillarFilter?: WorkPillarFilter;
+      chapterId?: string;
+      scrollToId?: string;
+    }
+  ) => void;
+}
 
+export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
   const [bursaryModalOpen, setBursaryModalOpen] = useState(false);
   const [visionModalOpen, setVisionModalOpen] = useState(false);
   const [mediaKitDownloaded, setMediaKitDownloaded] = useState(false);
@@ -43,16 +51,6 @@ export function KilifiConstituentHub() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [bursaryModalOpen, visionModalOpen]);
-
-  const handleJoinSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!firstName.trim() || !lastName.trim() || !contact.trim()) {
-      setSignupError('Please enter your first name, last name, and email or phone number.');
-      return;
-    }
-    setSignupError('');
-    setSignupSuccess(true);
-  };
 
   const handleDownloadMediaKit = () => {
     const blob = new Blob([MEDIA_KIT_TEXT], { type: 'text/plain;charset=utf-8' });
@@ -75,25 +73,42 @@ export function KilifiConstituentHub() {
   };
 
   return (
-    <>
-      <section id="kilifi-hub" className="border-t border-[#E4E0D8] bg-[#FAF9F6] py-24">
+    <div>
+      <div className="bg-[#FAF9F6] py-14 sm:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="flex flex-col justify-between gap-6 border-b border-[#E4E0D8] pb-8 md:flex-row md:items-end">
-            <div>
+          {/* Breadcrumb */}
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-8 flex items-center gap-2 text-xs font-medium text-[#52525B]"
+          >
+            <button
+              type="button"
+              onClick={() => onNavigate('home')}
+              className="hover:text-[#7A1C24] hover:underline"
+            >
+              Home
+            </button>
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="font-semibold text-[#7A1C24]">Kilifi Hub</span>
+          </nav>
+
+          {/* Page Intro */}
+          <div className="flex flex-col justify-between gap-6 border-b border-[#E4E0D8] pb-10 md:flex-row md:items-end">
+            <div className="max-w-3xl">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
-                Constituent Services &amp; Liaison
+                Constituent Services &amp; 2027 Vision Portal
               </p>
-              <h2 className="mt-2 font-serif text-[32px] font-bold leading-[1.18] tracking-tight text-[#1A1A1A] text-balance sm:text-[40px]">
-                How We Serve Kilifi County
-              </h2>
+              <h1 className="mt-2 font-serif text-4xl font-bold leading-[1.12] tracking-tight text-[#1A1A1A] text-balance sm:text-5xl">
+                Serving Families Across All Seven Kilifi Sub-Counties
+              </h1>
             </div>
             <p className="max-w-md text-[15px] leading-relaxed text-[#52525B]">
-              Direct pathways to education bursaries, women’s enterprise programs, and local
-              coordination desks across Malindi and Kilifi Town.
+              Access bursary and enterprise credit guidance, connect with local liaison offices in
+              Malindi and Kilifi Town, or share your ward priorities for 2027.
             </p>
           </div>
 
-          {/* 3 Quick-Action Tiles */}
+          {/* 3 Quick-Action Cards */}
           <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
             <button
               type="button"
@@ -107,9 +122,9 @@ export function KilifiConstituentHub() {
                   </span>
                   <GraduationCap className="h-5 w-5 text-[#7A1C24]" aria-hidden="true" />
                 </div>
-                <h3 className="mt-3 font-serif text-xl font-bold text-[#1A1A1A] group-hover:text-[#7A1C24]">
+                <h2 className="mt-3 font-serif text-xl font-bold text-[#1A1A1A] group-hover:text-[#7A1C24]">
                   Bursary &amp; Empowerment Programs
-                </h3>
+                </h2>
                 <p className="mt-2.5 text-sm leading-relaxed text-[#52525B]">
                   Review guidance on school bursaries, Tuinuke Loans (*222#), and chama grants.
                 </p>
@@ -134,9 +149,9 @@ export function KilifiConstituentHub() {
                   </span>
                   <MessageSquarePlus className="h-5 w-5 text-[#7A1C24]" aria-hidden="true" />
                 </div>
-                <h3 className="mt-3 font-serif text-xl font-bold text-[#1A1A1A] group-hover:text-[#7A1C24]">
+                <h2 className="mt-3 font-serif text-xl font-bold text-[#1A1A1A] group-hover:text-[#7A1C24]">
                   Share Your Vision for Kilifi 2027
-                </h3>
+                </h2>
                 <p className="mt-2.5 text-sm leading-relaxed text-[#52525B]">
                   Submit ward priorities on roads, water access, schools, and youth enterprises.
                 </p>
@@ -158,9 +173,9 @@ export function KilifiConstituentHub() {
                   </span>
                   <Download className="h-5 w-5 text-[#7A1C24]" aria-hidden="true" />
                 </div>
-                <h3 className="mt-3 font-serif text-xl font-bold text-[#1A1A1A] group-hover:text-[#7A1C24]">
+                <h2 className="mt-3 font-serif text-xl font-bold text-[#1A1A1A] group-hover:text-[#7A1C24]">
                   Download Press &amp; Media Kit
-                </h3>
+                </h2>
                 <p className="mt-2.5 text-sm leading-relaxed text-[#52525B]">
                   Instant download of verified biographical facts, public service record, and
                   liaison contacts.
@@ -184,9 +199,9 @@ export function KilifiConstituentHub() {
                     <MapPin className="h-4 w-4" aria-hidden="true" />
                     <span>Constituent Office</span>
                   </div>
-                  <h3 className="mt-3 font-serif text-xl font-bold text-[#1A1A1A]">
+                  <h2 className="mt-3 font-serif text-xl font-bold text-[#1A1A1A]">
                     {office.name}
-                  </h3>
+                  </h2>
                   <p className="mt-1 text-xs font-medium text-[#52525B]">{office.region}</p>
                   <p className="mt-3 text-sm text-[#1A1A1A]">{office.address}</p>
                   <p className="mt-1 text-xs tabular-nums text-[#52525B]">{office.hours}</p>
@@ -207,9 +222,9 @@ export function KilifiConstituentHub() {
                 <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]">
                   Official Channels
                 </p>
-                <h3 className="mt-3 font-serif text-xl font-bold text-[#1A1A1A]">
+                <h2 className="mt-3 font-serif text-xl font-bold text-[#1A1A1A]">
                   Follow @HonJumwa
-                </h3>
+                </h2>
                 <p className="mt-2.5 text-sm leading-relaxed text-[#52525B]">
                   Stay up to date with coastal rallies, ministerial briefings, and grassroots forums
                   across verified public channels.
@@ -243,157 +258,10 @@ export function KilifiConstituentHub() {
             </div>
           </div>
         </div>
-      </section>
+      </div>
 
-      {/* Prominent Grassroots Conversion Banner Before Footer */}
-      <section
-        id="stay-connected"
-        aria-label="Stand With Hon. Aisha Jumwa"
-        className="border-t border-[#E4E0D8] bg-[#F3EFEA] py-24"
-      >
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="rounded-[24px] border border-[#E4E0D8] bg-white p-8 shadow-sm sm:p-12 lg:p-14">
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
-              <div className="lg:col-span-5">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
-                  Kilifi 2027 Grassroots Network
-                </p>
-                <h2 className="mt-3 font-serif text-3xl font-bold leading-tight text-[#1A1A1A] text-balance sm:text-4xl">
-                  Stand With Hon. Aisha Jumwa
-                </h2>
-                <p className="mt-4 text-[16px] leading-[1.7] text-[#52525B]">
-                  Join community coordinators, women’s chamas, and youth leaders across all seven
-                  Kilifi sub-counties. Receive town hall alerts, bursary notices, and regional
-                  development updates first.
-                </p>
-              </div>
-
-              <div className="lg:col-span-7">
-                {signupSuccess ? (
-                  <div className="rounded-[18px] border border-[#E4E0D8] bg-[#FAF9F6] p-7">
-                    <div className="flex items-start gap-3.5">
-                      <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-[#7A1C24]" />
-                      <div>
-                        <h3 className="font-serif text-2xl font-bold text-[#1A1A1A]">
-                          Asante, {firstName}. You are part of the movement.
-                        </h3>
-                        <p className="mt-2 text-sm leading-relaxed text-[#52525B]">
-                          Your registration for{' '}
-                          <span className="font-semibold text-[#1A1A1A]">{ward}</span> has been
-                          recorded for upcoming Kilifi County forums and grassroots dispatches.
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSignupSuccess(false);
-                            setFirstName('');
-                            setLastName('');
-                            setContact('');
-                          }}
-                          className="mt-5 text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24] underline underline-offset-4"
-                        >
-                          Add Another Supporter
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <form onSubmit={handleJoinSubmit} noValidate className="space-y-4">
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <div>
-                        <label
-                          htmlFor="stay-first-name"
-                          className="block text-xs font-semibold text-[#1A1A1A]"
-                        >
-                          First Name
-                        </label>
-                        <input
-                          id="stay-first-name"
-                          type="text"
-                          value={firstName}
-                          onChange={(e) => setFirstName(e.target.value)}
-                          placeholder="e.g. Kadzo"
-                          className="mt-1.5 w-full rounded-[12px] border border-[#E4E0D8] bg-[#FAF9F6] px-4 py-3 text-sm text-[#1A1A1A] placeholder:text-[#52525B]/60 focus:border-[#7A1C24] focus:bg-white focus:outline-none"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="stay-last-name"
-                          className="block text-xs font-semibold text-[#1A1A1A]"
-                        >
-                          Last Name
-                        </label>
-                        <input
-                          id="stay-last-name"
-                          type="text"
-                          value={lastName}
-                          onChange={(e) => setLastName(e.target.value)}
-                          placeholder="e.g. Charo"
-                          className="mt-1.5 w-full rounded-[12px] border border-[#E4E0D8] bg-[#FAF9F6] px-4 py-3 text-sm text-[#1A1A1A] placeholder:text-[#52525B]/60 focus:border-[#7A1C24] focus:bg-white focus:outline-none"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="stay-contact"
-                          className="block text-xs font-semibold text-[#1A1A1A]"
-                        >
-                          Email or Phone Number
-                        </label>
-                        <input
-                          id="stay-contact"
-                          type="text"
-                          value={contact}
-                          onChange={(e) => setContact(e.target.value)}
-                          placeholder="e.g. +254 7XX XXX XXX or email"
-                          className="mt-1.5 w-full rounded-[12px] border border-[#E4E0D8] bg-[#FAF9F6] px-4 py-3 text-sm text-[#1A1A1A] placeholder:text-[#52525B]/60 focus:border-[#7A1C24] focus:bg-white focus:outline-none"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="stay-ward"
-                          className="block text-xs font-semibold text-[#1A1A1A]"
-                        >
-                          Kilifi Sub-County / Ward
-                        </label>
-                        <select
-                          id="stay-ward"
-                          value={ward}
-                          onChange={(e) => setWard(e.target.value)}
-                          className="mt-1.5 w-full rounded-[12px] border border-[#E4E0D8] bg-[#FAF9F6] px-4 py-3 text-sm text-[#1A1A1A] focus:border-[#7A1C24] focus:bg-white focus:outline-none"
-                        >
-                          {KILIFI_SUB_COUNTIES.map((option) => (
-                            <option key={option} value={option}>
-                              {option}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-
-                    {signupError && (
-                      <p className="text-xs font-medium text-[#7A1C24]" role="alert">
-                        {signupError}
-                      </p>
-                    )}
-
-                    <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-                      <span className="text-xs text-[#52525B]">
-                        Open to residents and friends of Kilifi County.
-                      </span>
-                      <button
-                        type="submit"
-                        className="rounded-full bg-[#7A1C24] px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#5E141B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1C24]"
-                      >
-                        JOIN THE MOVEMENT
-                      </button>
-                    </div>
-                  </form>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Full Kilifi 2027 Grassroots Network Registration Form */}
+      <GrassrootsSignupBanner sectionId="grassroots-network" />
 
       {/* Bursary & Empowerment Modal */}
       {bursaryModalOpen && (
@@ -589,6 +457,6 @@ export function KilifiConstituentHub() {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

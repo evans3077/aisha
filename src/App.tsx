@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
 import { ArrowUp, FolderTree } from 'lucide-react';
-import { Header } from './components/Header';
-import { HeroSection } from './components/HeroSection';
-import { WorkImpactSection } from './components/WorkImpactSection';
-import { NarrativeBiographySection } from './components/NarrativeBiographySection';
-import { MediaAndPressSection } from './components/MediaAndPressSection';
-import { KilifiConstituentHub } from './components/KilifiConstituentHub';
+import { Navbar } from './components/Navbar';
 import { RepositoryModal } from './components/RepositoryModal';
+import { PageId, WorkPillarFilter } from './data/biographyData';
+import { HomePage } from './pages/HomePage';
+import { BiographyPage } from './pages/BiographyPage';
+import { WorkImpactPage } from './pages/WorkImpactPage';
+import { SpeechesPressPage } from './pages/SpeechesPressPage';
+import { KilifiHubPage } from './pages/KilifiHubPage';
 
 export function App() {
+  const [currentPage, setCurrentPage] = useState<PageId>('home');
+  const [pillarFilter, setPillarFilter] = useState<WorkPillarFilter>('all');
   const [activeChapterId, setActiveChapterId] = useState<string>('chapter-takaungu-roots');
   const [dossierModalOpen, setDossierModalOpen] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
@@ -22,11 +25,36 @@ export function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const handleJumpToChapter = (chapterId: string) => {
-    setActiveChapterId(chapterId);
-    const bioEl = document.getElementById('biography');
-    if (bioEl) {
-      bioEl.scrollIntoView({ behavior: 'smooth' });
+  const handleNavigate = (
+    page: PageId,
+    options?: {
+      pillarFilter?: WorkPillarFilter;
+      chapterId?: string;
+      scrollToId?: string;
+    }
+  ) => {
+    setCurrentPage(page);
+
+    if (options?.pillarFilter) {
+      setPillarFilter(options.pillarFilter);
+    } else if (page === 'work' && !options?.pillarFilter) {
+      setPillarFilter('all');
+    }
+
+    if (options?.chapterId) {
+      setActiveChapterId(options.chapterId);
+    }
+
+    if (options?.scrollToId) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.setTimeout(() => {
+        const target = document.getElementById(options.scrollToId as string);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 90);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
@@ -35,18 +63,31 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#1A1A1A]">
-      <Header />
+    <div className="flex min-h-screen flex-col bg-[#FAF9F6] text-[#1A1A1A]">
+      <Navbar currentPage={currentPage} onNavigate={handleNavigate} />
 
-      <main>
-        <HeroSection />
-        <WorkImpactSection onSelectChapter={setActiveChapterId} />
-        <NarrativeBiographySection
-          activeChapterId={activeChapterId}
-          onSelectChapter={setActiveChapterId}
-        />
-        <MediaAndPressSection />
-        <KilifiConstituentHub />
+      <main className="flex-1">
+        {currentPage === 'home' && <HomePage onNavigate={handleNavigate} />}
+
+        {currentPage === 'biography' && (
+          <BiographyPage
+            activeChapterId={activeChapterId}
+            onSelectChapter={setActiveChapterId}
+            onNavigate={handleNavigate}
+          />
+        )}
+
+        {currentPage === 'work' && (
+          <WorkImpactPage
+            pillarFilter={pillarFilter}
+            onSelectFilter={setPillarFilter}
+            onNavigate={handleNavigate}
+          />
+        )}
+
+        {currentPage === 'media' && <SpeechesPressPage onNavigate={handleNavigate} />}
+
+        {currentPage === 'kilifi-hub' && <KilifiHubPage onNavigate={handleNavigate} />}
       </main>
 
       <footer className="bg-[#161618] text-[#FAF9F6]">
@@ -57,8 +98,8 @@ export function App() {
                 THE OFFICE OF HON. AISHA JUMWA
               </p>
               <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#FAF9F6]/75">
-                Official public showcase celebrating citizen-first public service, women’s economic
-                empowerment, and inclusive leadership across Kilifi County and the Republic of
+                Official public leadership platform celebrating citizen-first public service,
+                women’s economic empowerment, and inclusive development across Kilifi County and
                 Kenya.
               </p>
             </div>
@@ -66,13 +107,68 @@ export function App() {
             <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 md:col-span-8">
               <div>
                 <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-[#D99B26]">
-                  Biography
+                  Pages
                 </h3>
                 <ul className="mt-4 space-y-2.5 text-sm text-[#FAF9F6]/80">
                   <li>
                     <button
                       type="button"
-                      onClick={() => handleJumpToChapter('chapter-takaungu-roots')}
+                      onClick={() => handleNavigate('home')}
+                      className="text-left hover:text-white hover:underline"
+                    >
+                      Home
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => handleNavigate('biography')}
+                      className="text-left hover:text-white hover:underline"
+                    >
+                      Biography
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => handleNavigate('work', { pillarFilter: 'all' })}
+                      className="text-left hover:text-white hover:underline"
+                    >
+                      Our Work &amp; Impact
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => handleNavigate('media')}
+                      className="text-left hover:text-white hover:underline"
+                    >
+                      Speeches &amp; Press
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => handleNavigate('kilifi-hub')}
+                      className="text-left hover:text-white hover:underline"
+                    >
+                      Kilifi Hub
+                    </button>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-[#D99B26]">
+                  Biography Chapters
+                </h3>
+                <ul className="mt-4 space-y-2.5 text-sm text-[#FAF9F6]/80">
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleNavigate('biography', { chapterId: 'chapter-takaungu-roots' })
+                      }
                       className="text-left hover:text-white hover:underline"
                     >
                       Takaungu Origins
@@ -81,7 +177,9 @@ export function App() {
                   <li>
                     <button
                       type="button"
-                      onClick={() => handleJumpToChapter('chapter-kilifi-mandate')}
+                      onClick={() =>
+                        handleNavigate('biography', { chapterId: 'chapter-kilifi-mandate' })
+                      }
                       className="text-left hover:text-white hover:underline"
                     >
                       Kilifi &amp; Parliament
@@ -90,10 +188,12 @@ export function App() {
                   <li>
                     <button
                       type="button"
-                      onClick={() => handleJumpToChapter('chapter-public-service')}
+                      onClick={() =>
+                        handleNavigate('biography', { chapterId: 'chapter-public-service' })
+                      }
                       className="text-left hover:text-white hover:underline"
                     >
-                      Cabinet Service
+                      Cabinet &amp; Huduma
                     </button>
                   </li>
                 </ul>
@@ -105,49 +205,36 @@ export function App() {
                 </h3>
                 <ul className="mt-4 space-y-2.5 text-sm text-[#FAF9F6]/80">
                   <li>
-                    <a href="#pillar-public-service" className="hover:text-white hover:underline">
-                      Huduma Modernization
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="#pillar-kilifi-development"
-                      className="hover:text-white hover:underline"
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleNavigate('work', { pillarFilter: 'public-service' })
+                      }
+                      className="text-left hover:text-white hover:underline"
                     >
-                      Malindi NG-CDF &amp; Roads
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#pillar-women-youth" className="hover:text-white hover:underline">
-                      Tuinuke &amp; IGAD Peace
-                    </a>
-                  </li>
-                </ul>
-              </div>
-
-              <div>
-                <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-[#D99B26]">
-                  Press &amp; Speeches
-                </h3>
-                <ul className="mt-4 space-y-2.5 text-sm text-[#FAF9F6]/80">
-                  <li>
-                    <a href="#media" className="hover:text-white hover:underline">
-                      Featured Addresses
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#media" className="hover:text-white hover:underline">
-                      Press Highlights
-                    </a>
+                      Huduma Modernization
+                    </button>
                   </li>
                   <li>
                     <button
                       type="button"
-                      onClick={() => setDossierModalOpen(true)}
-                      className="inline-flex items-center gap-1.5 text-left hover:text-white hover:underline"
+                      onClick={() =>
+                        handleNavigate('work', { pillarFilter: 'kilifi-ngcdf' })
+                      }
+                      className="text-left hover:text-white hover:underline"
                     >
-                      <FolderTree className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
-                      <span>Dossier Explorer</span>
+                      Malindi NG-CDF &amp; Roads
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleNavigate('work', { pillarFilter: 'women-youth' })
+                      }
+                      className="text-left hover:text-white hover:underline"
+                    >
+                      Tuinuke &amp; IGAD Peace
                     </button>
                   </li>
                 </ul>
@@ -159,19 +246,34 @@ export function App() {
                 </h3>
                 <ul className="mt-4 space-y-2.5 text-sm text-[#FAF9F6]/80">
                   <li>
-                    <a href="#kilifi-hub" className="hover:text-white hover:underline">
-                      Bursary Guide
-                    </a>
+                    <button
+                      type="button"
+                      onClick={() => handleNavigate('kilifi-hub')}
+                      className="text-left hover:text-white hover:underline"
+                    >
+                      Bursaries &amp; Offices
+                    </button>
                   </li>
                   <li>
-                    <a href="#kilifi-hub" className="hover:text-white hover:underline">
-                      Malindi Liaison Office
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#stay-connected" className="hover:text-white hover:underline">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleNavigate('kilifi-hub', { scrollToId: 'grassroots-network' })
+                      }
+                      className="text-left hover:text-white hover:underline"
+                    >
                       Join Movement
-                    </a>
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => setDossierModalOpen(true)}
+                      className="inline-flex items-center gap-1.5 text-left hover:text-white hover:underline"
+                    >
+                      <FolderTree className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
+                      <span>Research Dossiers</span>
+                    </button>
                   </li>
                 </ul>
               </div>
@@ -179,7 +281,7 @@ export function App() {
           </div>
 
           <div className="mt-8 flex flex-col gap-3 text-xs text-[#FAF9F6]/65 sm:flex-row sm:items-center sm:justify-between">
-            <p>Hon. Aisha Jumwa Karisa Katana · Official Public Showcase</p>
+            <p>Hon. Aisha Jumwa Karisa Katana · Official Public Leadership Platform</p>
             <button
               type="button"
               onClick={() => setDossierModalOpen(true)}

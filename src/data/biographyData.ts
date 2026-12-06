@@ -630,3 +630,197 @@ LIAISON OFFICES
 - Kilifi County Coordinating Office: Mombasa–Malindi Highway, Kilifi Town
 - Digital Handle: @HonJumwa (X, Facebook, YouTube)
 `;
+
+export type PageId = 'home' | 'biography' | 'work' | 'media' | 'kilifi-hub';
+
+export type WorkPillarFilter =
+  | 'all'
+  | 'public-service'
+  | 'kilifi-ngcdf'
+  | 'women-youth';
+
+export interface PolicyDeliveryDetail {
+  id: Exclude<WorkPillarFilter, 'all'>;
+  megaMenuTitle: string;
+  megaMenuSubtitle: string;
+  eyebrow: string;
+  timeframe: string;
+  title: string;
+  lead: string;
+  targetChapterId: string;
+  image: EditorialPhoto;
+  secondaryImage: EditorialPhoto;
+  programs: {
+    name: string;
+    scope: string;
+    detail: string;
+  }[];
+  wardBreakdown?: {
+    ward: string;
+    highlights: string;
+  }[];
+}
+
+export const POLICY_DELIVERY_DETAILS: PolicyDeliveryDetail[] = [
+  {
+    id: 'public-service',
+    megaMenuTitle: 'Public Service Modernization',
+    megaMenuSubtitle: 'Huduma 7–7 Hours, Mashinani & GHRIS',
+    eyebrow: 'Pillar I · Citizen-First Administration',
+    timeframe: 'October 2022 – January 2025',
+    title: 'Huduma Kenya Reform, Civil Service Digitization & Road Stewardship',
+    lead: 'Steering the Ministry of Public Service, Gender and Affirmative Action and later the Ministry of Gender, Culture, the Arts and Heritage, Hon. Aisha Jumwa redesigned national service delivery around the schedule of working Kenyans—before bringing executive focus to road infrastructure at the Kenya Roads Board.',
+    targetChapterId: 'chapter-public-service',
+    image: {
+      src: cabinetVettingImg,
+      alt: 'Hon. Aisha Jumwa appearing before the National Assembly Committee on Appointments',
+      caption: 'Outlining citizen-first public service reforms before Parliament · Nairobi, 2022.',
+      assetFilename: 'aisha-jumwa-cabinet-vetting-parliament-2022.jpg',
+    },
+    secondaryImage: {
+      src: pressBriefingImg,
+      alt: 'Hon. Aisha Jumwa alongside uniformed National Government Administration Officers',
+      caption: 'Coordinating national service delivery alongside administration officers · 2023.',
+      assetFilename: 'aisha-jumwa-press-briefing-administration-2023.png',
+    },
+    programs: [
+      {
+        name: 'Huduma Kenya 7:00 AM – 7:00 PM Extended Hours',
+        scope: '100-Day Flagship Reform',
+        detail:
+          'Expanded operating shifts at high-volume Huduma Centres so farmers, traders, and salaried workers could secure IDs, birth certificates, and NHIF/NSSF services before and after work.',
+      },
+      {
+        name: 'Huduma Mashinani Rural Clinics',
+        scope: 'Malindi, Gongoni & Rural Sub-Counties',
+        detail:
+          'Dispatched mobile registration, civil documentation, and women’s enterprise desks directly into coastal trading centres—reducing travel costs for wananchi.',
+      },
+      {
+        name: 'GHRIS, E-Payroll & SPAS Modernization',
+        scope: 'Civil Service Accountability',
+        detail:
+          'Strengthened Government Human Resource Information System (GHRIS) verification, unified e-payroll integrity, and Staff Performance Appraisal System (SPAS) benchmarks across ministries.',
+      },
+      {
+        name: 'Kenya Roads Board Infrastructure Mandate',
+        scope: 'Appointed Chairperson · January 2025',
+        detail:
+          'Entrusted by President William Ruto with chairing the Kenya Roads Board to oversee strategic maintenance and coastal feeder road priorities linking rural markets.',
+      },
+    ],
+  },
+  {
+    id: 'kilifi-ngcdf',
+    megaMenuTitle: 'Kilifi & Malindi Development',
+    megaMenuSubtitle: '5 Wards, School Labs, Bursaries & REREC',
+    eyebrow: 'Pillar II · Constituency & County Infrastructure',
+    timeframe: '1997 – 2026',
+    title: 'Malindi Five-Ward NG-CDF Transformation, Education & Coastal Roads',
+    lead: 'From Takaungu Ward Councillor (1997) to Kilifi’s inaugural Woman Representative (87,288 votes) and Malindi MP (52.31%), Hon. Aisha Jumwa paired fearless parliamentary advocacy with tangible classroom, water, electrification, and bursary investments across all five Malindi wards.',
+    targetChapterId: 'chapter-kilifi-mandate',
+    image: {
+      src: coastalCommunityImg,
+      alt: 'Hon. Aisha Jumwa addressing Kilifi residents at an outdoor community forum',
+      caption: 'Reviewing school infrastructure and bursary access with Kilifi families · 2023.',
+      assetFilename: 'aisha-jumwa-coastal-community-forum.jpg',
+    },
+    secondaryImage: {
+      src: rejoinsUdaRutoImg,
+      alt: 'President William Ruto welcoming Hon. Aisha Jumwa at State House, Mombasa',
+      caption: 'Strengthening coastal unity and regional development alignment · Mombasa, 2026.',
+      assetFilename: 'aisha-jumwa-rejoins-uda-ruto-mombasa-2026.jpg',
+    },
+    programs: [
+      {
+        name: 'Multi-Million-Shilling Malindi Bursary Pipeline',
+        scope: 'Secondary, TVET & University Scholars',
+        detail:
+          'Disbursed transparent termly bursaries across all five Malindi wards, ensuring bright learners from vulnerable households remained in class without fee interruptions.',
+      },
+      {
+        name: 'REREC Rural School Electrification & Labs',
+        scope: 'STEM & Digital Readiness',
+        detail:
+          'Partnered with the Rural Electrification and Renewable Energy Corporation (REREC) to wire primary and secondary schools and equip modern science laboratories.',
+      },
+      {
+        name: 'Hansard Question No. 353/2021 & PSC Stewardship',
+        scope: '12th Parliament Leadership',
+        detail:
+          'Served as Commissioner of the Parliamentary Service Commission (PSC) and pressed the Ministry of Education in Hansard to protect parents from restrictive single-vendor uniform costs.',
+      },
+    ],
+    wardBreakdown: [
+      {
+        ward: 'Malindi Town Ward',
+        highlights: 'Urban secondary school classrooms, scholarship desks, and youth sports & social hall upgrades.',
+      },
+      {
+        ward: 'Shella Ward',
+        highlights: 'Coastal school sanitation and classroom expansions, bursary allocations, and community liaison access.',
+      },
+      {
+        ward: 'Ganda Ward',
+        highlights: 'New modern science laboratories, classroom construction, and REREC school electrical connections.',
+      },
+      {
+        ward: 'Kakuyuni Ward',
+        highlights: 'Rural school infrastructure improvements, clean water piping lines, and adult community forum hubs.',
+      },
+      {
+        ward: 'Jilore Ward',
+        highlights: 'Expanded water supply extensions, rural secondary school bursaries, and feeder road connectivity advocacy.',
+      },
+    ],
+  },
+  {
+    id: 'women-youth',
+    megaMenuTitle: 'Women & Youth Empowerment',
+    megaMenuSubtitle: 'Tuinuke *222#, NGAAF & Two-Thirds Gender',
+    eyebrow: 'Pillar III · Economic Capital & Constitutional Parity',
+    timeframe: '2013 – 2024',
+    title: 'Women Enterprise Fund Tuinuke Loans, NGAAF Grants & IGAD Peace Leadership',
+    lead: 'Believing that economic independence is the cornerstone of family security and equality, Hon. Aisha Jumwa digitized collateral-free capital for women’s chamas, anchored Kenya’s Two-Thirds Gender Principle roadmap, and championed regional women’s leadership across East Africa.',
+    targetChapterId: 'chapter-women-empowerment',
+    image: {
+      src: igadWomenPeaceImg,
+      alt: 'Hon. Aisha Jumwa speaking at the IGAD Ministerial Meeting on Women, Peace and Security',
+      caption: 'Championing the IGAD Regional Action Plan for Women, Peace & Security · Nairobi, 2023.',
+      assetFilename: 'aisha-jumwa-igad-women-peace-security-2023.jpeg',
+    },
+    secondaryImage: {
+      src: podiumAddressImg,
+      alt: 'Hon. Aisha Jumwa delivering a national address from an official podium',
+      caption: 'Advancing affirmative action and women’s enterprise financing · Nairobi, 2023.',
+      assetFilename: 'aisha-jumwa-podium-address-2023.jpg',
+    },
+    programs: [
+      {
+        name: 'Women Enterprise Fund — Tuinuke Loan (*222#)',
+        scope: 'Mobile Collateral-Free Credit',
+        detail:
+          'Championed the mobile USSD *222# Tuinuke Loan product so registered women’s chamas and sole proprietors across rural markets could access affordable credit without land titles.',
+      },
+      {
+        name: 'NGAAF Cooperative Grants & Value-Addition Tools',
+        scope: 'Women, Youth & PWDs',
+        detail:
+          'Delivered grants, sewing machines, catering kits, and agricultural value-addition equipment to grassroots self-help groups in Kilifi and across Kenya.',
+      },
+      {
+        name: 'Two-Thirds Gender Multi-Sectoral Working Group',
+        scope: 'Gazetted August 2023',
+        detail:
+          'Convened the national Multi-Sectoral Working Group (MSWG) to formulate constitutional, legislative, and policy pathways for the Two-Thirds Gender Principle.',
+      },
+      {
+        name: 'IGAD Women, Peace & Security Regional Action Plan',
+        scope: 'Regional Diplomacy · Nov 2023',
+        detail:
+          'Led Kenya’s delegation adopting the IGAD Regional Action Plan alongside Kenya’s National Action Plan (KNAP), strengthening anti-GBV protection and women’s peace leadership.',
+      },
+    ],
+  },
+];
+
