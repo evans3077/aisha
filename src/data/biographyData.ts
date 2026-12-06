@@ -89,6 +89,7 @@ export interface ArchivedArticle {
   url: string;
   summary: string;
   image: EditorialPhoto;
+  featuredQuote: string;
   transcriptBody: string;
 }
 
@@ -468,6 +469,8 @@ export const ARCHIVED_ARTICLES: ArchivedArticle[] = [
       caption: 'Grassroots mobilization along Kenya’s Coast, 2026.',
       assetFilename: 'aisha-jumwa-coastal-rally-address.png',
     },
+    featuredQuote:
+      'From Takaungu Ward Council at age 22 to the national Cabinet, our mission has never changed: deliver tangible schools, roads, and dignity for coastal families.',
     transcriptBody: stripMarkdownHeader(art2026PeopleDailyMd),
   },
   {
@@ -486,6 +489,8 @@ export const ARCHIVED_ARTICLES: ArchivedArticle[] = [
       caption: 'State House, Mombasa, November 2026.',
       assetFilename: 'aisha-jumwa-rejoins-uda-ruto-mombasa-2026.jpg',
     },
+    featuredQuote:
+      'When coastal leaders stand united with national development partners, Kilifi’s schools, roads, water lines, and coastal economies move forward together.',
     transcriptBody: stripMarkdownHeader(art2026RejoinUdaMd),
   },
   {
@@ -504,6 +509,8 @@ export const ARCHIVED_ARTICLES: ArchivedArticle[] = [
       caption: 'Kakuyuni, Malindi, August 2026.',
       assetFilename: 'aisha-jumwa-kalonzo-musyoka-wiper-2026.png',
     },
+    featuredQuote:
+      'True coastal leadership begins with listening across communities—building consensus from Kakuyuni to Kilifi Town around development that touches every home.',
     transcriptBody: stripMarkdownHeader(art2026WiperMd),
   },
   {
@@ -522,6 +529,8 @@ export const ARCHIVED_ARTICLES: ArchivedArticle[] = [
       caption: 'Kakuyuni community forum, July 2026.',
       assetFilename: 'aisha-jumwa-coastal-community-forum.jpg',
     },
+    featuredQuote:
+      'Every step I take is guided by the people of Kilifi—strengthening ward roads, rural water access, girls’ education, and household enterprise across all seven sub-counties.',
     transcriptBody: stripMarkdownHeader(art2026QuitUdaMd),
   },
   {
@@ -540,6 +549,8 @@ export const ARCHIVED_ARTICLES: ArchivedArticle[] = [
       caption: 'Kenya Roads Board & public infrastructure mandate, January 2025.',
       assetFilename: 'aisha-jumwa-press-briefing-administration-2023.png',
     },
+    featuredQuote:
+      'Passable coastal feeder corridors like Malindi–Kakuyuni unlock agricultural trade, speed school access, and create real maintenance jobs for Kilifi youth.',
     transcriptBody: stripMarkdownHeader(art2025KrbMd),
   },
   {
@@ -558,6 +569,8 @@ export const ARCHIVED_ARTICLES: ArchivedArticle[] = [
       caption: 'IGAD Ministerial Summit, November 2023.',
       assetFilename: 'aisha-jumwa-podium-address-2023.jpg',
     },
+    featuredQuote:
+      'When we expand access to affirmative capital and guarantee women’s representation at every decision table, communities prosper faster and peace endures.',
     transcriptBody: stripMarkdownHeader(art2023IgadMd),
   },
 ];
@@ -852,4 +865,502 @@ export const POLICY_DELIVERY_DETAILS: PolicyDeliveryDetail[] = [
     ],
   },
 ];
+
+export type KilifiSubCountyId =
+  | 'Malindi'
+  | 'Kilifi North'
+  | 'Kilifi South'
+  | 'Magarini'
+  | 'Ganze'
+  | 'Kaloleni'
+  | 'Rabai';
+
+export interface SubCountyMilestone {
+  sector: string;
+  title: string;
+  detail: string;
+}
+
+export interface SubCountyProfile {
+  id: KilifiSubCountyId;
+  name: string;
+  tagline: string;
+  wards: string[];
+  leadershipContext: string;
+  deliveredMilestones: SubCountyMilestone[];
+  priorities2027: string[];
+  recommendedVisionPillar: string;
+}
+
+export const KILIFI_SUB_COUNTY_PROFILES: SubCountyProfile[] = [
+  {
+    id: 'Malindi',
+    name: 'Malindi Sub-County',
+    tagline: 'Five-Ward NG-CDF Transformation, Huduma Outreach & Coastal Connectivity',
+    wards: ['Malindi Town', 'Shella', 'Ganda', 'Kakuyuni', 'Jilore'],
+    leadershipContext:
+      'Served directly as Member of Parliament (2017–2022) with 52.31% vote share, hosting the Malindi Constituency Liaison Office and flagship Huduma Mashinani clinics.',
+    deliveredMilestones: [
+      {
+        sector: 'NG-CDF Schools & Labs',
+        title: 'Classrooms & Modern Science Laboratories',
+        detail:
+          'Constructed and rehabilitated classrooms, administration blocks, and science labs across Ganda, Malindi Town, Shella, and Kakuyuni schools.',
+      },
+      {
+        sector: 'Bursaries & REREC',
+        title: 'Multi-Million-Shilling Bursary & School Wiring',
+        detail:
+          'Directed termly secondary, TVET, and university bursaries across all 5 wards alongside REREC rural school electrification partnerships.',
+      },
+      {
+        sector: 'Huduma Mashinani & Roads',
+        title: 'Mobile Citizen Clinics & Malindi–Kakuyuni Corridor',
+        detail:
+          'Hosted high-turnout Huduma Mashinani registration camps in Malindi and championed rehabilitation of the Malindi–Kakuyuni feeder road.',
+      },
+    ],
+    priorities2027: [
+      'Tarmac & all-weather rural feeder upgrades linking Kakuyuni, Jilore, and Ganda farms to Malindi markets.',
+      'Dedicated vocational & marine skills centre alongside uninterrupted county-wide secondary & TVET bursaries.',
+      'Last-mile clean water piping extensions and solar-lit market stalls for women traders in Shella and Malindi Town.',
+    ],
+    recommendedVisionPillar: 'Roads & Coastal Connectivity',
+  },
+  {
+    id: 'Kilifi North',
+    name: 'Kilifi North Sub-County',
+    tagline: 'Civic Governance Roots, County Coordinating Hub & Tourism Corridor Services',
+    wards: ['Tezo', 'Sokoni', 'Kibarani', 'Dabaso', 'Matsangoni', 'Watamu', 'Mnarani'],
+    leadershipContext:
+      'Anchored by her decade on the Kilifi Town Council (1997–2007) as Councillor and Council Chair, today hosting the Kilifi County Coordinating Office along the highway corridor.',
+    deliveredMilestones: [
+      {
+        sector: 'Civic & Women Mandate',
+        title: '87,288-Vote Countywide Service Footprint',
+        detail:
+          'Served as inaugural Kilifi County Woman Representative (2013–2017), backing chamas, maternal health outreach, and market shade improvements across Sokoni and Watamu.',
+      },
+      {
+        sector: 'Huduma & Public Service',
+        title: 'Extended 7 AM–7 PM Huduma Access',
+        detail:
+          'Opened early morning and evening Huduma Centre shifts benefiting coastal workers, hotel staff, teachers, and small traders in Kilifi Town and Mnarani.',
+      },
+      {
+        sector: 'Women & Youth Capital',
+        title: 'Tuinuke (*222#) & NGAAF Chama Grants',
+        detail:
+          'Expanded collateral-free enterprise credit and catering, tailoring, and agribusiness equipment for women and youth cooperatives.',
+      },
+    ],
+    priorities2027: [
+      'Blue-economy cold storage and landing-site support for coastal fisherfolk from Watamu to Kilifi Creek.',
+      'Upgraded stormwater drainage and paved market stalls across Sokoni, Tezo, and Mnarani trading centres.',
+      'Expanded Huduma Mashinani satellite registration days in Matsangoni and Dabaso.',
+    ],
+    recommendedVisionPillar: 'Women’s Chamas & Youth Enterprise',
+  },
+  {
+    id: 'Kilifi South',
+    name: 'Kilifi South Sub-County',
+    tagline: 'Takaungu Birthplace Roots, Girl-Child Retention & Peri-Urban Growth',
+    wards: ['Junju', 'Mwarakaya', 'Shimo la Tewa', 'Chasimba', 'Mtepeni'],
+    leadershipContext:
+      'Home to Takaungu village where Hon. Aisha Jumwa was born in 1975, attended Takaungu Primary School, and launched her public service journey as Ward Councillor in 1997.',
+    deliveredMilestones: [
+      {
+        sector: 'Grassroots Origins',
+        title: 'Takaungu Ward Civic Stewardship (1997–2007)',
+        detail:
+          'Delivered a decade of municipal leadership, championing local market access, community welfare, and youth mobilization from Takaungu to Mtwapa.',
+      },
+      {
+        sector: 'Education & Girl-Child',
+        title: 'Retention Advocacy & Adult Learning',
+        detail:
+          'Led countywide campaigns ending child marriage and supporting scholarships for vulnerable girls across Junju, Chasimba, and Mwarakaya.',
+      },
+      {
+        sector: 'REREC & Clean Water',
+        title: 'School Electrification & Community Water Outreach',
+        detail:
+          'Advocated for rural grid connections and household water resilience across Kilifi South trading centres and coastal settlements.',
+      },
+    ],
+    priorities2027: [
+      'Decongested commuter feeder roads and safe pedestrian walkways serving Shimo la Tewa and Mtepeni corridors.',
+      'Modernized Takaungu and Junju primary/secondary classrooms with solar power and science equipment.',
+      'Youth digital enterprise & TVET scholarships paired with women’s cassava and coconut value-addition hubs.',
+    ],
+    recommendedVisionPillar: 'Schools, Science Labs & Bursaries',
+  },
+  {
+    id: 'Magarini',
+    name: 'Magarini Sub-County',
+    tagline: 'Gongoni Huduma Mashinani Clinics, Rural Water & Feeder Connectivity',
+    wards: ['Marafa', 'Magarini', 'Gongoni', 'Adu', 'Garashi', 'Sabaki'],
+    leadershipContext:
+      'Priority focus of her ministerial Huduma Mashinani rural outreach—bringing national civil registration, WEF tables, and road rehabilitation advocacy to northern Kilifi.',
+    deliveredMilestones: [
+      {
+        sector: 'Huduma Mashinani Clinics',
+        title: 'Gongoni & Northern Ward Mobile Camps',
+        detail:
+          'Deployed decentralized Huduma Mashinani teams directly to Gongoni so families secured IDs, birth certificates, and affirmative fund enrollment locally.',
+      },
+      {
+        sector: 'Women & Youth Capital',
+        title: 'Rural Chama Registration & Tuinuke Credit',
+        detail:
+          'Linked women’s salt-belt and farming groups across Adu and Marafa with WEF group certificates and digital *222# credit.',
+      },
+      {
+        sector: 'Road & Flood Resilience',
+        title: 'Sabaki–Marafa Feeder Access Advocacy',
+        detail:
+          'Prioritized rural feeder maintenance and resilient river-crossing infrastructure under her Kenya Roads Board mandate.',
+      },
+    ],
+    priorities2027: [
+      'All-weather rehabilitation of the Sabaki–Marafa–Garashi agricultural and relief transport corridors.',
+      'Solar-powered community boreholes and seasonal water-pan harvesting across Adu and Magarini hinterlands.',
+      'Permanent Huduma Mashinani monthly clinics in Gongoni and Marafa trading centres.',
+    ],
+    recommendedVisionPillar: 'Clean Water & Rural Electrification',
+  },
+  {
+    id: 'Ganze',
+    name: 'Ganze Sub-County',
+    tagline: 'Ganze Secondary Alma Mater Heritage, Drought Resilience & Bursaries',
+    wards: ['Ganze', 'Bamba', 'Jaribuni', 'Sokoke'],
+    leadershipContext:
+      'Deeply personal bond as the sub-county where Hon. Aisha Jumwa completed her secondary studies at Ganze Secondary School, fueling lifelong commitment to rural schools and water.',
+    deliveredMilestones: [
+      {
+        sector: 'Education Legacy',
+        title: 'Ganze Secondary & Girl-Child Scholarships',
+        detail:
+          'Used her own return-to-school story at Ganze Secondary to champion uninterrupted bursaries, boarding support, and re-entry mentorship for coastal girls.',
+      },
+      {
+        sector: 'Affirmative Capital',
+        title: 'NGAAF & Drought-Resilient Women Chamas',
+        detail:
+          'Supported Bamba and Ganze women’s cooperatives with livestock, tailoring, and agribusiness equipment alongside table-banking capital.',
+      },
+      {
+        sector: 'Rural Access & Clinics',
+        title: 'Mobile Outreach & Jaribuni Road Advocacy',
+        detail:
+          'Championed decentralized Huduma documentation drives and road connectivity linking Sokoke and Bamba to coastal highways.',
+      },
+    ],
+    priorities2027: [
+      'Expanded water pipelines and earth-dam desilting across Bamba and Ganze pastoral & farming zones.',
+      'Guaranteed county bursary top-ups and feeding-program partnerships for Ganze, Jaribuni, and Sokoke schools.',
+      'Grading and murraming of farm-to-market roads linking Bamba livestock markets to Malindi and Kilifi.',
+    ],
+    recommendedVisionPillar: 'Clean Water & Rural Electrification',
+  },
+  {
+    id: 'Kaloleni',
+    name: 'Kaloleni Sub-County',
+    tagline: 'Mariakani Trade Corridor, Agro-Processing & Women’s Cooperative Credit',
+    wards: ['Mariakani', 'Kayafungo', 'Kaloleni', 'Mwanamwinga'],
+    leadershipContext:
+      'Key trade and agricultural gateway of Kilifi County where her Woman Representative and Cabinet empowerment programs strengthened market women, coconut farmers, and youth.',
+    deliveredMilestones: [
+      {
+        sector: 'Women’s Enterprise',
+        title: 'Mariakani & Kaloleni Market Chama Financing',
+        detail:
+          'Scaled Women Enterprise Fund Tuinuke (*222#) loans and NGAAF value-addition grants for horticultural and dairy traders.',
+      },
+      {
+        sector: 'Parliamentary Advocacy',
+        title: 'Parental Fee & Uniform Cost Protection',
+        detail:
+          'Championed Hansard Question No. 353/2021 protecting coastal parents in Kaloleni and across Kenya from exclusive uniform vendor monopolies.',
+      },
+      {
+        sector: 'Public Service Access',
+        title: '7-to-7 Huduma Shift & GHRIS Digitization',
+        detail:
+          'Reduced queue delays for civil documentation and strengthened local public-service administration alongside NGAO chiefs.',
+      },
+    ],
+    priorities2027: [
+      'Mariakani & Kaloleni agro-industrial value-addition parks for coconut, cashew, and dairy cooperatives.',
+      'Upgraded Kaloleni–Mwanamwinga–Kayafungo feeder roads and solar-lit market sheds.',
+      'Technical & vocational (TVET) toolkits for youth mechanics, electricians, and digital artisans.',
+    ],
+    recommendedVisionPillar: 'Women’s Chamas & Youth Enterprise',
+  },
+  {
+    id: 'Rabai',
+    name: 'Rabai Sub-County',
+    tagline: 'Heritage Stewardship, Peri-Urban Roads & Youth Empowerment',
+    wards: ['Mwawesa', 'Ruruma', 'Kambe/Ribe', 'Rabai/Kisurutini'],
+    leadershipContext:
+      'Rich cultural heartland of the Kenyan Coast where Hon. Aisha Jumwa’s tenure leading Gender, Culture, the Arts & Heritage aligned cultural preservation with youth enterprise.',
+    deliveredMilestones: [
+      {
+        sector: 'Culture & Heritage',
+        title: 'Ministry of Gender, Culture & Heritage Stewardship',
+        detail:
+          'Promoted coastal heritage conservation, cultural tourism, and community arts initiatives supporting local elders and creative youth.',
+      },
+      {
+        sector: 'Road Connectivity',
+        title: 'Mazeras–Rabai–Ruruma Feeder Focus',
+        detail:
+          'Advocated through the Kenya Roads Board for reliable maintenance connecting peri-urban Rabai settlements to Mombasa and Mariakani.',
+      },
+      {
+        sector: 'Youth & Chama Grants',
+        title: 'NGAAF Cooperative Toolkits & Bursaries',
+        detail:
+          'Extended inclusive affirmative capital and youth skills mentorship across Kambe/Ribe, Mwawesa, and Kisurutini wards.',
+      },
+    ],
+    priorities2027: [
+      'Heritage tourism trails and cultural craft centres across Kaya Rabai and Kambe/Ribe.',
+      'All-weather drainage and commuter feeder road upgrades connecting Ruruma and Mazeras.',
+      'Targeted youth and PWD enterprise grants alongside secondary and university bursary equity.',
+    ],
+    recommendedVisionPillar: 'Roads & Coastal Connectivity',
+  },
+];
+
+export interface TownHallEvent {
+  id: string;
+  subCounty: KilifiSubCountyId;
+  ward: string;
+  title: string;
+  date: string;
+  time: string;
+  venue: string;
+  focusArea: string;
+  summary: string;
+}
+
+export const UPCOMING_TOWN_HALLS: TownHallEvent[] = [
+  {
+    id: 'th-malindi-bursary',
+    subCounty: 'Malindi',
+    ward: 'Malindi Town & Ganda',
+    title: 'Malindi Five-Ward Education & Feeder Roads Forum',
+    date: 'Sat, 19 Dec 2026',
+    time: '9:30 AM – 1:00 PM',
+    venue: 'Alaskan Grounds Pavilion, Malindi Town',
+    focusArea: 'NG-CDF Continuity · Feeder Roads · Bursaries',
+    summary:
+      'Community listening baraza reviewing secondary/TVET bursary verification and Malindi–Kakuyuni feeder road priorities.',
+  },
+  {
+    id: 'th-kilifi-north-women',
+    subCounty: 'Kilifi North',
+    ward: 'Sokoni & Watamu',
+    title: 'Kilifi North Women’s Chamas & Blue Economy Summit',
+    date: 'Tue, 22 Dec 2026',
+    time: '10:00 AM – 2:00 PM',
+    venue: 'Kilifi County Coordinating Social Hall, Kilifi Town',
+    focusArea: 'Tuinuke *222# · NGAAF Grants · Fisherfolk',
+    summary:
+      'Hands-on onboarding clinic for women’s chamas, fisherfolk cooperatives, and youth hospitality entrepreneurs.',
+  },
+  {
+    id: 'th-kilifi-south-takaungu',
+    subCounty: 'Kilifi South',
+    ward: 'Junju & Takaungu',
+    title: 'Takaungu Girl-Child Education & Water Consultation',
+    date: 'Sat, 9 Jan 2027',
+    time: '9:00 AM – 12:30 PM',
+    venue: 'Takaungu Primary Grounds, Kilifi South',
+    focusArea: 'Education · Clean Water · Youth TVET',
+    summary:
+      'Grassroots dialogue with parents, school boards, and women elders on classroom expansion and household water access.',
+  },
+  {
+    id: 'th-magarini-gongoni',
+    subCounty: 'Magarini',
+    ward: 'Gongoni & Marafa',
+    title: 'Magarini Huduma Mashinani & Water Resilience Camp',
+    date: 'Wed, 13 Jan 2027',
+    time: '8:30 AM – 3:30 PM',
+    venue: 'Gongoni Trading Centre Grounds, Magarini',
+    focusArea: 'Huduma Mashinani · Water · Rural Roads',
+    summary:
+      'Full-day community registration clinic paired with consultations on Sabaki–Marafa road maintenance and boreholes.',
+  },
+  {
+    id: 'th-ganze-bamba',
+    subCounty: 'Ganze',
+    ward: 'Ganze & Bamba',
+    title: 'Ganze Education Bursary & Drought Resilience Baraza',
+    date: 'Sat, 16 Jan 2027',
+    time: '9:30 AM – 1:30 PM',
+    venue: 'Ganze Secondary Public Grounds, Ganze',
+    focusArea: 'Scholarships · Earth Dams · Livestock Markets',
+    summary:
+      'Sub-county leadership engagement focusing on school fee retention, water pan rehabilitation, and Bamba livestock roads.',
+  },
+  {
+    id: 'th-kaloleni-mariakani',
+    subCounty: 'Kaloleni',
+    ward: 'Mariakani & Kaloleni',
+    title: 'Kaloleni Agro-Processing & Market Traders Town Hall',
+    date: 'Tue, 19 Jan 2027',
+    time: '10:00 AM – 1:30 PM',
+    venue: 'Kaloleni CDF Community Hall, Kaloleni',
+    focusArea: 'Market Infrastructure · Coconut & Dairy Value-Add',
+    summary:
+      'Meeting farmers, dairy cooperatives, and market traders on value-addition hubs and zero-collateral enterprise financing.',
+  },
+  {
+    id: 'th-rabai-ruruma',
+    subCounty: 'Rabai',
+    ward: 'Ruruma & Kambe/Ribe',
+    title: 'Rabai Heritage, Youth Crafts & Feeder Roads Dialogue',
+    date: 'Fri, 22 Jan 2027',
+    time: '9:30 AM – 1:00 PM',
+    venue: 'Rabai Museum & Cultural Grounds, Rabai',
+    focusArea: 'Cultural Tourism · Youth Grants · Feeder Roads',
+    summary:
+      'Forum with cultural elders, boda-boda Saccos, and women’s craft groups on Mazeras–Ruruma roads and creative enterprise.',
+  },
+];
+
+export interface ReadinessChecklistItem {
+  id: string;
+  label: string;
+  hint: string;
+}
+
+export interface ReadinessChecklistTrack {
+  id: 'bursary' | 'tuinuke-ngaaf';
+  tabLabel: string;
+  title: string;
+  subtitle: string;
+  submissionNote: string;
+  items: ReadinessChecklistItem[];
+}
+
+export const READINESS_CHECKLISTS: ReadinessChecklistTrack[] = [
+  {
+    id: 'bursary',
+    tabLabel: 'Student Bursary Checklist',
+    title: 'Kilifi & Malindi Education Bursary Readiness',
+    subtitle:
+      'Verify these six essentials before visiting your Ward Administrator or the Malindi Constituency Liaison Office.',
+    submissionNote:
+      'Submit completed packets at the Malindi Liaison Office (Civic Road) or Kilifi Coordinating Office, Mon–Fri 8:00 AM – 5:00 PM.',
+    items: [
+      {
+        id: 'bur-admission',
+        label: 'Official School / TVET / University Admission Letter or Fee Structure',
+        hint: 'Stamped current-term fee balance statement from the institution.',
+      },
+      {
+        id: 'bur-id',
+        label: 'Student Birth Certificate & Parent/Guardian National ID Copy',
+        hint: 'Ensure names match across the fee statement and national identification.',
+      },
+      {
+        id: 'bur-ward',
+        label: 'Kilifi County Ward Residency Verification (Chief / Assistant Chief)',
+        hint: 'Confirms residency within Malindi, Kilifi North/South, Magarini, Ganze, Kaloleni, or Rabai.',
+      },
+      {
+        id: 'bur-report',
+        label: 'Latest Academic Report Card or University Transcript',
+        hint: 'Required for continuing secondary, TVET, and university applicants.',
+      },
+      {
+        id: 'bur-need',
+        label: 'Supporting Vulnerability Documentation (where applicable)',
+        hint: 'Single-parent declaration, death certificate(s), or PWD registration card if relevant.',
+      },
+      {
+        id: 'bur-phone',
+        label: 'Active Parent/Student Mobile Number for Disbursement SMS Alerts',
+        hint: 'Used by the education desk to confirm cheque or electronic institution remittance.',
+      },
+    ],
+  },
+  {
+    id: 'tuinuke-ngaaf',
+    tabLabel: 'Tuinuke (*222#) & NGAAF Chama Checklist',
+    title: 'Women’s Chama & Youth Enterprise Readiness',
+    subtitle:
+      'Prepare these items to qualify swiftly for Women Enterprise Fund Tuinuke (*222#) digital credit or NGAAF affirmative grants.',
+    submissionNote:
+      'Dial *222# on any Kenyan mobile network for Tuinuke Loans, or bring your chama file to our Huduma Mashinani desk.',
+    items: [
+      {
+        id: 'chama-cert',
+        label: 'Valid Social Services Group / Self-Help Chama Registration Certificate',
+        hint: 'Registered with the State Department for Social Protection (minimum 10 active members for group tracks).',
+      },
+      {
+        id: 'chama-minutes',
+        label: 'Signed Chama Minutes Resolving to Apply for Credit or Equipment',
+        hint: 'Must list Chair, Secretary, Treasurer, and unanimous group approval.',
+      },
+      {
+        id: 'chama-ids',
+        label: 'Copies of National IDs & KRA PINs for Group Officials / Applicant',
+        hint: 'Required for mobile wallet verification and *222# Tuinuke enrollment.',
+      },
+      {
+        id: 'chama-bank',
+        label: 'Active Chama Bank Account or Registered Mobile Till / Paybill History',
+        hint: 'Demonstrates 3+ months of regular table-banking savings or merry-go-round records.',
+      },
+      {
+        id: 'chama-plan',
+        label: '1-Page Enterprise / Value-Addition Activity Brief',
+        hint: 'Specify tailoring, catering, poultry, coconut processing, or retail trade purpose.',
+      },
+      {
+        id: 'chama-phone',
+        label: 'SIM Card Registered to Applicant / Official ID for *222# USSD Access',
+        hint: 'Enables collateral-free mobile disbursement without requiring land title deeds.',
+      },
+    ],
+  },
+];
+
+export interface PressKitSection {
+  id: 'short-bio' | 'long-bio' | 'milestones';
+  label: string;
+  wordCountNote: string;
+  content: string;
+}
+
+export const PRESS_KIT_SECTIONS: PressKitSection[] = [
+  {
+    id: 'short-bio',
+    label: 'Short Bio (60 Words)',
+    wordCountNote: 'Ideal for broadcast intros & event programs',
+    content:
+      'Hon. Aisha Jumwa Karisa Katana is a Kenyan stateswoman, coastal leader, and Chairperson of the Kenya Roads Board (appointed Jan 2025). Beginning her career as Takaungu Ward Councillor at 22 (1997), she served as Kilifi’s inaugural Woman Representative (2013–2017), Malindi MP & PSC Commissioner (2017–2022), and Cabinet Secretary for Public Service, Gender, and Culture (2022–2024)—championing 7 AM–7 PM Huduma Centres, Tuinuke digital credit, and coastal development.',
+  },
+  {
+    id: 'long-bio',
+    label: 'Official Long Bio',
+    wordCountNote: 'Verified editorial profile & press backgrounder',
+    content:
+      'Born on 28 March 1975 in Takaungu village, Kilifi County, Hon. Aisha Jumwa Karisa Katana rose from grassroots civic leadership to the national Cabinet over nearly three decades of public service. Overcoming early educational interruptions as a young mother of three, she returned to complete secondary school at Ganze Secondary and went on to earn governance credentials from JKUAT (2012, 2015), a Bachelor’s degree in Leadership and Management from International Leadership University (2020), and LLB coursework at Africa Nazarene University.\n\nFirst elected Takaungu Ward Councillor in 1997 and later Chairperson of the Kilifi Town Council, she made history in 2013 as Kilifi County’s inaugural Woman Representative with 87,288 votes before winning the Malindi parliamentary seat in 2017 (52.31%) and serving as a Commissioner of the Parliamentary Service Commission. Appointed Cabinet Secretary for Public Service, Gender and Affirmative Action in October 2022—and later steering Gender, Culture, the Arts and Heritage—she introduced 7 AM–7 PM Huduma Centre hours, launched Huduma Mashinani clinics, scaled collateral-free *222# Tuinuke Loans, gazetted the Two-Thirds Gender Working Group, and led Kenya’s delegation to the IGAD Women, Peace & Security Summit before her January 2025 appointment as Chairperson of the Kenya Roads Board.',
+  },
+  {
+    id: 'milestones',
+    label: 'Key Career Milestones',
+    wordCountNote: '1997 – 2026 verified timeline',
+    content:
+      '• 1975: Born 28 March 1975 in Takaungu village, Kilifi County.\n• 1997–2007: Takaungu Ward Councillor (age 22) & Chairperson, Kilifi Town Council.\n• 2013–2017: Inaugural Kilifi County Woman Representative (87,288 votes; 11th Parliament).\n• 2017–2022: Member of Parliament, Malindi Constituency (52.31%) & Parliamentary Service Commission (PSC) Commissioner.\n• Oct 2022 – Jul 2024: Cabinet Secretary (Public Service, Gender & Affirmative Action; Gender, Culture, Arts & Heritage) — launched 7 AM–7 PM Huduma Centres, Huduma Mashinani, GHRIS digitization, Tuinuke *222#, Two-Thirds Gender MSWG, and IGAD Women, Peace & Security RAP.\n• Jan 2025: Appointed Chairperson, Kenya Roads Board (KRB).\n• Nov 2026: Reunited with President William Ruto at State House, Mombasa to anchor Kilifi’s 2027 unity and development agenda.',
+  },
+];
+
 

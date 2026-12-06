@@ -7,6 +7,7 @@ import {
 import { EditorialImage } from '../components/EditorialImage';
 import { GrassrootsSignupBanner } from '../components/GrassrootsSignupBanner';
 import { ParallaxFrame, Reveal } from '../components/Reveal';
+import { SubCountyExplorer } from '../components/SubCountyExplorer';
 
 interface WorkImpactPageProps {
   pillarFilter: WorkPillarFilter;
@@ -249,6 +250,15 @@ export function WorkImpactPage({
           </section>
         ))}
       </div>
+
+      <SubCountyExplorer
+        sectionId="work-subcounty-explorer"
+        surface={visiblePillars.length % 2 === 0 ? 'white' : 'alabaster'}
+        onActionClick={() =>
+          onNavigate('kilifi-hub', { scrollToId: 'upcoming-town-halls' })
+        }
+        actionLabel="RSVP & Access Kilifi Hub"
+      />
 
       <GrassrootsSignupBanner sectionId="work-grassroots" />
     </div>

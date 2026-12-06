@@ -1,17 +1,32 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, ChevronRight, ExternalLink, Search, X } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  ChevronRight,
+  Copy,
+  Download,
+  ExternalLink,
+  Search,
+  Share2,
+  X,
+} from 'lucide-react';
 import {
   ARCHIVED_ARTICLES,
   ArchivedArticle,
   FEATURED_SPEECHES,
   FeaturedSpeech,
+  MEDIA_KIT_TEXT,
+  PRESS_KIT_SECTIONS,
   PageId,
+  PressKitSection,
   SectorId,
   WorkPillarFilter,
 } from '../data/biographyData';
 import { EditorialImage } from '../components/EditorialImage';
 import { GrassrootsSignupBanner } from '../components/GrassrootsSignupBanner';
 import { Reveal } from '../components/Reveal';
+import { ShareQuoteModal, ShareableQuote } from '../components/ShareQuoteModal';
+import { copyTextToClipboard } from '../utils/clipboard';
 
 interface SpeechesPressPageProps {
   onNavigate: (
@@ -51,6 +66,12 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeArticle, setActiveArticle] = useState<ArchivedArticle | null>(null);
   const [activeSpeech, setActiveSpeech] = useState<FeaturedSpeech | null>(null);
+  const [shareQuote, setShareQuote] = useState<ShareableQuote | null>(null);
+
+  // Media & Press Kit interactive state
+  const [activeKitId, setActiveKitId] = useState<PressKitSection['id']>('short-bio');
+  const [copiedKitId, setCopiedKitId] = useState<PressKitSection['id'] | null>(null);
+  const [kitDownloaded, setKitDownloaded] = useState(false);
 
   useEffect(() => {
     if (!activeArticle && !activeSpeech) return;
@@ -63,6 +84,31 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
   }, [activeArticle, activeSpeech]);
+
+  const activeKitSection =
+    PRESS_KIT_SECTIONS.find((sec) => sec.id === activeKitId) ?? PRESS_KIT_SECTIONS[0];
+
+  const handleCopyKitSection = async () => {
+    const ok = await copyTextToClipboard(activeKitSection.content);
+    if (ok) {
+      setCopiedKitId(activeKitSection.id);
+      setTimeout(() => setCopiedKitId(null), 2800);
+    }
+  };
+
+  const handleDownloadFullKit = () => {
+    const blob = new Blob([MEDIA_KIT_TEXT], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'hon-aisha-jumwa-official-media-kit.txt';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    setKitDownloaded(true);
+    setTimeout(() => setKitDownloaded(false), 3200);
+  };
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredArticles = ARCHIVED_ARTICLES.filter((article) => {
@@ -108,9 +154,107 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
               </h1>
             </div>
             <p className="max-w-md text-[17px] leading-[1.65] text-[#52525B]">
-              Explore parliamentary vetting remarks, IGAD regional speeches, and searchable coverage
-              from People Daily, Citizen Digital, and Kenya News Agency.
+              Access 1-click press bios and quote cards alongside parliamentary vetting remarks and
+              verified coverage from People Daily, Citizen Digital, and Kenya News Agency.
             </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Media & Press Kit Bar on Warm Alabaster */}
+      <section
+        id="media-press-kit"
+        aria-label="Official Media and Press Kit"
+        className="border-b border-[#E4E0D8] bg-[#FAF9F6] py-10 sm:py-14"
+      >
+        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-5 border-b border-[#E4E0D8] pb-6 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
+                Journalist &amp; Coordinator Resource Bar
+              </p>
+              <h2 className="mt-1.5 font-serif text-[clamp(1.4rem,2.8vw,2rem)] font-bold text-[#1A1A1A]">
+                Media &amp; Press Kit — Instant Copy &amp; Download
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div
+                role="tablist"
+                aria-label="Choose press kit text section"
+                className="flex flex-wrap items-center gap-2"
+              >
+                {PRESS_KIT_SECTIONS.map((sec) => {
+                  const isActive = sec.id === activeKitSection.id;
+                  return (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActiveKitId(sec.id)}
+                      className={`relative inline-flex min-h-[48px] items-center px-4 text-xs font-semibold uppercase tracking-[0.12em] transition-colors whitespace-nowrap shrink-0 ${
+                        isActive
+                          ? 'bg-[#5C1319] text-white'
+                          : 'border border-[#E4E0D8] bg-white text-[#1A1A1A] hover:border-[#5C1319]'
+                      }`}
+                    >
+                      <span>{sec.label}</span>
+                      {isActive && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-0 bottom-0 h-[3px] bg-[#D99B26]"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-6 border border-[#E4E0D8] bg-white p-6 sm:p-8">
+            <div className="flex flex-col gap-4 border-b border-[#E4E0D8] pb-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
+                  {activeKitSection.label}
+                </p>
+                <p className="mt-0.5 text-sm text-[#52525B]">{activeKitSection.wordCountNote}</p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleCopyKitSection}
+                  className="inline-flex min-h-[48px] items-center gap-2 bg-[#5C1319] px-5 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#161618] whitespace-nowrap"
+                >
+                  {copiedKitId === activeKitSection.id ? (
+                    <>
+                      <Check className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
+                      <span>Copied Bio Text</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
+                      <span>Copy {activeKitSection.label.split(' ')[0]}</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleDownloadFullKit}
+                  className="inline-flex min-h-[48px] items-center gap-2 border border-[#E4E0D8] bg-[#F3EFEA] px-5 text-xs font-semibold uppercase tracking-[0.12em] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319] whitespace-nowrap"
+                >
+                  <Download className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
+                  <span>{kitDownloaded ? 'Downloaded (.TXT)' : 'Full Press Kit (.TXT)'}</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-5 whitespace-pre-line text-[16px] leading-[1.7] text-[#1A1A1A]">
+              {activeKitSection.content}
+            </div>
           </div>
         </div>
       </section>
@@ -131,7 +275,7 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
               </h2>
             </div>
             <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#52525B]">
-              Select any address to read remarks &amp; takeaways
+              Read remarks or share a quote card in one click
             </span>
           </div>
 
@@ -170,7 +314,7 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                     </p>
                   </div>
 
-                  <div className="mt-4">
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                     <button
                       type="button"
                       onClick={() => setActiveSpeech(speech)}
@@ -183,6 +327,21 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                         className="h-4 w-4 text-[#D99B26] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#5C1319]"
                         aria-hidden="true"
                       />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setShareQuote({
+                          text: speech.remarksExcerpt[0],
+                          attribution: 'Hon. Aisha Jumwa Karisa Katana',
+                          context: `${speech.venue} · ${speech.date}`,
+                        })
+                      }
+                      className="inline-flex min-h-[48px] items-center gap-1.5 px-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] transition-colors hover:bg-[#F3EFEA] whitespace-nowrap"
+                    >
+                      <Share2 className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
+                      <span>Share Quote</span>
                     </button>
                   </div>
                 </article>
@@ -204,7 +363,7 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                 Press Dispatches Archive
               </h2>
               <p className="mt-2 text-[17px] leading-[1.65] text-[#52525B]">
-                Search by keyword or filter by coverage area to read archived dispatches.
+                Search by keyword, filter by coverage area, or open 1-click shareable quote cards.
               </p>
             </div>
 
@@ -314,7 +473,7 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                       </p>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between gap-4">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                       <button
                         type="button"
                         onClick={() => setActiveArticle(article)}
@@ -329,16 +488,34 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                         />
                       </button>
 
-                      <a
-                        href={article.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Open original ${article.publication} source`}
-                        className="inline-flex min-h-[48px] items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.1em] text-[#52525B] transition-colors hover:text-[#7A1C24]"
-                      >
-                        <span>Source</span>
-                        <ExternalLink className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
-                      </a>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setShareQuote({
+                              text: article.featuredQuote,
+                              attribution: 'Hon. Aisha Jumwa Karisa Katana',
+                              context: `${article.publication} · ${article.date}`,
+                              sourceUrl: article.url,
+                            })
+                          }
+                          className="inline-flex min-h-[48px] items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.1em] text-[#5C1319] transition-colors hover:text-[#7A1C24] whitespace-nowrap"
+                        >
+                          <Share2 className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
+                          <span>Share Quote</span>
+                        </button>
+
+                        <a
+                          href={article.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Open original ${article.publication} source`}
+                          className="inline-flex min-h-[48px] items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.1em] text-[#52525B] transition-colors hover:text-[#7A1C24]"
+                        >
+                          <span>Source</span>
+                          <ExternalLink className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
+                        </a>
+                      </div>
                     </div>
                   </article>
                 </Reveal>
@@ -413,7 +590,22 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E4E0D8] bg-[#F3EFEA] px-5 py-4 sm:px-8">
-              <span className="text-xs font-medium text-[#52525B]">Official Press Archive</span>
+              <button
+                type="button"
+                onClick={() =>
+                  setShareQuote({
+                    text: activeArticle.featuredQuote,
+                    attribution: 'Hon. Aisha Jumwa Karisa Katana',
+                    context: `${activeArticle.publication} · ${activeArticle.date}`,
+                    sourceUrl: activeArticle.url,
+                  })
+                }
+                className="inline-flex min-h-[48px] items-center gap-2 border border-[#5C1319] bg-white px-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] transition-colors hover:bg-[#5C1319] hover:text-white"
+              >
+                <Share2 className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
+                <span>Share Quote Card</span>
+              </button>
+
               <a
                 href={activeArticle.url}
                 target="_blank"
@@ -490,21 +682,37 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
 
               <div className="space-y-4">
                 <h4 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#52525B]">
-                  Selected Remarks
+                  Selected Remarks (1-Click Shareable)
                 </h4>
                 {activeSpeech.remarksExcerpt.map((quote, idx) => (
-                  <blockquote
-                    key={idx}
-                    className="border-b border-[#E4E0D8] pb-5 font-serif text-xl italic leading-relaxed text-[#1A1A1A]"
-                  >
-                    “{quote}”
-                  </blockquote>
+                  <div key={idx} className="border-b border-[#E4E0D8] pb-5">
+                    <blockquote className="font-serif text-xl italic leading-relaxed text-[#1A1A1A]">
+                      “{quote}”
+                    </blockquote>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setShareQuote({
+                          text: quote,
+                          attribution: 'Hon. Aisha Jumwa Karisa Katana',
+                          context: `${activeSpeech.venue} · ${activeSpeech.date}`,
+                        })
+                      }
+                      className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] transition-colors hover:text-[#7A1C24]"
+                    >
+                      <Share2 className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
+                      <span>Share This Quote</span>
+                    </button>
+                  </div>
                 ))}
               </div>
             </div>
           </div>
         </div>
       )}
+
+      {/* Branded 1-Click Shareable Quote Modal */}
+      <ShareQuoteModal quote={shareQuote} onClose={() => setShareQuote(null)} />
     </div>
   );
 }
