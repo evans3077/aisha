@@ -47,7 +47,7 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
   };
 
   const navLinkClass = (isActive: boolean) =>
-    `relative py-2 text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7A1C24] ${
+    `relative py-2 text-xs lg:text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7A1C24] ${
       isActive
         ? 'text-[#7A1C24] font-semibold'
         : 'text-[#52525B] hover:text-[#1A1A1A]'
@@ -56,24 +56,24 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-[#E4E0D8] bg-[#FAF9F6]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 lg:gap-6 px-4 py-3 sm:px-6 lg:px-8">
           {/* Left: Brand Wordmark with Serif Monogram */}
           <button
             type="button"
             onClick={() => handleNav('home')}
-            className="flex items-center gap-3 text-left shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7A1C24]"
+            className="flex items-center gap-2.5 lg:gap-3 text-left shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7A1C24]"
           >
             <span
               aria-hidden="true"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D99B26]/70 bg-[#7A1C24] font-serif text-sm font-bold tracking-wider text-white shadow-xs"
+              className="flex h-9 w-9 lg:h-10 lg:w-10 items-center justify-center rounded-full border border-[#D99B26]/70 bg-[#7A1C24] font-serif text-xs lg:text-sm font-bold tracking-wider text-white shadow-xs"
             >
               AJ
             </span>
             <span className="flex flex-col leading-none">
-              <span className="font-serif text-[13px] sm:text-[15px] font-bold uppercase tracking-[0.12em] text-[#1A1A1A] whitespace-nowrap">
+              <span className="font-serif text-[12px] lg:text-[15px] font-bold uppercase tracking-[0.1em] lg:tracking-[0.12em] text-[#1A1A1A] whitespace-nowrap">
                 HON. AISHA JUMWA
               </span>
-              <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#52525B] whitespace-nowrap">
+              <span className="mt-1 text-[9px] lg:text-[10px] font-semibold uppercase tracking-[0.16em] lg:tracking-[0.18em] text-[#52525B] whitespace-nowrap">
                 KILIFI · KENYA
               </span>
             </span>
@@ -82,7 +82,7 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
           {/* Center: Interactive 5-Page Navigation */}
           <nav
             aria-label="Primary page navigation"
-            className="hidden lg:flex items-center gap-7"
+            className="hidden md:flex items-center gap-5 lg:gap-7"
           >
             <button
               type="button"
@@ -206,13 +206,13 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
           </nav>
 
           {/* Right: Join Movement CTA + Mobile Menu Trigger */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={() =>
                 handleNav('kilifi-hub', { scrollToId: 'grassroots-network' })
               }
-              className="hidden sm:inline-flex items-center justify-center rounded-full bg-[#7A1C24] px-5 py-2.5 text-xs font-semibold tracking-[0.06em] text-white transition-colors duration-150 hover:bg-[#5E141B] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1C24]"
+              className="hidden sm:inline-flex items-center justify-center rounded-full bg-[#7A1C24] px-4 py-2.5 lg:px-5 text-xs font-semibold tracking-[0.06em] text-white transition-colors duration-150 hover:bg-[#5E141B] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1C24]"
             >
               Join Movement
             </button>
@@ -222,7 +222,7 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
               onClick={() => setMobileOpen(true)}
               aria-expanded={mobileOpen}
               aria-label="Open navigation menu"
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#E4E0D8] bg-white px-4 py-2 text-xs font-semibold text-[#1A1A1A] transition-colors duration-150 hover:border-[#7A1C24] hover:text-[#7A1C24] whitespace-nowrap shrink-0 lg:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1C24]"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#E4E0D8] bg-white px-4 py-2 text-xs font-semibold text-[#1A1A1A] transition-colors duration-150 hover:border-[#7A1C24] hover:text-[#7A1C24] whitespace-nowrap shrink-0 md:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1C24]"
             >
               <span>Menu</span>
               <Menu className="h-4 w-4" aria-hidden="true" />
@@ -231,10 +231,10 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
         </div>
       </header>
 
-      {/* Mobile / Tablet Slide-Over Drawer (Closed by Default) */}
+      {/* Mobile Slide-Over Drawer (Closed by Default) */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-[#161618]/50 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 z-50 flex justify-end bg-[#161618]/50 backdrop-blur-[2px] md:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"

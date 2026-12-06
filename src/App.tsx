@@ -9,8 +9,33 @@ import { WorkImpactPage } from './pages/WorkImpactPage';
 import { SpeechesPressPage } from './pages/SpeechesPressPage';
 import { KilifiHubPage } from './pages/KilifiHubPage';
 
+const PAGE_TO_PATH: Record<PageId, string> = {
+  home: '/',
+  biography: '/biography',
+  work: '/impact',
+  media: '/speeches-press',
+  'kilifi-hub': '/kilifi-hub',
+};
+
+function getPageFromPath(pathname: string): PageId {
+  switch (pathname) {
+    case '/biography':
+      return 'biography';
+    case '/impact':
+      return 'work';
+    case '/speeches-press':
+      return 'media';
+    case '/kilifi-hub':
+      return 'kilifi-hub';
+    default:
+      return 'home';
+  }
+}
+
 export function App() {
-  const [currentPage, setCurrentPage] = useState<PageId>('home');
+  const [currentPage, setCurrentPage] = useState<PageId>(() =>
+    getPageFromPath(window.location.pathname)
+  );
   const [pillarFilter, setPillarFilter] = useState<WorkPillarFilter>('all');
   const [activeChapterId, setActiveChapterId] = useState<string>('chapter-takaungu-roots');
   const [dossierModalOpen, setDossierModalOpen] = useState(false);
@@ -20,9 +45,17 @@ export function App() {
     const onScroll = () => {
       setShowBackToTop(window.scrollY > 400);
     };
+    const onPopState = () => {
+      setCurrentPage(getPageFromPath(window.location.pathname));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('popstate', onPopState);
     onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('popstate', onPopState);
+    };
   }, []);
 
   const handleNavigate = (
@@ -43,6 +76,11 @@ export function App() {
 
     if (options?.chapterId) {
       setActiveChapterId(options.chapterId);
+    }
+
+    const nextPath = PAGE_TO_PATH[page];
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({ page }, '', nextPath);
     }
 
     if (options?.scrollToId) {
