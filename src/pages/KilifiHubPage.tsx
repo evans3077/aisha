@@ -17,7 +17,9 @@ import {
   PageId,
   WorkPillarFilter,
 } from '../data/biographyData';
+import { EditorialImage } from '../components/EditorialImage';
 import { GrassrootsSignupBanner } from '../components/GrassrootsSignupBanner';
+import { Reveal } from '../components/Reveal';
 
 interface KilifiHubPageProps {
   onNavigate: (
@@ -110,152 +112,173 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
 
           {/* 3 Quick-Action Cards */}
           <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
-            <button
-              type="button"
-              onClick={() => setBursaryModalOpen(true)}
-              className="group flex flex-col justify-between rounded-[20px] border border-[#E4E0D8] bg-white p-8 text-left shadow-xs transition-all duration-150 hover:border-[#7A1C24] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1C24]"
-            >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]">
-                    Education &amp; Capital
-                  </span>
-                  <GraduationCap className="h-5 w-5 text-[#7A1C24]" aria-hidden="true" />
+            <Reveal delay={0} className="flex">
+              <button
+                type="button"
+                onClick={() => setBursaryModalOpen(true)}
+                className="group flex w-full flex-col justify-between rounded-[20px] border border-[#E4E0D8] bg-white p-8 text-left shadow-xs transition-all duration-150 hover:border-[#7A1C24] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1C24]"
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]">
+                      Education &amp; Capital
+                    </span>
+                    <GraduationCap className="h-5 w-5 text-[#7A1C24]" aria-hidden="true" />
+                  </div>
+                  <h2 className="mt-3 font-serif text-xl font-bold text-[#1A1A1A] group-hover:text-[#7A1C24]">
+                    Bursary &amp; Empowerment Programs
+                  </h2>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#52525B]">
+                    Review guidance on school bursaries, Tuinuke Loans (*222#), and chama grants.
+                  </p>
                 </div>
-                <h2 className="mt-3 font-serif text-xl font-bold text-[#1A1A1A] group-hover:text-[#7A1C24]">
-                  Bursary &amp; Empowerment Programs
-                </h2>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#52525B]">
-                  Review guidance on school bursaries, Tuinuke Loans (*222#), and chama grants.
-                </p>
-              </div>
-              <span className="mt-6 inline-flex items-center text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24] underline decoration-[#D99B26] decoration-2 underline-offset-4">
-                View Program Guide
-              </span>
-            </button>
+                <span className="mt-6 inline-block text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24] after:content-[''] after:block after:h-[1.5px] after:bg-[#7A1C24] after:scale-x-0 group-hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-300">
+                  View Program Guide
+                </span>
+              </button>
+            </Reveal>
 
-            <button
-              type="button"
-              onClick={() => {
-                setVisionSubmitted(false);
-                setVisionModalOpen(true);
-              }}
-              className="group flex flex-col justify-between rounded-[20px] border border-[#E4E0D8] bg-white p-8 text-left shadow-xs transition-all duration-150 hover:border-[#7A1C24] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1C24]"
-            >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]">
-                    Community Listening
-                  </span>
-                  <MessageSquarePlus className="h-5 w-5 text-[#7A1C24]" aria-hidden="true" />
+            <Reveal delay={120} className="flex">
+              <button
+                type="button"
+                onClick={() => {
+                  setVisionSubmitted(false);
+                  setVisionModalOpen(true);
+                }}
+                className="group flex w-full flex-col justify-between rounded-[20px] border border-[#E4E0D8] bg-white p-8 text-left shadow-xs transition-all duration-150 hover:border-[#7A1C24] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1C24]"
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]">
+                      Community Listening
+                    </span>
+                    <MessageSquarePlus className="h-5 w-5 text-[#7A1C24]" aria-hidden="true" />
+                  </div>
+                  <h2 className="mt-3 font-serif text-xl font-bold text-[#1A1A1A] group-hover:text-[#7A1C24]">
+                    Share Your Vision for Kilifi 2027
+                  </h2>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#52525B]">
+                    Submit ward priorities on roads, water access, schools, and youth enterprises.
+                  </p>
                 </div>
-                <h2 className="mt-3 font-serif text-xl font-bold text-[#1A1A1A] group-hover:text-[#7A1C24]">
-                  Share Your Vision for Kilifi 2027
-                </h2>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#52525B]">
-                  Submit ward priorities on roads, water access, schools, and youth enterprises.
-                </p>
-              </div>
-              <span className="mt-6 inline-flex items-center text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24] underline decoration-[#D99B26] decoration-2 underline-offset-4">
-                Submit Ward Priority
-              </span>
-            </button>
+                <span className="mt-6 inline-block text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24] after:content-[''] after:block after:h-[1.5px] after:bg-[#7A1C24] after:scale-x-0 group-hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-300">
+                  Submit Ward Priority
+                </span>
+              </button>
+            </Reveal>
 
-            <button
-              type="button"
-              onClick={handleDownloadMediaKit}
-              className="group flex flex-col justify-between rounded-[20px] border border-[#E4E0D8] bg-white p-8 text-left shadow-xs transition-all duration-150 hover:border-[#7A1C24] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1C24]"
-            >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]">
-                    Press &amp; Journalists
-                  </span>
-                  <Download className="h-5 w-5 text-[#7A1C24]" aria-hidden="true" />
+            <Reveal delay={240} className="flex">
+              <button
+                type="button"
+                onClick={handleDownloadMediaKit}
+                className="group flex w-full flex-col justify-between rounded-[20px] border border-[#E4E0D8] bg-white p-8 text-left shadow-xs transition-all duration-150 hover:border-[#7A1C24] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1C24]"
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]">
+                      Press &amp; Journalists
+                    </span>
+                    <Download className="h-5 w-5 text-[#7A1C24]" aria-hidden="true" />
+                  </div>
+                  <h2 className="mt-3 font-serif text-xl font-bold text-[#1A1A1A] group-hover:text-[#7A1C24]">
+                    Download Press &amp; Media Kit
+                  </h2>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#52525B]">
+                    Instant download of verified biographical facts, public service record, and
+                    liaison contacts.
+                  </p>
                 </div>
-                <h2 className="mt-3 font-serif text-xl font-bold text-[#1A1A1A] group-hover:text-[#7A1C24]">
-                  Download Press &amp; Media Kit
-                </h2>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#52525B]">
-                  Instant download of verified biographical facts, public service record, and
-                  liaison contacts.
-                </p>
-              </div>
-              <span className="mt-6 inline-flex items-center text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24] underline decoration-[#D99B26] decoration-2 underline-offset-4">
-                {mediaKitDownloaded ? 'Media Kit Downloaded' : 'Download Kit (.TXT)'}
-              </span>
-            </button>
+                <span className="mt-6 inline-block text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24] after:content-[''] after:block after:h-[1.5px] after:bg-[#7A1C24] after:scale-x-0 group-hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-300">
+                  {mediaKitDownloaded ? 'Media Kit Downloaded' : 'Download Kit (.TXT)'}
+                </span>
+              </button>
+            </Reveal>
           </div>
 
           {/* Liaison Offices & Official Channels */}
           <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12">
-            {LIAISON_OFFICES.map((office) => (
-              <div
-                key={office.name}
-                className="flex flex-col justify-between rounded-[20px] border border-[#E4E0D8] bg-white p-8 lg:col-span-4"
-              >
-                <div>
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]">
-                    <MapPin className="h-4 w-4" aria-hidden="true" />
-                    <span>Constituent Office</span>
+            {LIAISON_OFFICES.map((office, idx) => (
+              <Reveal key={office.name} delay={idx * 120} className="flex lg:col-span-4">
+                <div className="group flex w-full flex-col justify-between rounded-[20px] border border-[#E4E0D8] bg-white p-7 shadow-xs transition-all hover:border-[#7A1C24]/60 hover:shadow-md">
+                  <div>
+                    <EditorialImage
+                      src={office.image.src}
+                      alt={office.image.alt}
+                      aspectClass="aspect-[16/9]"
+                      radiusClass="rounded-[12px]"
+                      objectPositionClass="object-[center_20%]"
+                      zoomOnHover
+                    />
+
+                    <div className="mt-5 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]">
+                      <MapPin className="h-4 w-4" aria-hidden="true" />
+                      <span>Constituent Office</span>
+                    </div>
+                    <h2 className="mt-2.5 font-serif text-xl font-bold text-[#1A1A1A]">
+                      {office.name}
+                    </h2>
+                    <p className="mt-1 text-xs font-medium text-[#52525B]">{office.region}</p>
+                    <p className="mt-3 text-sm text-[#1A1A1A]">{office.address}</p>
+                    <p className="mt-1 text-xs tabular-nums text-[#52525B]">{office.hours}</p>
+
+                    <ul className="mt-5 space-y-2 border-t border-[#E4E0D8] pt-5 text-xs text-[#52525B]">
+                      {office.services.map((srv) => (
+                        <li key={srv}>• {srv}</li>
+                      ))}
+                    </ul>
                   </div>
-                  <h2 className="mt-3 font-serif text-xl font-bold text-[#1A1A1A]">
-                    {office.name}
-                  </h2>
-                  <p className="mt-1 text-xs font-medium text-[#52525B]">{office.region}</p>
-                  <p className="mt-3 text-sm text-[#1A1A1A]">{office.address}</p>
-                  <p className="mt-1 text-xs tabular-nums text-[#52525B]">{office.hours}</p>
 
-                  <ul className="mt-5 space-y-2 border-t border-[#E4E0D8] pt-5 text-xs text-[#52525B]">
-                    {office.services.map((srv) => (
-                      <li key={srv}>• {srv}</li>
-                    ))}
-                  </ul>
+                  <p className="mt-5 text-[11px] font-medium text-[#7A1C24]">
+                    {office.contactNote}
+                  </p>
                 </div>
-
-                <p className="mt-5 text-[11px] font-medium text-[#7A1C24]">{office.contactNote}</p>
-              </div>
+              </Reveal>
             ))}
 
-            <div className="flex flex-col justify-between rounded-[20px] border border-[#E4E0D8] bg-white p-8 lg:col-span-4">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]">
-                  Official Channels
-                </p>
-                <h2 className="mt-3 font-serif text-xl font-bold text-[#1A1A1A]">
-                  Follow @HonJumwa
-                </h2>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#52525B]">
-                  Stay up to date with coastal rallies, ministerial briefings, and grassroots forums
-                  across verified public channels.
-                </p>
-              </div>
+            <Reveal delay={240} className="flex lg:col-span-4">
+              <div className="flex w-full flex-col justify-between rounded-[20px] border border-[#E4E0D8] bg-white p-8 shadow-xs">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]">
+                    Official Channels
+                  </p>
+                  <h2 className="mt-3 font-serif text-xl font-bold text-[#1A1A1A]">
+                    Follow @HonJumwa
+                  </h2>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#52525B]">
+                    Stay up to date with coastal rallies, ministerial briefings, and grassroots
+                    forums across verified public channels.
+                  </p>
+                </div>
 
-              <div className="mt-6 flex flex-col divide-y divide-[#E4E0D8] border-t border-[#E4E0D8]">
-                {[
-                  { label: 'X (Twitter) · @HonJumwa', href: 'https://x.com/search?q=Aisha%20Jumwa' },
-                  {
-                    label: 'Facebook · Hon. Aisha Jumwa',
-                    href: 'https://www.facebook.com/search/top?q=Aisha%20Jumwa',
-                  },
-                  {
-                    label: 'YouTube · Speeches & Briefings',
-                    href: 'https://www.youtube.com/results?search_query=Hon+Aisha+Jumwa',
-                  },
-                ].map((social) => (
-                  <a
-                    key={social.label}
-                    href={social.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-between py-3.5 text-sm font-medium text-[#1A1A1A] transition-colors hover:text-[#7A1C24]"
-                  >
-                    <span>{social.label}</span>
-                    <ExternalLink className="h-3.5 w-3.5 text-[#52525B]" aria-hidden="true" />
-                  </a>
-                ))}
+                <div className="mt-6 flex flex-col divide-y divide-[#E4E0D8] border-t border-[#E4E0D8]">
+                  {[
+                    {
+                      label: 'X (Twitter) · @HonJumwa',
+                      href: 'https://x.com/search?q=Aisha%20Jumwa',
+                    },
+                    {
+                      label: 'Facebook · Hon. Aisha Jumwa',
+                      href: 'https://www.facebook.com/search/top?q=Aisha%20Jumwa',
+                    },
+                    {
+                      label: 'YouTube · Speeches & Briefings',
+                      href: 'https://www.youtube.com/results?search_query=Hon+Aisha+Jumwa',
+                    },
+                  ].map((social) => (
+                    <a
+                      key={social.label}
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-between py-3.5 text-sm font-medium text-[#1A1A1A] transition-colors hover:text-[#7A1C24]"
+                    >
+                      <span>{social.label}</span>
+                      <ExternalLink className="h-3.5 w-3.5 text-[#52525B]" aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
               </div>
-            </div>
+            </Reveal>
           </div>
         </div>
       </div>

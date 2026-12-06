@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowUp, FolderTree } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { RepositoryModal } from './components/RepositoryModal';
-import { PageId, WorkPillarFilter } from './data/biographyData';
+import { BRAND_LOGO_PORTRAIT, PageId, WorkPillarFilter } from './data/biographyData';
 import { HomePage } from './pages/HomePage';
 import { BiographyPage } from './pages/BiographyPage';
 import { WorkImpactPage } from './pages/WorkImpactPage';
@@ -105,36 +105,55 @@ export function App() {
       <Navbar currentPage={currentPage} onNavigate={handleNavigate} />
 
       <main className="flex-1">
-        {currentPage === 'home' && <HomePage onNavigate={handleNavigate} />}
+        <div key={currentPage} className="animate-page-enter">
+          {currentPage === 'home' && <HomePage onNavigate={handleNavigate} />}
 
-        {currentPage === 'biography' && (
-          <BiographyPage
-            activeChapterId={activeChapterId}
-            onSelectChapter={setActiveChapterId}
-            onNavigate={handleNavigate}
-          />
-        )}
+          {currentPage === 'biography' && (
+            <BiographyPage
+              activeChapterId={activeChapterId}
+              onSelectChapter={setActiveChapterId}
+              onNavigate={handleNavigate}
+            />
+          )}
 
-        {currentPage === 'work' && (
-          <WorkImpactPage
-            pillarFilter={pillarFilter}
-            onSelectFilter={setPillarFilter}
-            onNavigate={handleNavigate}
-          />
-        )}
+          {currentPage === 'work' && (
+            <WorkImpactPage
+              pillarFilter={pillarFilter}
+              onSelectFilter={setPillarFilter}
+              onNavigate={handleNavigate}
+            />
+          )}
 
-        {currentPage === 'media' && <SpeechesPressPage onNavigate={handleNavigate} />}
+          {currentPage === 'media' && <SpeechesPressPage onNavigate={handleNavigate} />}
 
-        {currentPage === 'kilifi-hub' && <KilifiHubPage onNavigate={handleNavigate} />}
+          {currentPage === 'kilifi-hub' && <KilifiHubPage onNavigate={handleNavigate} />}
+        </div>
       </main>
 
       <footer className="bg-[#161618] text-[#FAF9F6]">
         <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
           <div className="grid grid-cols-1 gap-10 border-b border-white/15 pb-12 md:grid-cols-12">
             <div className="md:col-span-4">
-              <p className="font-serif text-sm font-semibold uppercase tracking-[0.14em] text-[#D99B26]">
-                THE OFFICE OF HON. AISHA JUMWA
-              </p>
+              <div className="flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border-2 border-[#D99B26]/85 bg-[#2A2A2E]"
+                >
+                  <img
+                    src={BRAND_LOGO_PORTRAIT.src}
+                    alt=""
+                    className="h-full w-full object-cover object-[32%_20%] scale-[1.7] origin-[50%_18%]"
+                  />
+                </span>
+                <div>
+                  <p className="font-serif text-sm font-semibold uppercase tracking-[0.14em] text-[#D99B26]">
+                    THE OFFICE OF HON. AISHA JUMWA
+                  </p>
+                  <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#FAF9F6]/55">
+                    KILIFI · REPUBLIC OF KENYA
+                  </p>
+                </div>
+              </div>
               <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#FAF9F6]/75">
                 Official public leadership platform celebrating citizen-first public service,
                 women’s economic empowerment, and inclusive development across Kilifi County and

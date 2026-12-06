@@ -10,6 +10,7 @@ import {
   WorkPillarFilter,
 } from '../data/biographyData';
 import { EditorialImage } from '../components/EditorialImage';
+import { Reveal } from '../components/Reveal';
 
 interface SpeechesPressPageProps {
   onNavigate: (
@@ -122,46 +123,49 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
           </div>
 
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-            {FEATURED_SPEECHES.map((speech) => (
-              <article
-                key={speech.id}
-                className="flex flex-col justify-between rounded-[20px] border border-[#E4E0D8] bg-white p-6 shadow-xs transition-all hover:border-[#7A1C24]/60 hover:shadow-md"
-              >
-                <div>
-                  <EditorialImage
-                    src={speech.image.src}
-                    alt={speech.image.alt}
-                    aspectClass="aspect-[4/3]"
-                    radiusClass="rounded-[14px]"
-                    objectPositionClass="object-[center_20%]"
-                  />
+            {FEATURED_SPEECHES.map((speech, idx) => (
+              <Reveal key={speech.id} delay={idx * 120} className="flex">
+                <article
+                  onClick={() => setActiveSpeech(speech)}
+                  className="group flex w-full cursor-pointer flex-col justify-between rounded-[20px] border border-[#E4E0D8] bg-white p-6 shadow-xs transition-all hover:border-[#7A1C24]/60 hover:shadow-md"
+                >
+                  <div>
+                    <EditorialImage
+                      src={speech.image.src}
+                      alt={speech.image.alt}
+                      aspectClass="aspect-[4/3]"
+                      radiusClass="rounded-[14px]"
+                      objectPositionClass="object-[center_20%]"
+                      zoomOnHover
+                    />
 
-                  <div className="mt-5 flex flex-wrap items-center gap-2 text-xs text-[#52525B]">
-                    <span className="font-semibold text-[#7A1C24]">{speech.topic}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="tabular-nums">{speech.date}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="tabular-nums">{speech.duration}</span>
+                    <div className="mt-5 flex flex-wrap items-center gap-2 text-xs text-[#52525B]">
+                      <span className="font-semibold text-[#7A1C24]">{speech.topic}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="tabular-nums">{speech.date}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="tabular-nums">{speech.duration}</span>
+                    </div>
+
+                    <h3 className="mt-2 font-serif text-xl font-bold leading-snug text-[#1A1A1A] transition-colors group-hover:text-[#7A1C24]">
+                      {speech.title}
+                    </h3>
+
+                    <p className="mt-2.5 text-sm leading-relaxed text-[#52525B]">
+                      {speech.summary}
+                    </p>
                   </div>
 
-                  <h3 className="mt-2 font-serif text-xl font-bold leading-snug text-[#1A1A1A]">
-                    {speech.title}
-                  </h3>
-
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#52525B]">{speech.summary}</p>
-                </div>
-
-                <div className="mt-6 border-t border-[#E4E0D8] pt-4">
-                  <button
-                    type="button"
-                    onClick={() => setActiveSpeech(speech)}
-                    className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24] transition-colors hover:text-[#1A1A1A]"
-                  >
-                    <Mic2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Read Remarks &amp; Takeaways</span>
-                  </button>
-                </div>
-              </article>
+                  <div className="mt-6 border-t border-[#E4E0D8] pt-4">
+                    <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24] transition-colors group-hover:text-[#1A1A1A]">
+                      <Mic2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span className="inline-block after:content-[''] after:block after:h-[1.5px] after:bg-[#7A1C24] after:scale-x-0 group-hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-300">
+                        Read Remarks &amp; Takeaways
+                      </span>
+                    </span>
+                  </div>
+                </article>
+              </Reveal>
             ))}
           </div>
         </section>
@@ -245,52 +249,75 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
               </button>
             </div>
           ) : (
-            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {filteredArticles.map((article) => (
-                <article
-                  key={article.id}
-                  className="group flex flex-col justify-between rounded-[20px] border border-[#E4E0D8] bg-white p-6 shadow-xs transition-all hover:border-[#7A1C24] hover:shadow-md"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#52525B]">
-                      <span className="font-semibold text-[#7A1C24]">{article.publication}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="tabular-nums">{article.date}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{sectorDisplayLabel(article.sector)}</span>
+            <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+              {filteredArticles.map((article, idx) => (
+                <Reveal key={article.id} delay={(idx % 3) * 120} className="flex">
+                  <article className="group flex w-full flex-col justify-between rounded-[20px] border border-[#E4E0D8] bg-white p-6 shadow-xs transition-all hover:border-[#7A1C24] hover:shadow-md">
+                    <div>
+                      <div
+                        className="cursor-pointer"
+                        onClick={() => setActiveArticle(article)}
+                      >
+                        <EditorialImage
+                          src={article.image.src}
+                          alt={article.image.alt}
+                          aspectClass="aspect-[16/10]"
+                          radiusClass="rounded-[12px]"
+                          objectPositionClass="object-[center_20%]"
+                          zoomOnHover
+                        />
+                      </div>
+
+                      <div className="mt-5 flex flex-wrap items-center gap-2 text-xs text-[#52525B]">
+                        <span className="font-semibold text-[#7A1C24]">
+                          {article.publication}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className="tabular-nums">{article.date}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{sectorDisplayLabel(article.sector)}</span>
+                      </div>
+
+                      <h3
+                        onClick={() => setActiveArticle(article)}
+                        className="mt-2.5 cursor-pointer font-serif text-xl font-bold leading-snug text-[#1A1A1A] transition-colors group-hover:text-[#7A1C24]"
+                      >
+                        {article.headline}
+                      </h3>
+
+                      <p className="mt-2.5 text-sm leading-relaxed text-[#52525B]">
+                        {article.summary}
+                      </p>
                     </div>
 
-                    <h3 className="mt-3 font-serif text-xl font-bold leading-snug text-[#1A1A1A] transition-colors group-hover:text-[#7A1C24]">
-                      {article.headline}
-                    </h3>
+                    <div className="mt-6 flex items-center justify-between border-t border-[#E4E0D8] pt-4">
+                      <button
+                        type="button"
+                        onClick={() => setActiveArticle(article)}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.1em] text-[#7A1C24] transition-colors hover:text-[#1A1A1A]"
+                      >
+                        <span className="inline-block after:content-[''] after:block after:h-[1.5px] after:bg-[#7A1C24] after:scale-x-0 group-hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-300">
+                          Read Full Article
+                        </span>
+                        <ArrowRight
+                          className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                      </button>
 
-                    <p className="mt-2.5 text-sm leading-relaxed text-[#52525B]">
-                      {article.summary}
-                    </p>
-                  </div>
-
-                  <div className="mt-6 flex items-center justify-between border-t border-[#E4E0D8] pt-4">
-                    <button
-                      type="button"
-                      onClick={() => setActiveArticle(article)}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.1em] text-[#7A1C24] transition-colors hover:text-[#1A1A1A]"
-                    >
-                      <span>Read Full Article</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-
-                    <a
-                      href={article.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Open original ${article.publication} source`}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[#52525B] hover:text-[#7A1C24]"
-                    >
-                      <span>Source</span>
-                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                    </a>
-                  </div>
-                </article>
+                      <a
+                        href={article.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Open original ${article.publication} source`}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#52525B] hover:text-[#7A1C24]"
+                      >
+                        <span>Source</span>
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    </div>
+                  </article>
+                </Reveal>
               ))}
             </div>
           )}

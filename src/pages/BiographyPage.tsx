@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react';
 import { BIOGRAPHY_CHAPTERS, PageId, WorkPillarFilter } from '../data/biographyData';
 import { EditorialImage } from '../components/EditorialImage';
+import { ParallaxFrame, Reveal } from '../components/Reveal';
 
 interface BiographyPageProps {
   activeChapterId: string;
@@ -15,6 +16,9 @@ interface BiographyPageProps {
     }
   ) => void;
 }
+
+const ANIMATED_UNDERLINE =
+  "inline-block after:content-[''] after:block after:h-[1.5px] after:bg-[#7A1C24] after:scale-x-0 hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-300";
 
 export function BiographyPage({
   activeChapterId,
@@ -46,7 +50,10 @@ export function BiographyPage({
     <div className="bg-[#FAF9F6] py-14 sm:py-20">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-xs font-medium text-[#52525B]">
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-8 flex items-center gap-2 text-xs font-medium text-[#52525B]"
+        >
           <button
             type="button"
             onClick={() => onNavigate('home')}
@@ -104,58 +111,63 @@ export function BiographyPage({
         {/* Balanced 2-Column Editorial Spread */}
         <article
           key={activeChapter.id}
-          className="mt-12 grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-14"
+          className="animate-page-enter mt-12 grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-14"
         >
-          {/* Left Column: Real Photography & Centered Pull-Quote */}
+          {/* Left Column: Parallax Chapter Photography & Centered Pull-Quote */}
           <div className="space-y-8 lg:col-span-5">
             {currentPhotoBlock?.photo && (
-              <div>
-                <EditorialImage
-                  src={currentPhotoBlock.photo.src}
-                  alt={currentPhotoBlock.photo.alt}
-                  caption={currentPhotoBlock.photo.caption}
-                  aspectClass="aspect-[4/3]"
-                  radiusClass="rounded-[16px]"
-                  objectPositionClass="object-[center_20%]"
-                />
+              <ParallaxFrame range={16}>
+                <div className="group">
+                  <EditorialImage
+                    src={currentPhotoBlock.photo.src}
+                    alt={currentPhotoBlock.photo.alt}
+                    caption={currentPhotoBlock.photo.caption}
+                    aspectClass="aspect-[4/3]"
+                    radiusClass="rounded-[16px]"
+                    objectPositionClass="object-[center_20%]"
+                    zoomOnHover
+                  />
 
-                {photos.length > 1 && (
-                  <div className="mt-4 flex flex-wrap items-center gap-2">
-                    {photos.map((_p, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => setPhotoIdx(idx)}
-                        className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                          idx === photoIdx
-                            ? 'bg-[#1A1A1A] text-white'
-                            : 'border border-[#E4E0D8] bg-white text-[#52525B] hover:border-[#7A1C24] hover:text-[#7A1C24]'
-                        }`}
-                      >
-                        Photo {idx + 1} of {photos.length}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+                  {photos.length > 1 && (
+                    <div className="mt-4 flex flex-wrap items-center gap-2">
+                      {photos.map((_p, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => setPhotoIdx(idx)}
+                          className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                            idx === photoIdx
+                              ? 'bg-[#1A1A1A] text-white'
+                              : 'border border-[#E4E0D8] bg-white text-[#52525B] hover:border-[#7A1C24] hover:text-[#7A1C24]'
+                          }`}
+                        >
+                          Photo {idx + 1} of {photos.length}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </ParallaxFrame>
             )}
 
             {pullQuote?.text && (
-              <blockquote className="border-y border-[#E4E0D8] py-8 text-center">
-                <p className="font-serif text-xl italic leading-[1.5] text-[#7A1C24] sm:text-2xl">
-                  “{pullQuote.text}”
-                </p>
-                {pullQuote.attribution && (
-                  <footer className="mt-4 font-sans text-xs font-semibold uppercase tracking-[0.14em] text-[#52525B]">
-                    {pullQuote.attribution}
-                  </footer>
-                )}
-              </blockquote>
+              <Reveal delay={120}>
+                <blockquote className="border-y border-[#E4E0D8] py-8 text-center">
+                  <p className="font-serif text-xl italic leading-[1.5] text-[#7A1C24] sm:text-2xl">
+                    “{pullQuote.text}”
+                  </p>
+                  {pullQuote.attribution && (
+                    <footer className="mt-4 font-sans text-xs font-semibold uppercase tracking-[0.14em] text-[#52525B]">
+                      {pullQuote.attribution}
+                    </footer>
+                  )}
+                </blockquote>
+              </Reveal>
             )}
           </div>
 
           {/* Right Column: Drop-Cap Narrative Story */}
-          <div className="lg:col-span-7">
+          <Reveal delay={80} className="lg:col-span-7">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
               {activeChapter.kicker}
             </p>
@@ -184,7 +196,7 @@ export function BiographyPage({
                   className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#52525B] transition-colors hover:text-[#7A1C24]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{prevChapter.tabLabel}</span>
+                  <span className={ANIMATED_UNDERLINE}>{prevChapter.tabLabel}</span>
                 </button>
               ) : (
                 <span />
@@ -196,7 +208,7 @@ export function BiographyPage({
                   onClick={() => onSelectChapter(nextChapter.id)}
                   className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#7A1C24] transition-colors hover:text-[#1A1A1A]"
                 >
-                  <span>Next: {nextChapter.tabLabel}</span>
+                  <span className={ANIMATED_UNDERLINE}>Next: {nextChapter.tabLabel}</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               ) : (
@@ -205,12 +217,12 @@ export function BiographyPage({
                   onClick={() => onNavigate('work', { pillarFilter: 'all' })}
                   className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#7A1C24] transition-colors hover:text-[#1A1A1A]"
                 >
-                  <span>Explore Our Work &amp; Impact</span>
+                  <span className={ANIMATED_UNDERLINE}>Explore Our Work &amp; Impact</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               )}
             </div>
-          </div>
+          </Reveal>
         </article>
       </div>
     </div>

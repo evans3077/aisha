@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
 import {
+  BRAND_LOGO_PORTRAIT,
   POLICY_DELIVERY_DETAILS,
   PageId,
   WorkPillarFilter,
@@ -21,6 +22,40 @@ interface NavbarProps {
 export function Navbar({ currentPage, onNavigate }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [workMenuOpen, setWorkMenuOpen] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  useEffect(() => {
+    let rafId = 0;
+
+    const computeProgress = () => {
+      rafId = 0;
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      if (docHeight <= 0) {
+        setScrollProgress(0);
+        return;
+      }
+      const next = Math.max(0, Math.min(1, window.scrollY / docHeight));
+      setScrollProgress(next);
+    };
+
+    const handleScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(computeProgress);
+      }
+    };
+
+    computeProgress();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
+  }, [currentPage]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -57,17 +92,21 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
     <>
       <header className="sticky top-0 z-40 border-b border-[#E4E0D8] bg-[#FAF9F6]/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 lg:gap-6 px-4 py-3 sm:px-6 lg:px-8">
-          {/* Left: Brand Wordmark with Serif Monogram */}
+          {/* Left: Brand Wordmark with Circular Portrait Crest */}
           <button
             type="button"
             onClick={() => handleNav('home')}
-            className="flex items-center gap-2.5 lg:gap-3 text-left shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7A1C24]"
+            className="group flex items-center gap-2.5 lg:gap-3 text-left shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7A1C24]"
           >
             <span
               aria-hidden="true"
-              className="flex h-9 w-9 lg:h-10 lg:w-10 items-center justify-center rounded-full border border-[#D99B26]/70 bg-[#7A1C24] font-serif text-xs lg:text-sm font-bold tracking-wider text-white shadow-xs"
+              className="relative h-9 w-9 lg:h-10 lg:w-10 shrink-0 overflow-hidden rounded-full border-2 border-[#D99B26] bg-[#F3EFEA] shadow-xs ring-1 ring-[#7A1C24]/15 transition-transform duration-300 group-hover:scale-105"
             >
-              AJ
+              <img
+                src={BRAND_LOGO_PORTRAIT.src}
+                alt=""
+                className="h-full w-full object-cover object-[32%_20%] scale-[1.7] origin-[50%_18%]"
+              />
             </span>
             <span className="flex flex-col leading-none">
               <span className="font-serif text-[12px] lg:text-[15px] font-bold uppercase tracking-[0.1em] lg:tracking-[0.12em] text-[#1A1A1A] whitespace-nowrap">
@@ -229,6 +268,15 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
             </button>
           </div>
         </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[#E4E0D8]/40"
+        >
+          <div
+            style={{ transform: `scaleX(${scrollProgress})` }}
+            className="h-full w-full origin-left bg-[#D99B26] transition-transform duration-75"
+          />
+        </div>
       </header>
 
       {/* Mobile Slide-Over Drawer (Closed by Default) */}
@@ -246,9 +294,21 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
           >
             <div className="overflow-y-auto">
               <div className="flex items-center justify-between border-b border-[#E4E0D8] pb-4">
-                <span className="font-serif text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
-                  The Office of Hon. Aisha Jumwa
-                </span>
+                <div className="flex items-center gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border border-[#D99B26] bg-[#F3EFEA]"
+                  >
+                    <img
+                      src={BRAND_LOGO_PORTRAIT.src}
+                      alt=""
+                      className="h-full w-full object-cover object-[32%_20%] scale-[1.7] origin-[50%_18%]"
+                    />
+                  </span>
+                  <span className="font-serif text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
+                    Hon. Aisha Jumwa
+                  </span>
+                </div>
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}

@@ -97,6 +97,7 @@ export interface LiaisonOffice {
   region: string;
   address: string;
   hours: string;
+  image: EditorialPhoto;
   services: string[];
   contactNote: string;
 }
@@ -111,6 +112,11 @@ export const HERO_PORTRAIT: EditorialPhoto = {
   alt: 'Official ministerial portrait of Hon. Aisha Jumwa Karisa Katana at her desk flanked by the Kenyan flag',
   caption: 'Hon. Aisha Jumwa Karisa Katana at her ministerial office in Nairobi, 2023.',
   assetFilename: 'aisha-jumwa-official-cabinet-portrait.jpg',
+};
+
+export const BRAND_LOGO_PORTRAIT = {
+  src: officialPortraitImg,
+  alt: 'Hon. Aisha Jumwa official portrait crest',
 };
 
 export const LEADERSHIP_NUMBERS = [
@@ -565,6 +571,12 @@ export const LIAISON_OFFICES: LiaisonOffice[] = [
     region: 'Malindi Town · Civic Road Corridor',
     address: 'P.O. Box 420–80200, Malindi, Kilifi County',
     hours: 'Mon – Fri · 8:00 AM – 5:00 PM',
+    image: {
+      src: coastalCommunityImg,
+      alt: 'Hon. Aisha Jumwa engaging Malindi residents during a constituent outreach forum',
+      caption: 'Malindi Town & Five-Ward Constituent Desk',
+      assetFilename: 'aisha-jumwa-coastal-community-forum.jpg',
+    },
     services: [
       'Student Bursary & Education Desk',
       'Women Chama & Tuinuke Loan Clinic',
@@ -577,6 +589,12 @@ export const LIAISON_OFFICES: LiaisonOffice[] = [
     region: 'Kilifi Town · Mombasa–Malindi Highway',
     address: 'P.O. Box 118–80108, Kilifi Town, Kilifi County',
     hours: 'Mon – Fri · 8:00 AM – 5:00 PM · Sat 9:00 AM – 1:00 PM',
+    image: {
+      src: coastalRallyImg,
+      alt: 'Hon. Aisha Jumwa addressing Kilifi County residents and grassroots leaders',
+      caption: 'Kilifi County Seven Sub-County Hub',
+      assetFilename: 'aisha-jumwa-coastal-rally-address.png',
+    },
     services: [
       'Huduma Mashinani Outreach Coordination',
       'Youth TVET & Affirmative Action Support',

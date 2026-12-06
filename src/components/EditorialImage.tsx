@@ -10,6 +10,7 @@ interface EditorialImageProps {
   objectPositionClass?: string;
   priority?: boolean;
   captionAlign?: 'left' | 'center';
+  zoomOnHover?: boolean;
 }
 
 export function EditorialImage({
@@ -21,6 +22,7 @@ export function EditorialImage({
   objectPositionClass = 'object-[center_20%]',
   priority = false,
   captionAlign = 'left',
+  zoomOnHover = false,
 }: EditorialImageProps) {
   const [hasError, setHasError] = useState(false);
 
@@ -36,7 +38,11 @@ export function EditorialImage({
             referrerPolicy="no-referrer"
             loading={priority ? 'eager' : 'lazy'}
             onError={() => setHasError(true)}
-            className={`h-full w-full object-cover ${objectPositionClass}`}
+            className={`h-full w-full object-cover ${objectPositionClass} ${
+              zoomOnHover
+                ? 'transition-transform duration-700 ease-out group-hover:scale-[1.04]'
+                : ''
+            }`}
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#F3EFEA] to-[#E4E0D8] p-6 text-center text-[#52525B]">
