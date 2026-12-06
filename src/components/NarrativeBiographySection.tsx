@@ -1,90 +1,187 @@
+import { useState, useEffect } from 'react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { BIOGRAPHY_CHAPTERS } from '../data/biographyData';
 import { EditorialImage } from './EditorialImage';
 
-export function NarrativeBiographySection() {
+interface NarrativeBiographySectionProps {
+  activeChapterId: string;
+  onSelectChapter: (chapterId: string) => void;
+}
+
+export function NarrativeBiographySection({
+  activeChapterId,
+  onSelectChapter,
+}: NarrativeBiographySectionProps) {
+  const activeIndex = Math.max(
+    0,
+    BIOGRAPHY_CHAPTERS.findIndex((c) => c.id === activeChapterId)
+  );
+  const activeChapter = BIOGRAPHY_CHAPTERS[activeIndex] ?? BIOGRAPHY_CHAPTERS[0];
+
+  const photos = activeChapter.blocks.filter((b) => b.type === 'photo' && b.photo);
+  const pullQuote = activeChapter.blocks.find((b) => b.type === 'pullquote');
+  const paragraphs = activeChapter.blocks.filter((b) => b.type === 'paragraph' && b.text);
+
+  const [photoIdx, setPhotoIdx] = useState(0);
+
+  useEffect(() => {
+    setPhotoIdx(0);
+  }, [activeChapter.id]);
+
+  const currentPhotoBlock = photos[photoIdx] ?? photos[0];
+  const prevChapter = activeIndex > 0 ? BIOGRAPHY_CHAPTERS[activeIndex - 1] : null;
+  const nextChapter =
+    activeIndex < BIOGRAPHY_CHAPTERS.length - 1 ? BIOGRAPHY_CHAPTERS[activeIndex + 1] : null;
+
   return (
-    <section id="biography" className="bg-[#FAF9F6] py-16 sm:py-24">
-      <div className="mx-auto max-w-[1040px] px-5 sm:px-8">
-        <div className="mx-auto max-w-[760px] border-b border-[#E4E0D8] pb-8 text-center sm:text-left">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
-            The Biography
-          </p>
-          <p className="mt-3 font-serif text-xl italic leading-relaxed text-[#52525B]">
-            A coastal story of perseverance, democratic service, and tireless advocacy for women,
-            families, and Kilifi County.
+    <section id="biography" className="bg-[#FAF9F6] py-24">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        {/* Section Header */}
+        <div className="flex flex-col justify-between gap-6 border-b border-[#E4E0D8] pb-8 md:flex-row md:items-end">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
+              Biographical Story
+            </p>
+            <h2 className="mt-2 font-serif text-[32px] font-bold leading-[1.18] tracking-tight text-[#1A1A1A] text-balance sm:text-[40px]">
+              The Journey from Takaungu to National Cabinet
+            </h2>
+          </div>
+          <p className="max-w-md text-[15px] leading-relaxed text-[#52525B]">
+            Explore four defining chapters of personal perseverance, coastal service, ministerial
+            modernization, and regional empowerment.
           </p>
         </div>
 
-        <div className="mt-14 space-y-20 sm:space-y-24">
-          {BIOGRAPHY_CHAPTERS.map((chapter, chapterIdx) => (
-            <article
-              key={chapter.id}
-              id={chapter.id}
-              className={chapterIdx > 0 ? 'border-t border-[#E4E0D8] pt-16 sm:pt-20' : ''}
-            >
-              <div className="mx-auto max-w-[760px]">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
-                  {chapter.kicker}
-                </p>
-                <h2 className="mt-3 font-serif text-[32px] font-bold leading-[1.18] tracking-tight text-[#1A1A1A] text-balance sm:text-[40px]">
-                  {chapter.title}
-                </h2>
-              </div>
+        {/* 4 Interactive Chapter Tabs */}
+        <div
+          role="tablist"
+          aria-label="Biography chapters"
+          className="mt-8 flex flex-wrap items-center gap-2.5 border-b border-[#E4E0D8] pb-6"
+        >
+          {BIOGRAPHY_CHAPTERS.map((chapter) => {
+            const isSelected = chapter.id === activeChapter.id;
+            return (
+              <button
+                key={chapter.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => onSelectChapter(chapter.id)}
+                className={`rounded-full px-5 py-2.5 text-xs font-semibold transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1C24] ${
+                  isSelected
+                    ? 'bg-[#7A1C24] text-white shadow-xs ring-1 ring-[#D99B26]/60'
+                    : 'border border-[#E4E0D8] bg-white text-[#1A1A1A] hover:border-[#7A1C24] hover:text-[#7A1C24]'
+                }`}
+              >
+                {chapter.tabLabel}
+              </button>
+            );
+          })}
+        </div>
 
-              <div className="mt-8 space-y-7">
-                {chapter.blocks.map((block, blockIdx) => {
-                  if (block.type === 'paragraph' && block.text) {
-                    return (
-                      <p
-                        key={blockIdx}
-                        className={`mx-auto max-w-[68ch] text-[17px] leading-[1.75] text-[#1A1A1A] sm:text-[18px] ${
-                          block.dropCap ? 'editorial-dropcap' : ''
+        {/* Balanced 2-Column Editorial Spread */}
+        <article
+          key={activeChapter.id}
+          className="mt-12 grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-14"
+        >
+          {/* Left Column: Featured Chapter Photo + Photo Switcher (if multiple) + Pull-Quote */}
+          <div className="space-y-8 lg:col-span-5">
+            {currentPhotoBlock?.photo && (
+              <div>
+                <EditorialImage
+                  src={currentPhotoBlock.photo.src}
+                  alt={currentPhotoBlock.photo.alt}
+                  caption={currentPhotoBlock.photo.caption}
+                  aspectClass="aspect-[4/3]"
+                  radiusClass="rounded-[16px]"
+                  objectPositionClass="object-[center_20%]"
+                />
+
+                {photos.length > 1 && (
+                  <div className="mt-4 flex items-center gap-2">
+                    {photos.map((_p, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setPhotoIdx(idx)}
+                        className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                          idx === photoIdx
+                            ? 'bg-[#1A1A1A] text-white'
+                            : 'border border-[#E4E0D8] bg-white text-[#52525B] hover:border-[#7A1C24] hover:text-[#7A1C24]'
                         }`}
                       >
-                        {block.text}
-                      </p>
-                    );
-                  }
-
-                  if (block.type === 'photo' && block.photo) {
-                    return (
-                      <div key={blockIdx} className="mx-auto my-10 max-w-[960px] sm:my-14">
-                        <EditorialImage
-                          src={block.photo.src}
-                          alt={block.photo.alt}
-                          caption={block.photo.caption}
-                          aspectClass="aspect-[4/3] md:aspect-[16/10]"
-                          radiusClass="rounded-[16px]"
-                          objectPositionClass="object-[center_20%]"
-                        />
-                      </div>
-                    );
-                  }
-
-                  if (block.type === 'pullquote' && block.text) {
-                    return (
-                      <blockquote
-                        key={blockIdx}
-                        className="mx-auto my-12 max-w-[820px] border-y border-[#E4E0D8] py-9 text-center sm:my-14"
-                      >
-                        <p className="font-serif text-2xl italic leading-[1.45] text-[#7A1C24] sm:text-3xl">
-                          “{block.text}”
-                        </p>
-                        {block.attribution && (
-                          <footer className="mt-4 font-sans text-xs font-semibold uppercase tracking-[0.14em] text-[#52525B]">
-                            {block.attribution}
-                          </footer>
-                        )}
-                      </blockquote>
-                    );
-                  }
-
-                  return null;
-                })}
+                        Photo {idx + 1} of {photos.length}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
-            </article>
-          ))}
-        </div>
+            )}
+
+            {pullQuote?.text && (
+              <blockquote className="border-y border-[#E4E0D8] py-7">
+                <p className="font-serif text-xl italic leading-[1.5] text-[#7A1C24] sm:text-2xl">
+                  “{pullQuote.text}”
+                </p>
+                {pullQuote.attribution && (
+                  <footer className="mt-4 font-sans text-xs font-semibold uppercase tracking-[0.14em] text-[#52525B]">
+                    {pullQuote.attribution}
+                  </footer>
+                )}
+              </blockquote>
+            )}
+          </div>
+
+          {/* Right Column: Drop-Cap Narrative Story */}
+          <div className="lg:col-span-7">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
+              {activeChapter.kicker}
+            </p>
+            <h3 className="mt-3 font-serif text-[30px] font-bold leading-[1.18] tracking-tight text-[#1A1A1A] text-balance sm:text-[38px]">
+              {activeChapter.title}
+            </h3>
+
+            <div className="mt-7 space-y-6">
+              {paragraphs.map((block, idx) => (
+                <p
+                  key={idx}
+                  className={`max-w-[65ch] text-[17px] leading-[1.78] text-[#1A1A1A] sm:text-[18px] ${
+                    block.dropCap ? 'editorial-dropcap' : ''
+                  }`}
+                >
+                  {block.text}
+                </p>
+              ))}
+            </div>
+
+            {/* Chapter Stepper */}
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#E4E0D8] pt-6">
+              {prevChapter ? (
+                <button
+                  type="button"
+                  onClick={() => onSelectChapter(prevChapter.id)}
+                  className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#52525B] transition-colors hover:text-[#7A1C24]"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{prevChapter.tabLabel}</span>
+                </button>
+              ) : (
+                <span />
+              )}
+
+              {nextChapter && (
+                <button
+                  type="button"
+                  onClick={() => onSelectChapter(nextChapter.id)}
+                  className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#7A1C24] transition-colors hover:text-[#1A1A1A]"
+                >
+                  <span>Next: {nextChapter.tabLabel}</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </div>
+        </article>
       </div>
     </section>
   );

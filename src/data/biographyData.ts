@@ -59,6 +59,7 @@ export interface NarrativeBlock {
 
 export interface BiographyChapter {
   id: string;
+  tabLabel: string;
   kicker: string;
   title: string;
   blocks: NarrativeBlock[];
@@ -112,31 +113,11 @@ export const HERO_PORTRAIT: EditorialPhoto = {
   assetFilename: 'aisha-jumwa-official-cabinet-portrait.jpg',
 };
 
-export const HERO_MISSION_STATEMENT =
-  '“From the coastal villages of Takaungu to Kenya’s national Cabinet, public service has always meant opening doors of dignity, education, and opportunity for every family in Kilifi and across the Republic.”';
-
-export const PERSONA_PILLS: PersonaPill[] = [
-  {
-    id: 'reformer',
-    label: 'PUBLIC SERVICE REFORMER',
-    targetPillarId: 'pillar-public-service',
-    targetChapterId: 'chapter-public-service',
-    tagline: '100-Day Huduma Kenya 7 AM–7 PM schedule, Huduma Mashinani rural clinics & GHRIS digitization',
-  },
-  {
-    id: 'legislator',
-    label: 'LEGISLATOR & COASTAL LEADER',
-    targetPillarId: 'pillar-kilifi-development',
-    targetChapterId: 'chapter-kilifi-mandate',
-    tagline: 'Inaugural Kilifi Woman Rep, Malindi MP, PSC Commissioner & regional road stewardship',
-  },
-  {
-    id: 'champion',
-    label: 'WOMEN & YOUTH CHAMPION',
-    targetPillarId: 'pillar-women-youth',
-    targetChapterId: 'chapter-women-empowerment',
-    tagline: 'Women Enterprise Fund Tuinuke Loans, NGAAF grants & IGAD Women, Peace and Security',
-  },
+export const LEADERSHIP_NUMBERS = [
+  { figure: '29+ Years', label: 'Grassroots to Cabinet Public Service' },
+  { figure: '87,288', label: 'Historic Kilifi Woman Rep Mandate' },
+  { figure: '7 AM – 7 PM', label: 'Huduma Kenya Citizen Service Extension' },
+  { figure: '5 Wards', label: 'Malindi NG-CDF Schools, Labs & Bursaries' },
 ];
 
 export const WORK_PILLARS: WorkPillar[] = [
@@ -145,13 +126,12 @@ export const WORK_PILLARS: WorkPillar[] = [
     personaId: 'reformer',
     category: 'Public Service Modernization',
     timeframe: '2022 – 2025',
-    title: 'Citizen-First Civil Service & Huduma Kenya Reforms',
+    title: 'Huduma Kenya & Civil Service Reform',
     summary:
-      'Extended Huduma Centre service hours from 7:00 AM to 7:00 PM within 100 days, deployed Huduma Mashinani mobile clinics in Malindi and Gongoni, and modernized government payrolls through GHRIS and SPAS.',
+      'Extended Huduma Centre operating hours to 7:00 AM–7:00 PM within 100 days and launched Huduma Mashinani clinics in Malindi and Gongoni. Accelerated GHRIS and SPAS digitization to deliver faster, citizen-first administration.',
     metrics: [
       { label: 'Extended Hours', value: '7 AM – 7 PM' },
-      { label: 'Rural Clinics', value: 'Huduma Mashinani' },
-      { label: 'Core Systems', value: 'GHRIS · SPAS' },
+      { label: 'Outreach Clinics', value: 'Huduma Mashinani' },
     ],
     image: {
       src: cabinetVettingImg,
@@ -166,13 +146,12 @@ export const WORK_PILLARS: WorkPillar[] = [
     personaId: 'legislator',
     category: 'Kilifi & Malindi Development',
     timeframe: '1997 – 2026',
-    title: 'Grassroots Schools, Bursaries, Water & Road Connectivity',
+    title: 'Schools, Bursaries & Coastal Roads',
     summary:
-      'Delivered multi-million-shilling Malindi NG-CDF school bursaries, classrooms, and science labs across five wards, expanded REREC school electrification, and championed coastal trunk roads as Kenya Roads Board Chair.',
+      'Channeled multi-million-shilling Malindi NG-CDF bursaries, classrooms, and science labs across all five wards alongside REREC school electrification. Later championed critical coastal feeder road upgrades as Kenya Roads Board Chair.',
     metrics: [
       { label: '2013 Mandate', value: '87,288 Votes' },
       { label: '2017 Malindi MP', value: '52.31% Share' },
-      { label: 'NG-CDF Scope', value: '5 Wards Covered' },
     ],
     image: {
       src: coastalCommunityImg,
@@ -187,12 +166,11 @@ export const WORK_PILLARS: WorkPillar[] = [
     personaId: 'champion',
     category: 'Women & Youth Empowerment',
     timeframe: '2013 – 2024',
-    title: 'Tuinuke Enterprise Capital, Gender Equity & IGAD Diplomacy',
+    title: 'Tuinuke Capital & Gender Equity',
     summary:
-      'Scaled collateral-free Women Enterprise Fund (*222#) Tuinuke Loans and NGAAF grants for chamas, gazetted the Two-Thirds Gender Multi-Sectoral Working Group, and led Kenya at the IGAD Women, Peace & Security summit.',
+      'Expanded collateral-free Women Enterprise Fund (*222#) Tuinuke Loans and NGAAF value-addition grants for chamas nationwide. Gazetted the Two-Thirds Gender Working Group and represented Kenya on the IGAD Women, Peace & Security plan.',
     metrics: [
       { label: 'Digital Credit', value: 'Tuinuke *222#' },
-      { label: 'Gender Parity', value: 'MSWG 2023' },
       { label: 'Regional Pact', value: 'IGAD Nov 2023' },
     ],
     image: {
@@ -208,6 +186,7 @@ export const WORK_PILLARS: WorkPillar[] = [
 export const BIOGRAPHY_CHAPTERS: BiographyChapter[] = [
   {
     id: 'chapter-takaungu-roots',
+    tabLabel: 'I. Takaungu Roots & Resilience',
     kicker: 'Chapter I · Takaungu Origins & Resilience',
     title: 'Rooted in Takaungu, Forged by Maternal Devotion and Resilience',
     blocks: [
@@ -230,6 +209,11 @@ export const BIOGRAPHY_CHAPTERS: BiographyChapter[] = [
         },
       },
       {
+        type: 'pullquote',
+        text: 'An early setback is never the final word on a coastal daughter’s destiny—perseverance, education, and service can carry any family from Takaungu to the national table.',
+        attribution: 'Kilifi Youth & Education Mentorship Address',
+      },
+      {
         type: 'paragraph',
         text: 'That same commitment to lifelong learning followed her into national office. While serving Kilifi residents, Jumwa earned a Certificate in County Governance (2012) and an Executive Diploma in Governance (2015) from Jomo Kenyatta University of Agriculture and Technology (JKUAT), before graduating with a Bachelor’s degree in Leadership and Management from International Leadership University (ILU) and pursuing legal studies (LLB) at Africa Nazarene University.',
       },
@@ -237,6 +221,7 @@ export const BIOGRAPHY_CHAPTERS: BiographyChapter[] = [
   },
   {
     id: 'chapter-kilifi-mandate',
+    tabLabel: 'II. Kilifi & Parliamentary Mandate',
     kicker: 'Chapter II · Grassroots & Parliamentary Leadership',
     title: 'Fighting for the People of Kilifi is Nothing New for Aisha Jumwa',
     blocks: [
@@ -288,6 +273,7 @@ export const BIOGRAPHY_CHAPTERS: BiographyChapter[] = [
   },
   {
     id: 'chapter-public-service',
+    tabLabel: 'III. Cabinet & Huduma Reform',
     kicker: 'Chapter III · National Cabinet & Huduma Modernization',
     title: 'Reimagining Public Service Around the Working Citizen',
     blocks: [
@@ -310,6 +296,11 @@ export const BIOGRAPHY_CHAPTERS: BiographyChapter[] = [
         text: 'Within her first 100 days, she introduced extended 7:00 AM to 7:00 PM operating hours at high-volume Huduma Centres—allowing traders, teachers, and daily wage earners to obtain national IDs, birth certificates, and business registrations outside traditional office hours. Simultaneously, she launched Huduma Mashinani mobile outreach clinics in Malindi, Gongoni, and remote sub-counties.',
       },
       {
+        type: 'pullquote',
+        text: 'A working citizen in Kilifi should never lose a day’s livelihood just to access essential public documents—government must meet wananchi where they live and work.',
+        attribution: '100-Day Huduma Kenya & Mashinani Launch · 2023',
+      },
+      {
         type: 'paragraph',
         text: 'Inside the civil service, her ministry accelerated human-resource digitization across the Government Human Resource Information System (GHRIS), integrated e-payroll verification, and reinforced Staff Performance Appraisal System (SPAS) benchmarks—alongside close coordination with National Government Administration Officers across every county.',
       },
@@ -330,6 +321,7 @@ export const BIOGRAPHY_CHAPTERS: BiographyChapter[] = [
   },
   {
     id: 'chapter-women-empowerment',
+    tabLabel: 'IV. Women & Youth Capital',
     kicker: 'Chapter IV · Gender Equity, Enterprise & Regional Peace',
     title: 'Putting Capital and Constitutional Voice in Women’s Hands',
     blocks: [

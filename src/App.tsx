@@ -7,10 +7,9 @@ import { NarrativeBiographySection } from './components/NarrativeBiographySectio
 import { MediaAndPressSection } from './components/MediaAndPressSection';
 import { KilifiConstituentHub } from './components/KilifiConstituentHub';
 import { RepositoryModal } from './components/RepositoryModal';
-import { PersonaPill } from './data/biographyData';
 
 export function App() {
-  const [activePersona, setActivePersona] = useState<PersonaPill['id']>('reformer');
+  const [activeChapterId, setActiveChapterId] = useState<string>('chapter-takaungu-roots');
   const [dossierModalOpen, setDossierModalOpen] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
 
@@ -23,11 +22,11 @@ export function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const handleSelectPersona = (pill: PersonaPill) => {
-    setActivePersona(pill.id);
-    const pillarEl = document.getElementById(pill.targetPillarId);
-    if (pillarEl) {
-      pillarEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const handleJumpToChapter = (chapterId: string) => {
+    setActiveChapterId(chapterId);
+    const bioEl = document.getElementById('biography');
+    if (bioEl) {
+      bioEl.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
@@ -37,18 +36,21 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#1A1A1A]">
-      <Header onOpenDossierModal={() => setDossierModalOpen(true)} />
+      <Header />
 
       <main>
-        <HeroSection activePersona={activePersona} onSelectPersona={handleSelectPersona} />
-        <WorkImpactSection activePersona={activePersona} />
-        <NarrativeBiographySection />
+        <HeroSection />
+        <WorkImpactSection onSelectChapter={setActiveChapterId} />
+        <NarrativeBiographySection
+          activeChapterId={activeChapterId}
+          onSelectChapter={setActiveChapterId}
+        />
         <MediaAndPressSection />
         <KilifiConstituentHub />
       </main>
 
       <footer className="bg-[#161618] text-[#FAF9F6]">
-        <div className="mx-auto max-w-[1200px] px-5 py-14 sm:px-8 sm:py-16">
+        <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
           <div className="grid grid-cols-1 gap-10 border-b border-white/15 pb-12 md:grid-cols-12">
             <div className="md:col-span-4">
               <p className="font-serif text-sm font-semibold uppercase tracking-[0.14em] text-[#D99B26]">
@@ -68,19 +70,31 @@ export function App() {
                 </h3>
                 <ul className="mt-4 space-y-2.5 text-sm text-[#FAF9F6]/80">
                   <li>
-                    <a href="#chapter-takaungu-roots" className="hover:text-white hover:underline">
+                    <button
+                      type="button"
+                      onClick={() => handleJumpToChapter('chapter-takaungu-roots')}
+                      className="text-left hover:text-white hover:underline"
+                    >
                       Takaungu Origins
-                    </a>
+                    </button>
                   </li>
                   <li>
-                    <a href="#chapter-kilifi-mandate" className="hover:text-white hover:underline">
+                    <button
+                      type="button"
+                      onClick={() => handleJumpToChapter('chapter-kilifi-mandate')}
+                      className="text-left hover:text-white hover:underline"
+                    >
                       Kilifi &amp; Parliament
-                    </a>
+                    </button>
                   </li>
                   <li>
-                    <a href="#chapter-public-service" className="hover:text-white hover:underline">
+                    <button
+                      type="button"
+                      onClick={() => handleJumpToChapter('chapter-public-service')}
+                      className="text-left hover:text-white hover:underline"
+                    >
                       Cabinet Service
-                    </a>
+                    </button>
                   </li>
                 </ul>
               </div>
@@ -155,8 +169,8 @@ export function App() {
                     </a>
                   </li>
                   <li>
-                    <a href="#kilifi-hub" className="hover:text-white hover:underline">
-                      Kilifi Coordinating Office
+                    <a href="#stay-connected" className="hover:text-white hover:underline">
+                      Join Movement
                     </a>
                   </li>
                 </ul>

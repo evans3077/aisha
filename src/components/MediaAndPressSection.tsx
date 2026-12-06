@@ -56,9 +56,9 @@ export function MediaAndPressSection() {
   return (
     <section
       id="media"
-      className="border-t border-[#E4E0D8] bg-[#F3EFEA] py-16 sm:py-24"
+      className="border-t border-[#E4E0D8] bg-[#F3EFEA] py-24"
     >
-      <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-col justify-between gap-4 border-b border-[#E4E0D8] pb-8 md:flex-row md:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">

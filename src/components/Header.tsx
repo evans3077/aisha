@@ -1,18 +1,14 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, FolderTree, Menu, X } from 'lucide-react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
 
-interface HeaderProps {
-  onOpenDossierModal: () => void;
-}
-
-const JUMP_LINKS = [
-  { label: 'Our Work', href: '#our-work' },
-  { label: 'Biography', href: '#biography' },
+const NAV_LINKS = [
+  { label: 'Impact', href: '#our-work' },
+  { label: 'Story', href: '#biography' },
   { label: 'Media', href: '#media' },
   { label: 'Kilifi Hub', href: '#kilifi-hub' },
 ];
 
-export function Header({ onOpenDossierModal }: HeaderProps) {
+export function Header() {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
@@ -37,13 +33,20 @@ export function Header({ onOpenDossierModal }: HeaderProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-[#E4E0D8] bg-[#FAF9F6]/85 backdrop-blur-md">
-        <div className="mx-auto grid max-w-[1280px] grid-cols-[1fr_auto] items-center gap-4 px-5 py-3.5 sm:px-8 lg:grid-cols-3 lg:gap-8">
-          <nav
-            aria-label="Primary quick links"
-            className="hidden lg:flex items-center gap-6 text-[13px] font-medium text-[#52525B]"
+      <header className="sticky top-0 z-30 border-b border-[#E4E0D8] bg-[#FAF9F6]/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-3.5 sm:px-8">
+          <a
+            href="#top"
+            className="font-serif text-[13px] sm:text-[15px] font-semibold uppercase tracking-[0.14em] text-[#1A1A1A] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7A1C24]"
           >
-            {JUMP_LINKS.map((link) => (
+            THE OFFICE OF HON. AISHA JUMWA
+          </a>
+
+          <nav
+            aria-label="Primary navigation"
+            className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#52525B]"
+          >
+            {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
@@ -54,22 +57,22 @@ export function Header({ onOpenDossierModal }: HeaderProps) {
             ))}
           </nav>
 
-          <a
-            href="#top"
-            className="justify-self-start lg:justify-self-center font-serif text-[14px] sm:text-[15px] font-semibold uppercase tracking-[0.14em] text-[#1A1A1A] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7A1C24]"
-          >
-            THE OFFICE OF HON. AISHA JUMWA
-          </a>
+          <div className="flex items-center gap-3 shrink-0">
+            <a
+              href="#stay-connected"
+              className="hidden sm:inline-flex items-center justify-center rounded-full bg-[#7A1C24] px-5 py-2 text-xs font-semibold tracking-[0.06em] text-white transition-colors duration-150 hover:bg-[#5E141B] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1C24]"
+            >
+              Join Movement
+            </a>
 
-          <div className="flex items-center justify-self-end">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-expanded={drawerOpen}
-              aria-label="Open site navigation menu"
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#E4E0D8] bg-white px-4 py-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#1A1A1A] transition-colors duration-150 hover:border-[#7A1C24] hover:text-[#7A1C24] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1C24]"
+              aria-label="Open navigation menu"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#E4E0D8] bg-white px-4 py-2 text-xs font-semibold text-[#1A1A1A] transition-colors duration-150 hover:border-[#7A1C24] hover:text-[#7A1C24] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1C24]"
             >
-              <span>MENU</span>
+              <span>Menu</span>
               <Menu className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
@@ -105,11 +108,11 @@ export function Header({ onOpenDossierModal }: HeaderProps) {
 
               <nav aria-label="Full site sections" className="mt-6 flex flex-col divide-y divide-[#E4E0D8]">
                 {[
-                  { label: 'Official Portrait & Mission', href: '#top', desc: 'Introduction & Leadership Identity' },
-                  { label: 'Our Work & Impact', href: '#our-work', desc: 'Public Service, Kilifi & Women’s Capital' },
-                  { label: 'Long-Form Biography', href: '#biography', desc: 'From Takaungu Roots to National Cabinet' },
+                  { label: 'Leadership Overview', href: '#top', desc: 'Vision & Coastal Mandate' },
+                  { label: 'Our Work & Impact', href: '#our-work', desc: 'Huduma Reform, Schools & Women’s Capital' },
+                  { label: 'Her Story in Four Chapters', href: '#biography', desc: 'From Takaungu Roots to National Cabinet' },
                   { label: 'Speeches & Press Highlights', href: '#media', desc: 'Keynotes, Interviews & News Archive' },
-                  { label: 'Kilifi Constituent Hub', href: '#kilifi-hub', desc: 'Bursaries, Liaison Offices & Updates' },
+                  { label: 'Kilifi Constituent Hub', href: '#kilifi-hub', desc: 'Bursaries, Liaison Offices & 2027 Vision' },
                 ].map((item) => (
                   <button
                     key={item.href}
@@ -132,14 +135,10 @@ export function Header({ onOpenDossierModal }: HeaderProps) {
             <div className="border-t border-[#E4E0D8] pt-6">
               <button
                 type="button"
-                onClick={() => {
-                  setDrawerOpen(false);
-                  onOpenDossierModal();
-                }}
-                className="flex w-full items-center justify-center gap-2 rounded-full border border-[#E4E0D8] bg-[#F3EFEA] px-4 py-3 text-xs font-semibold uppercase tracking-[0.1em] text-[#1A1A1A] transition-colors hover:border-[#7A1C24] hover:text-[#7A1C24]"
+                onClick={() => handleJump('#stay-connected')}
+                className="flex w-full items-center justify-center rounded-full bg-[#7A1C24] px-5 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#5E141B]"
               >
-                <FolderTree className="h-4 w-4 text-[#7A1C24]" aria-hidden="true" />
-                <span>Research &amp; Dossier Explorer</span>
+                Stand With Hon. Aisha Jumwa
               </button>
               <p className="mt-4 text-center text-xs text-[#52525B]">
                 Kilifi County · Malindi &amp; Nairobi Liaison
