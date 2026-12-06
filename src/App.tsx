@@ -27,11 +27,10 @@ export function App() {
         <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-6 py-8 text-xs text-[#57534E] sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="font-serif text-sm font-semibold text-[#1C1917]">
-              Hon. Aisha Jumwa Katana — Biographical Archive
+              Hon. Aisha Jumwa Karisa Katana — Official Biographical Showcase
             </p>
             <p className="mt-1">
-              Structured in accordance with <span className="font-mono">rules.md</span> research
-              and citation standards.
+              Celebrating grassroots resilience, public service modernization, and coastal leadership.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-4">

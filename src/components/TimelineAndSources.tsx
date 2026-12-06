@@ -31,10 +31,10 @@ export function TimelineAndSources() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-xs font-semibold tracking-wide text-[#9A3412]">
-                Chronological Ledger
+                Milestones of Service
               </p>
               <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#1C1917]">
-                Verified Timeline (1975–2026)
+                Chronological Leadership Record (1975–2026)
               </h2>
             </div>
 
@@ -119,14 +119,14 @@ export function TimelineAndSources() {
       <section id="sources" className="border-b border-[#D6CEBE] bg-[#FBF9F5]">
         <div className="mx-auto max-w-[1200px] px-6 py-14">
           <p className="text-xs font-semibold tracking-wide text-[#9A3412]">
-            Article Archiving Standard
+            Media &amp; Public Statements
           </p>
           <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#1C1917]">
-            Archived Articles &amp; Primary Source Briefs
+            Press Coverage &amp; Public Service Briefs
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#57534E]">
-            Structured transcripts stored in sector <span className="font-mono text-xs">articles/</span>{' '}
-            folders with headline, publication date, author, and source URL metadata.
+            Selected news reports and official speeches documenting Hon. Aisha Jumwa’s empowerment
+            initiatives, regional diplomacy, and coastal leadership.
           </p>
 
           <div className="mt-8 divide-y divide-[#D6CEBE] border-y border-[#D6CEBE]">

@@ -47,7 +47,7 @@ export function Header({ onOpenRepository }: HeaderProps) {
             onClick={onOpenRepository}
             className="hidden sm:inline-flex items-center justify-center bg-[#9A3412] px-4 py-2 text-xs font-semibold text-[#FBF9F5] transition-colors duration-150 hover:bg-[#7C2D12] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A3412]"
           >
-            Inspect rules.md
+            Official Dossiers
           </button>
 
           <button
@@ -83,7 +83,7 @@ export function Header({ onOpenRepository }: HeaderProps) {
               }}
               className="mt-2 w-full bg-[#9A3412] px-4 py-2.5 text-xs font-semibold text-[#FBF9F5] transition-colors hover:bg-[#7C2D12]"
             >
-              Inspect rules.md
+              Official Dossiers
             </button>
           </nav>
         </div>

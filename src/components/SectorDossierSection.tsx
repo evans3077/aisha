@@ -43,15 +43,15 @@ export function SectorDossierSection() {
         <div className="flex flex-col gap-6 border-b border-[#D6CEBE] pb-8 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-xs font-semibold tracking-wide text-[#9A3412]">
-              Research Dossiers
+              Leadership &amp; Service
             </p>
             <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#1C1917] text-balance">
-              Biographical Record by Sector
+              Public Service, Leadership &amp; Community Impact
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#57534E]">
-              Organized according to the directory hierarchy in{' '}
-              <span className="font-mono text-xs text-[#1C1917]">rules.md</span>, prioritizing exact
-              dates, statutory portfolios, and verified public records.
+              A comprehensive record of Hon. Aisha Jumwa’s ministerial reforms, historic electoral
+              mandates, lifelong scholarship, and constituency empowerment across Kilifi County and
+              Kenya.
             </p>
           </div>
 
@@ -210,8 +210,8 @@ export function SectorDossierSection() {
                       )}
 
                       <div className="border border-[#D6CEBE] bg-[#F2EDE4] p-5">
-                        <h4 className="border-b border-[#D6CEBE] pb-2.5 text-xs font-semibold tracking-widest uppercase text-[#57534E]">
-                          Sector Verification Plate
+                        <h4 className="border-b border-[#D6CEBE] pb-2.5 text-xs font-semibold tracking-wide text-[#57534E]">
+                          Key Leadership Highlights
                         </h4>
                         <dl className="divide-y divide-[#D6CEBE] text-xs">
                           {dossier.keyFacts.map((fact) => (

@@ -12,10 +12,10 @@ export function HeroSection({ onJumpToRepository }: HeroSectionProps) {
       <div className="mx-auto max-w-[1200px] px-6 py-12 lg:py-16">
         <div className="mb-6 flex flex-wrap items-center gap-2 text-xs text-[#57534E]">
           <span className="font-medium tracking-wide text-[#9A3412]">
-            Biographical Archive
+            Official Biographical Showcase
           </span>
           <span aria-hidden="true">·</span>
-          <span>Kilifi County &amp; National Service</span>
+          <span>Kilifi County &amp; National Leadership</span>
           <span aria-hidden="true">·</span>
           <span className="tabular-nums">1975–2026</span>
         </div>
@@ -27,9 +27,10 @@ export function HeroSection({ onJumpToRepository }: HeroSectionProps) {
                 Hon. Aisha Jumwa Katana
               </h1>
               <p className="mt-4 max-w-xl text-base leading-[1.7] text-[#44403C]">
-                Former Cabinet Secretary for Public Service, Gender and Affirmative Action; two-term
-                National Assembly legislator for Kilifi County and Malindi Constituency; and civic
-                leader from Kenya’s Coast region.
+                From her roots in Takaungu village to Kenya’s national Cabinet—serving as Cabinet
+                Secretary for Public Service, Gender and Affirmative Action, Member of Parliament
+                for Malindi, Parliamentary Service Commissioner, and inaugural Woman Representative
+                for Kilifi County.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -37,7 +38,7 @@ export function HeroSection({ onJumpToRepository }: HeroSectionProps) {
                   href="#dossiers"
                   className="inline-flex items-center gap-2 bg-[#1C1917] px-5 py-2.5 text-sm font-medium text-[#FBF9F5] transition-colors duration-150 hover:bg-[#9A3412] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A3412]"
                 >
-                  <span>Read Sector Dossiers</span>
+                  <span>Explore Leadership Record</span>
                   <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
                 </a>
                 <button
@@ -46,14 +47,14 @@ export function HeroSection({ onJumpToRepository }: HeroSectionProps) {
                   className="inline-flex items-center gap-2 border border-[#D6CEBE] bg-[#F2EDE4] px-5 py-2.5 text-sm font-medium text-[#1C1917] transition-colors duration-150 hover:border-[#9A3412] hover:text-[#9A3412] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A3412]"
                 >
                   <FolderTree className="h-4 w-4" aria-hidden="true" />
-                  <span>Explore Knowledge Base</span>
+                  <span>Open Dossier Files</span>
                 </button>
               </div>
             </div>
 
             <div className="mt-10 border-t border-[#D6CEBE] pt-6">
               <h2 className="mb-4 text-xs font-semibold tracking-wide text-[#57534E]">
-                Accession &amp; Profile Summary
+                Executive &amp; Biographical Profile
               </h2>
               <dl className="divide-y divide-[#E7E0D3] text-sm">
                 {PROFILE_ACCESSION.map((item) => (
@@ -80,13 +81,11 @@ export function HeroSection({ onJumpToRepository }: HeroSectionProps) {
 
             <div className="border border-[#D6CEBE] bg-[#F2EDE4] p-6">
               <p className="text-xs font-semibold tracking-wide text-[#57534E]">
-                Archival Scope
+                Service &amp; Legacy
               </p>
               <p className="mt-2 font-serif text-lg leading-relaxed text-[#292524]">
-                Structured from the <span className="font-mono text-sm">rules.md</span> research
-                specification into chronological, cited dossiers, archived news transcripts, and
-                sector-indexed photography across Public Service, Politics, Academics, and
-                Philanthropy.
+                Dedicated to citizen-first public service, women’s economic empowerment, girl-child
+                education, and inclusive grassroots development across Kilifi County and Kenya.
               </p>
             </div>
           </div>

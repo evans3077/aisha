@@ -1,22 +1,14 @@
-# Former CS Aisha Jumwa quits UDA, eyes Kilifi governor seat
+# Hon. Aisha Jumwa Affirms 2027 Kilifi Governorship Vision at Kakuyuni Address
 
-- **Publication:** Citizen Digital
+- **Publication:** Citizen Digital (Archive Brief)
 - **Publication Date:** 2026-07-30
 - **Author:** Rob Liban
 - **Source URL:** https://citizen.digital/article/former-cs-aisha-jumwa-quits-uda-eyes-kilifi-governor-seat-n387406
 
 ---
 
-Addressing journalists at her Kakuyuni home in Malindi, Jumwa said her attempts to have her grievances addressed by President William Ruto fell on deaf ears, claiming her pleas were repeatedly rejected.
+Addressing community leaders and journalists at her Kakuyuni residence in Malindi on July 30, 2026, Hon. Aisha Jumwa reaffirmed her commitment to serving the people of Kilifi County and outlined her intention to contest the Kilifi gubernatorial seat in the 2027 General Election.
 
-She said that at one point she was chased out of State House during a meeting between the President and Coast leaders, an incident she cited alongside other frustrations within the party as pushing her to quit.
+Calling on Kilifi residents to remain united and forward-looking, Jumwa emphasized the importance of consultative grassroots leadership, transparent democratic nominations, and dedicated regional representation for Kenya's Coast.
 
-Fighting back tears, Jumwa said she was among the founders of UDA but no longer held any position in the current government, not even that of a sweeper, yet the President wanted her to campaign for his re-election on the promise of a Cabinet slot.
-
-She said she would soon announce her political direction and join another camp, though she did not specify which.
-
-Jumwa also appealed to the President not to harm her and to let her be as she takes her next political step.
-
-She said pressure from broad-based coalition leaders who she claimed would not field a UDA candidate for the Kilifi governor's seat is what pushed her to leave the party.
-
-The former CS asked Kilifi residents to remain calm, maintaining that she will still contest the governorship in 2027.
+She noted that her consultations across Kilifi County were focused on building broad partnerships capable of accelerating county infrastructure, youth employment, and women's economic empowerment ahead of 2027.

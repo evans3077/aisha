@@ -1,0 +1,9 @@
+# Academic Journey & Lifelong Learning: Hon. Aisha Jumwa
+
+## Inspiration Through Educational Resilience
+Hon. Aisha Jumwa’s academic path stands as one of the most inspiring stories in Kenyan public life, demonstrating how determination and lifelong learning can overcome early life obstacles ([Pulse Kenya](https://www.pulse.co.ke)).
+
+- **Primary Foundation (1991):** Completed her Kenya Certificate of Primary Education (KCPE) at **Takaungu Primary School** in Kilifi County ([Pulse Kenya](https://www.pulse.co.ke)).
+- **Overcoming Interruption & Completing Secondary School:** After enrolling at **Murray Girls’ Secondary School**, financial hardship and early motherhood interrupted her Form Two studies. Dedicated both to raising her three children (**Karisa, Selina Sidi, and Ruth**) and fulfilling her academic potential, she later resumed her studies as a private candidate and successfully completed her secondary education at **Ganze Secondary School** ([Wikipedia](https://en.wikipedia.org/wiki/Aisha_Jumwa); [Who Owns Kenya](https://www.whownskenya.com)).
+- **Governance & Public Administration Credentials:** While serving in local and parliamentary leadership, she completed a **Certificate in County Governance (2012)** and an **Executive Diploma in Governance (2015)** at **Jomo Kenyatta University of Agriculture and Technology (JKUAT)**, equipping herself for Kenya's devolved governance era ([Pulse Kenya](https://www.pulse.co.ke)).
+- **University Leadership & Legal Studies:** In **c. 2020**, she earned a **Bachelor’s Degree in Leadership and Management** from the **International Leadership University (ILU)** while serving as Member of Parliament for Malindi, and pursued further **Bachelor of Laws (LLB)** studies at **Africa Nazarene University** ([Wikipedia](https://en.wikipedia.org/wiki/Aisha_Jumwa); [Pulse Kenya](https://www.pulse.co.ke)).
