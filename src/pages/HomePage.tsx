@@ -264,23 +264,24 @@ export function HomePage({ onNavigate }: HomePageProps) {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
             {/* Sticky Left Column: Candid Community Portrait + Highlighted Pull Quote */}
-            <div className="lg:col-span-5 lg:sticky lg:top-28 self-start">
+            <div className="lg:col-span-5 lg:sticky lg:top-20 self-start">
               <div className="group overflow-hidden rounded-sm border border-[#D99B26]/55 bg-[#F3EFEA] p-1.5">
                 <EditorialImage
                   src={PERSONAL_LETTER.portrait.src}
                   alt={PERSONAL_LETTER.portrait.alt}
-                  aspectClass="aspect-[3/2]"
+                  aspectClass="aspect-[16/9] lg:max-h-[34dvh]"
                   radiusClass="rounded-sm"
                   objectPositionClass="object-[center_18%]"
                   zoomOnHover
+                  curtainReveal={false}
                 />
               </div>
 
-              <blockquote className="mt-6 border border-[#E4E0D8] border-t-2 border-t-[#D99B26] bg-[#F3EFEA] p-5 sm:p-6">
-                <p className="font-serif text-[clamp(1.15rem,2vw,1.375rem)] italic leading-[1.48] text-[#5C1319]">
+              <blockquote className="mt-4 border border-[#E4E0D8] border-t-2 border-t-[#D99B26] bg-[#F3EFEA] p-4 sm:p-5">
+                <p className="font-serif text-[clamp(1.02rem,1.4vw,1.2rem)] italic leading-[1.46] text-[#5C1319]">
                   “{PERSONAL_LETTER.pullQuote}”
                 </p>
-                <footer className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
+                <footer className="mt-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
                   Takaungu · Malindi · Kilifi County
                 </footer>
               </blockquote>
