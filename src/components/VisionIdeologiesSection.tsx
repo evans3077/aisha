@@ -1,5 +1,5 @@
-import { MouseEvent, useRef, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { KeyboardEvent, MouseEvent, useRef, useState } from 'react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 import {
   IDEOLOGY_PILLARS,
   MISSION_VISION_STATEMENT,
@@ -26,6 +26,7 @@ const GOLD_UNDERLINE_LINK =
 export function VisionIdeologiesSection({ onNavigate }: VisionIdeologiesSectionProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const detailPanelRef = useRef<HTMLDivElement | null>(null);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const activeIdeology = IDEOLOGY_PILLARS[activeIndex] ?? IDEOLOGY_PILLARS[0];
 
@@ -39,6 +40,25 @@ export function VisionIdeologiesSection({ onNavigate }: VisionIdeologiesSectionP
           block: 'nearest',
         });
       });
+    }
+  };
+
+  const handleTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let nextIndex: number | null = null;
+    if (e.key === 'ArrowRight') {
+      nextIndex = (index + 1) % IDEOLOGY_PILLARS.length;
+    } else if (e.key === 'ArrowLeft') {
+      nextIndex = (index - 1 + IDEOLOGY_PILLARS.length) % IDEOLOGY_PILLARS.length;
+    } else if (e.key === 'Home') {
+      nextIndex = 0;
+    } else if (e.key === 'End') {
+      nextIndex = IDEOLOGY_PILLARS.length - 1;
+    }
+
+    if (nextIndex !== null) {
+      e.preventDefault();
+      handleSelectPillar(nextIndex);
+      tabRefs.current[nextIndex]?.focus();
     }
   };
 
@@ -110,11 +130,11 @@ export function VisionIdeologiesSection({ onNavigate }: VisionIdeologiesSectionP
           </div>
         </Reveal>
 
-        {/* 4 Equal-Weight Core Ideological Pillars */}
+        {/* 4 Equal-Weight Interactive Core Ideological Pillars */}
         <div
           role="tablist"
           aria-label="Explore Hon. Aisha Jumwa's four core ideological pillars"
-          className="mt-5 grid grid-cols-2 items-stretch gap-2.5 md:mt-6 md:grid-cols-4 md:gap-4"
+          className="mt-5 grid grid-cols-2 items-stretch gap-2.5 sm:gap-3.5 lg:mt-6 lg:grid-cols-4 lg:gap-4"
         >
           {IDEOLOGY_PILLARS.map((pillar, idx) => {
             const isSelected = idx === activeIndex;
@@ -122,35 +142,63 @@ export function VisionIdeologiesSection({ onNavigate }: VisionIdeologiesSectionP
             return (
               <button
                 key={pillar.id}
+                ref={(el) => {
+                  tabRefs.current[idx] = el;
+                }}
                 type="button"
                 role="tab"
                 aria-selected={isSelected}
                 aria-controls="vision-pillar-tabpanel"
                 onClick={() => handleSelectPillar(idx)}
-                className={`relative flex h-full min-h-[108px] flex-col justify-between p-4 text-left transition-colors duration-200 md:min-h-[172px] md:p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
+                onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                className={`group relative flex h-full flex-col justify-between px-4 py-3.5 text-left transition-all duration-150 lg:px-5 lg:py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
                   isSelected
-                    ? 'bg-[#5C1319] text-white'
-                    : 'border border-[#E4E0D8] bg-[#FAF9F6] text-[#1A1A1A] hover:border-[#5C1319] hover:bg-white'
+                    ? 'border border-[#5C1319] bg-[#5C1319] text-white shadow-md'
+                    : 'border border-[#DDD7CD] bg-white text-[#1A1A1A] hover:-translate-y-0.5 hover:border-[#5C1319] hover:shadow-sm'
                 }`}
               >
                 <div>
-                  <span
-                    className={`font-serif text-xs font-bold tabular-nums md:text-sm ${
-                      isSelected ? 'text-[#EAB34B]' : 'text-[#7A1C24]'
-                    }`}
-                  >
-                    {pillar.indexLabel}
-                  </span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`font-serif text-sm font-bold tabular-nums ${
+                        isSelected ? 'text-[#EAB34B]' : 'text-[#7A1C24]'
+                      }`}
+                    >
+                      {pillar.indexLabel}
+                    </span>
+
+                    <span
+                      className={`inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.1em] transition-colors ${
+                        isSelected
+                          ? 'text-[#EAB34B]'
+                          : 'text-[#52525B] group-hover:text-[#5C1319]'
+                      }`}
+                    >
+                      <span className="hidden sm:inline">
+                        {isSelected ? 'Selected' : 'Inspect'}
+                      </span>
+                      {isSelected ? (
+                        <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <ArrowRight
+                          className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </span>
+                  </div>
+
                   <h3
-                    className={`mt-1 font-serif text-[15px] font-bold leading-snug sm:text-base md:mt-1.5 md:text-lg ${
+                    className={`mt-1.5 font-serif text-[16px] font-bold leading-[1.22] sm:text-[18px] lg:text-[19px] text-balance ${
                       isSelected ? 'text-white' : 'text-[#1A1A1A]'
                     }`}
                   >
                     {pillar.title}
                   </h3>
+
                   <p
-                    className={`mt-2 hidden text-xs leading-relaxed md:block ${
-                      isSelected ? 'text-[#FAF9F6]/85' : 'text-[#52525B]'
+                    className={`mt-2 hidden text-[14px] leading-[1.48] sm:block lg:text-[15px] ${
+                      isSelected ? 'text-[#FAF9F6]/90' : 'text-[#3F3F46]'
                     }`}
                   >
                     {pillar.shortDesc}
@@ -175,7 +223,7 @@ export function VisionIdeologiesSection({ onNavigate }: VisionIdeologiesSectionP
           key={activeIdeology.id}
           role="tabpanel"
           aria-label={activeIdeology.title}
-          className="mt-4 animate-ideology-enter border border-[#E4E0D8] bg-white p-5 sm:p-8"
+          className="mt-3 animate-ideology-enter border border-[#E4E0D8] border-t-[3px] border-t-[#D99B26] bg-white p-5 shadow-sm sm:p-7 lg:p-8"
         >
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-10">
             <div className="lg:col-span-7">
