@@ -18,6 +18,7 @@ import {
   FEATURED_SPEECHES,
   FeaturedSpeech,
   MEDIA_KIT_TEXT,
+  PAGE_HERO_MEDIA,
   PRESS_KIT_ASSETS,
   PRESS_KIT_SECTIONS,
   PageId,
@@ -34,6 +35,10 @@ import {
 import { EditorialImage } from '../components/EditorialImage';
 import { GrassrootsSignupBanner } from '../components/GrassrootsSignupBanner';
 import { NextStepCountdown } from '../components/NextStepCountdown';
+import {
+  DrawerProgressHairline,
+  useContainerScrollProgress,
+} from '../components/ReadingProgress';
 import { Reveal } from '../components/Reveal';
 import { ShareQuoteModal, ShareableQuote } from '../components/ShareQuoteModal';
 import { copyTextToClipboard } from '../utils/clipboard';
@@ -78,6 +83,15 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
   const [activeSpeech, setActiveSpeech] = useState<FeaturedSpeech | null>(null);
   const [shareQuote, setShareQuote] = useState<ShareableQuote | null>(null);
   const articleDrawerScrollRef = useRef<HTMLDivElement | null>(null);
+  const speechDrawerScrollRef = useRef<HTMLDivElement | null>(null);
+  const articleReadPercent = useContainerScrollProgress(
+    articleDrawerScrollRef,
+    activeArticle?.id ?? 'none'
+  );
+  const speechReadPercent = useContainerScrollProgress(
+    speechDrawerScrollRef,
+    activeSpeech?.id ?? 'none'
+  );
 
   // Media & Press Kit interactive state
   const [activeKitId, setActiveKitId] = useState<PressKitSection['id']>('short-bio');
@@ -165,40 +179,132 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
     'Media Inquiry — Requesting press accreditation or interview schedule with Hon. Aisha Jumwa.'
   );
 
+  const heroPhoto = PAGE_HERO_MEDIA.media;
+  const leadSpeech = FEATURED_SPEECHES[0];
+
   return (
     <div>
-      {/* Warm Coastal Sand Header Band */}
-      <section className="border-b border-[#E4E0D8] bg-[#F3EFEA] pt-6 pb-6 sm:pt-10 sm:pb-8">
+      {/* Bespoke Broadsheet Newsroom Masthead Hero */}
+      <section className="border-b border-[#E4E0D8] bg-[#F3EFEA] pt-5 pb-9 sm:pt-8 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <nav
-            aria-label="Breadcrumb"
-            className="mb-4 flex items-center gap-2 text-xs font-medium text-[#52525B]"
-          >
-            <a
-              href={PAGE_TO_PATH.home}
-              onClick={(e) => handleAnchorClick(e, 'home')}
-              className="inline-flex min-h-[48px] items-center transition-colors hover:text-[#7A1C24] hover:underline"
+          {/* Masthead Utility Rule */}
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#1A1A1A]/15 pb-3">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center gap-2 text-xs font-medium text-[#52525B]"
             >
-              Home
-            </a>
-            <ChevronRight className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
-            <span className="font-semibold text-[#5C1319]">Highlights &amp; Press</span>
-          </nav>
+              <a
+                href={PAGE_TO_PATH.home}
+                onClick={(e) => handleAnchorClick(e, 'home')}
+                className="inline-flex min-h-[44px] items-center transition-colors hover:text-[#7A1C24] hover:underline"
+              >
+                Home
+              </a>
+              <ChevronRight className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
+              <span className="font-semibold text-[#5C1319]">Highlights &amp; Press</span>
+            </nav>
 
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-3xl">
-              <div className="mb-2.5 h-[2px] w-10 bg-[#D99B26]" aria-hidden="true" />
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
-                Highlights &amp; Official Newsroom
-              </p>
-              <h1 className="mt-2 font-serif text-[clamp(1.875rem,4.5vw,3.125rem)] font-bold leading-[1.1] tracking-tight text-[#1A1A1A] text-balance">
+            <p className="hidden text-xs font-semibold uppercase tracking-[0.14em] text-[#52525B] sm:block tabular-nums">
+              {FEATURED_SPEECHES.length} Keynotes · {ARCHIVED_ARTICLES.length} Verified Dispatches ·
+              Press Kit Ready
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-7">
+              <div className="flex items-center gap-3">
+                <span aria-hidden="true" className="h-[2px] w-10 bg-[#D99B26]" />
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
+                  Highlights &amp; Official Newsroom
+                </p>
+              </div>
+
+              <h1 className="mt-3 font-serif text-[clamp(2rem,4.5vw,3.25rem)] font-bold leading-[1.08] tracking-tight text-[#1A1A1A] text-balance">
                 Keynote Addresses, Press Kit &amp; Verified Dispatches
               </h1>
+
+              <p className="mt-4 max-w-2xl text-[16px] leading-[1.65] text-[#3F3F46] sm:text-[17px]">
+                Access official biographies, downloadable press portraits, parliamentary vetting
+                remarks, and national coverage from People Daily, Citizen Digital, and Kenya News
+                Agency.
+              </p>
+
+              {/* Direct Journalist & Reader Actions */}
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleDownloadFullKit}
+                  className="inline-flex min-h-[48px] items-center gap-2 bg-[#5C1319] px-5 text-xs font-bold uppercase tracking-[0.13em] text-white transition-colors hover:bg-[#161618] whitespace-nowrap"
+                >
+                  <Download className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
+                  <span>{kitDownloaded ? 'Press Kit Downloaded' : 'Download Press Kit (.TXT)'}</span>
+                </button>
+
+                <a
+                  href="#media-press-kit"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document
+                      .getElementById('media-press-kit')
+                      ?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="inline-flex min-h-[48px] items-center border border-[#DDD7CD] bg-white px-5 text-xs font-semibold uppercase tracking-[0.12em] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319] whitespace-nowrap"
+                >
+                  Browse Press Assets
+                </a>
+
+                <a
+                  href={mediaWhatsAppUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[48px] items-center gap-2 px-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] hover:underline whitespace-nowrap"
+                >
+                  <MessageCircle className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
+                  <span>Media Desk WhatsApp</span>
+                </a>
+              </div>
             </div>
-            <p className="max-w-md text-[16px] leading-[1.62] text-[#52525B] sm:text-[17px]">
-              Download official biographies, high-resolution press portraits, parliamentary vetting
-              remarks, and coverage from People Daily, Citizen Digital, and Kenya News Agency.
-            </p>
+
+            {/* Right Column: Lead Broadsheet Briefing Plate */}
+            <div className="lg:col-span-5">
+              <div className="border border-[#E4E0D8] border-t-[3px] border-t-[#5C1319] bg-white p-4 shadow-md sm:p-5">
+                <div className="aspect-[16/10] w-full overflow-hidden rounded-sm">
+                  <img
+                    src={heroPhoto.src}
+                    alt={heroPhoto.alt}
+                    referrerPolicy="no-referrer"
+                    loading="eager"
+                    decoding="async"
+                    className="h-full w-full object-cover object-[center_18%]"
+                  />
+                </div>
+
+                <div className="mt-4">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
+                    Lead Record · {leadSpeech?.date ?? '2022–2025'}
+                  </p>
+                  <h2 className="mt-1 font-serif text-lg font-bold leading-snug text-[#1A1A1A] sm:text-xl">
+                    {leadSpeech?.title ?? 'Joint National Public Service Briefings'}
+                  </h2>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#52525B]">
+                    {heroPhoto.caption}
+                  </p>
+
+                  {leadSpeech && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveSpeech(leadSpeech)}
+                      className="mt-3 inline-flex min-h-[44px] items-center gap-2 text-xs font-bold uppercase tracking-[0.13em] text-[#5C1319] transition-colors hover:text-[#7A1C24]"
+                    >
+                      <span className="underline decoration-[#D99B26] decoration-2 underline-offset-4">
+                        Read Keynote Remarks
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -724,25 +830,29 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
             className="flex h-full w-full max-w-2xl flex-col overflow-hidden border-l border-[#E4E0D8] bg-[#FAF9F6] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[#E4E0D8] bg-[#F3EFEA] px-5 py-4 sm:px-8">
-              <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]">
-                  {activeArticle.publication} ·{' '}
-                  <span className="tabular-nums text-[#52525B]">{activeArticle.date}</span>
-                </p>
-                <h3 className="mt-1.5 font-serif text-xl font-bold leading-snug text-[#1A1A1A] sm:text-2xl">
-                  {activeArticle.headline}
-                </h3>
-                <p className="mt-1 text-xs text-[#52525B]">By {activeArticle.author}</p>
+            <div className="relative bg-[#F3EFEA]">
+              <div className="flex items-start justify-between gap-4 border-b border-[#E4E0D8] px-5 py-4 sm:px-8">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]">
+                    {activeArticle.publication} ·{' '}
+                    <span className="tabular-nums text-[#52525B]">{activeArticle.date}</span> ·{' '}
+                    <span className="tabular-nums text-[#5C1319]">{articleReadPercent}% Read</span>
+                  </p>
+                  <h3 className="mt-1.5 font-serif text-xl font-bold leading-snug text-[#1A1A1A] sm:text-2xl">
+                    {activeArticle.headline}
+                  </h3>
+                  <p className="mt-1 text-xs text-[#52525B]">By {activeArticle.author}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveArticle(null)}
+                  aria-label="Close article reader"
+                  className="inline-flex h-12 w-12 shrink-0 items-center justify-center border border-[#E4E0D8] bg-[#FAF9F6] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
+                >
+                  <X className="h-5 w-5" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setActiveArticle(null)}
-                aria-label="Close article reader"
-                className="inline-flex h-12 w-12 shrink-0 items-center justify-center border border-[#E4E0D8] bg-[#FAF9F6] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
-              >
-                <X className="h-5 w-5" />
-              </button>
+              <DrawerProgressHairline progress={articleReadPercent} />
             </div>
 
             <div
@@ -838,30 +948,37 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
             className="flex h-full w-full max-w-2xl flex-col overflow-hidden border-l border-[#E4E0D8] bg-[#FAF9F6] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[#E4E0D8] bg-[#F3EFEA] px-5 py-4 sm:px-8">
-              <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]">
-                  {activeSpeech.topic} ·{' '}
-                  <span className="tabular-nums text-[#52525B]">{activeSpeech.date}</span>
-                </p>
-                <h3 className="mt-1.5 font-serif text-xl font-bold leading-snug text-[#1A1A1A] sm:text-2xl">
-                  {activeSpeech.title}
-                </h3>
-                <p className="mt-1 text-xs text-[#52525B]">
-                  {activeSpeech.venue} · {activeSpeech.duration}
-                </p>
+            <div className="relative bg-[#F3EFEA]">
+              <div className="flex items-start justify-between gap-4 border-b border-[#E4E0D8] px-5 py-4 sm:px-8">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]">
+                    {activeSpeech.topic} ·{' '}
+                    <span className="tabular-nums text-[#52525B]">{activeSpeech.date}</span> ·{' '}
+                    <span className="tabular-nums text-[#5C1319]">{speechReadPercent}% Read</span>
+                  </p>
+                  <h3 className="mt-1.5 font-serif text-xl font-bold leading-snug text-[#1A1A1A] sm:text-2xl">
+                    {activeSpeech.title}
+                  </h3>
+                  <p className="mt-1 text-xs text-[#52525B]">
+                    {activeSpeech.venue} · {activeSpeech.duration}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveSpeech(null)}
+                  aria-label="Close speech highlights"
+                  className="inline-flex h-12 w-12 shrink-0 items-center justify-center border border-[#E4E0D8] bg-[#FAF9F6] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
+                >
+                  <X className="h-5 w-5" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setActiveSpeech(null)}
-                aria-label="Close speech highlights"
-                className="inline-flex h-12 w-12 shrink-0 items-center justify-center border border-[#E4E0D8] bg-[#FAF9F6] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
-              >
-                <X className="h-5 w-5" />
-              </button>
+              <DrawerProgressHairline progress={speechReadPercent} />
             </div>
 
-            <div className="flex-1 space-y-8 overflow-y-auto px-5 py-6 sm:px-8">
+            <div
+              ref={speechDrawerScrollRef}
+              className="flex-1 space-y-8 overflow-y-auto px-5 py-6 sm:px-8"
+            >
               <EditorialImage
                 src={activeSpeech.image.src}
                 alt={activeSpeech.image.alt}

@@ -1,6 +1,11 @@
 import { MouseEvent, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react';
-import { BIOGRAPHY_CHAPTERS, PageId, WorkPillarFilter } from '../data/biographyData';
+import {
+  BIOGRAPHY_CHAPTERS,
+  PAGE_HERO_MEDIA,
+  PageId,
+  WorkPillarFilter,
+} from '../data/biographyData';
 import { PAGE_TO_PATH } from '../config/platformConfig';
 import { EditorialImage } from '../components/EditorialImage';
 import { GrassrootsSignupBanner } from '../components/GrassrootsSignupBanner';
@@ -23,14 +28,74 @@ interface BiographyPageProps {
 const GOLD_UNDERLINE_LINK =
   "inline-block after:content-[''] after:block after:h-[2px] after:bg-[#D99B26] after:scale-x-0 group-hover:after:scale-x-100 hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-300";
 
-const CAREER_TIMELINE_RIBBON = [
-  { year: '1975', label: 'Born in Takaungu' },
-  { year: '1997', label: 'Ward Councillor (Age 22)' },
-  { year: '2013', label: 'Kilifi Woman Rep (87,288)' },
-  { year: '2017', label: 'Malindi MP (52.31%)' },
-  { year: '2022', label: 'Cabinet Secretary' },
-  { year: '2025', label: 'KRB Chairperson' },
+interface CareerMilestone {
+  year: string;
+  label: string;
+  chapterId: string;
+  chapterOrder: number;
+}
+
+const CAREER_TIMELINE_RIBBON: CareerMilestone[] = [
+  {
+    year: '1975',
+    label: 'Born in Takaungu',
+    chapterId: 'chapter-takaungu-roots',
+    chapterOrder: 0,
+  },
+  {
+    year: '1997',
+    label: 'Ward Councillor (Age 22)',
+    chapterId: 'chapter-takaungu-roots',
+    chapterOrder: 0,
+  },
+  {
+    year: '2013',
+    label: 'Kilifi Woman Rep (87,288)',
+    chapterId: 'chapter-kilifi-mandate',
+    chapterOrder: 1,
+  },
+  {
+    year: '2017',
+    label: 'Malindi MP (52.31%)',
+    chapterId: 'chapter-kilifi-mandate',
+    chapterOrder: 1,
+  },
+  {
+    year: '2022',
+    label: 'Cabinet Secretary',
+    chapterId: 'chapter-public-service',
+    chapterOrder: 2,
+  },
+  {
+    year: '2025',
+    label: 'KRB Chairperson',
+    chapterId: 'chapter-public-service',
+    chapterOrder: 2,
+  },
 ];
+
+const CHAPTER_ERA_META: Record<string, { roman: string; span: string; shortTitle: string }> = {
+  'chapter-takaungu-roots': {
+    roman: 'Chapter I',
+    span: '1975 – 2012',
+    shortTitle: 'Takaungu Roots & Resilience',
+  },
+  'chapter-kilifi-mandate': {
+    roman: 'Chapter II',
+    span: '2013 – 2022',
+    shortTitle: 'Kilifi & Parliamentary Mandate',
+  },
+  'chapter-public-service': {
+    roman: 'Chapter III',
+    span: '2022 – 2025',
+    shortTitle: 'Cabinet & Huduma Reform',
+  },
+  'chapter-women-empowerment': {
+    roman: 'Chapter IV',
+    span: '2023 – 2027',
+    shortTitle: 'Women & Youth Capital',
+  },
+};
 
 export function BiographyPage({
   activeChapterId,
@@ -52,6 +117,23 @@ export function BiographyPage({
   const prevChapter = activeIndex > 0 ? BIOGRAPHY_CHAPTERS[activeIndex - 1] : null;
   const nextChapter =
     activeIndex < BIOGRAPHY_CHAPTERS.length - 1 ? BIOGRAPHY_CHAPTERS[activeIndex + 1] : null;
+
+  // Compute progression along the 1975–2025 chronological track based on active chapter
+  const highestActiveMilestoneIndex = (() => {
+    if (activeIndex >= 3) return CAREER_TIMELINE_RIBBON.length - 1;
+    let latest = 0;
+    CAREER_TIMELINE_RIBBON.forEach((m, idx) => {
+      if (m.chapterOrder <= activeIndex) latest = idx;
+    });
+    return latest;
+  })();
+
+  const timelineFillPercent =
+    CAREER_TIMELINE_RIBBON.length > 1
+      ? Math.round(
+          (highestActiveMilestoneIndex / (CAREER_TIMELINE_RIBBON.length - 1)) * 100
+        )
+      : 100;
 
   useEffect(() => {
     let rafId = 0;
@@ -83,9 +165,11 @@ export function BiographyPage({
     };
   }, [activeChapter.id]);
 
-  const handleSelectChapter = (chapterId: string) => {
+  const handleSelectChapter = (chapterId: string, scrollToTop = true) => {
     onSelectChapter(chapterId);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (scrollToTop) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const handleAnchorClick = (
@@ -104,64 +188,278 @@ export function BiographyPage({
     onNavigate(page, options);
   };
 
+  const heroPhoto = PAGE_HERO_MEDIA.biography;
+
   return (
     <div>
-      {/* Warm Coastal Sand Header Band */}
-      <section className="border-b border-[#E4E0D8] bg-[#F3EFEA] pt-6 pb-6 sm:pt-10 sm:pb-8">
+      {/* 1. Bespoke Deep Coastal Burgundy Monograph Hero */}
+      <section className="bg-[#5C1319] pt-5 pb-10 text-[#FAF9F6] sm:pt-8 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav
             aria-label="Breadcrumb"
-            className="mb-4 flex items-center gap-2 text-xs font-medium text-[#52525B]"
+            className="mb-4 flex items-center gap-2 text-xs font-medium text-[#FAF9F6]/75"
           >
             <a
               href={PAGE_TO_PATH.home}
               onClick={(e) => handleAnchorClick(e, 'home')}
-              className="inline-flex min-h-[48px] items-center hover:text-[#5C1319] hover:underline"
+              className="inline-flex min-h-[44px] items-center transition-colors hover:text-[#EAB34B] hover:underline"
             >
               Home
             </a>
             <ChevronRight className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
-            <span className="font-semibold text-[#5C1319]">Biography</span>
+            <span className="font-semibold text-[#EAB34B]">Biography</span>
           </nav>
 
-          <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-3xl">
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-7">
               <div className="flex items-center gap-3">
                 <span aria-hidden="true" className="h-[2px] w-10 bg-[#D99B26]" />
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
-                  Full Editorial Story
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#EAB34B]">
+                  Official Monograph · 1975 – Present
                 </p>
               </div>
-              <h1 className="mt-3 font-serif text-[clamp(2rem,4.5vw,3.25rem)] font-bold leading-[1.1] tracking-tight text-[#1A1A1A] text-balance">
+
+              <h1 className="mt-3 font-serif text-[clamp(2rem,4.5vw,3.35rem)] font-bold leading-[1.08] tracking-tight text-white text-balance">
                 From Takaungu Village to National Cabinet Leadership
               </h1>
+
+              <p className="mt-4 max-w-2xl text-[16px] leading-[1.65] text-[#FAF9F6]/90 sm:text-[18px]">
+                Four chapters chronicling Hon. Aisha Jumwa’s coastal origins, maternal resilience,
+                parliamentary mandates, and citizen-first Cabinet reforms.
+              </p>
+
+              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/15 pt-4 text-xs font-semibold uppercase tracking-[0.13em] text-[#FAF9F6]/85 tabular-nums">
+                <span>
+                  <span className="text-[#EAB34B]">29+ Years</span> in Elected &amp; Cabinet Service
+                </span>
+                <span aria-hidden="true" className="hidden text-white/30 sm:inline">
+                  ·
+                </span>
+                <span>
+                  <span className="text-[#EAB34B]">
+                    Reading Chapter {activeIndex + 1} of {BIOGRAPHY_CHAPTERS.length}
+                  </span>
+                </span>
+              </div>
             </div>
-            <p className="max-w-md text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">
-              Four chapters chronicling Hon. Aisha Jumwa’s coastal origins, maternal resilience,
-              parliamentary mandates, and citizen-first Cabinet reforms.
-            </p>
+
+            {/* Archival Framed Portrait Plate */}
+            <div className="lg:col-span-5">
+              <figure className="overflow-hidden rounded-sm border border-[#D99B26]/55 bg-[#460D12] p-2 shadow-2xl">
+                <div className="aspect-[16/10] w-full overflow-hidden rounded-sm">
+                  <img
+                    src={heroPhoto.src}
+                    alt={heroPhoto.alt}
+                    referrerPolicy="no-referrer"
+                    loading="eager"
+                    decoding="async"
+                    className="h-full w-full object-cover object-[center_18%]"
+                  />
+                </div>
+                <figcaption className="px-1.5 pt-2.5 pb-1 text-xs leading-snug text-[#FAF9F6]/85">
+                  <span className="font-semibold text-[#EAB34B]">Archival Plate · </span>
+                  {heroPhoto.caption}
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Warm Coastal Sand Connected Career Timeline & Chapter Switcher */}
+      <section
+        aria-label="Career chronological timeline and chapter navigation"
+        className="border-b border-[#E4E0D8] bg-[#F3EFEA] py-6 sm:py-8"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
+          {/* Connected Chronological Progression Line (All Screen Sizes) */}
+          <div className="border border-[#E4E0D8] bg-white px-4 py-5 shadow-sm sm:px-6 md:px-8 md:py-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E0D8] pb-3">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#7A1C24]">
+                Five Decades of Public Service · Select Any Year to Jump
+              </p>
+              <p className="font-serif text-sm font-semibold tabular-nums text-[#5C1319]">
+                1975 — 2025
+              </p>
+            </div>
+
+            {/* Desktop & Tablet Horizontal Connected Track (md+) */}
+            <div className="hidden md:block">
+              <ol className="grid grid-cols-6">
+                {CAREER_TIMELINE_RIBBON.map((item, idx) => {
+                  const isCurrentChapter = item.chapterId === activeChapter.id;
+                  const isTraversed = idx <= highestActiveMilestoneIndex;
+                  const leftLineTraversed = idx > 0 && idx <= highestActiveMilestoneIndex;
+                  const rightLineTraversed =
+                    idx < CAREER_TIMELINE_RIBBON.length - 1 &&
+                    idx < highestActiveMilestoneIndex;
+
+                  return (
+                    <li key={item.year}>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectChapter(item.chapterId, false)}
+                        aria-current={isCurrentChapter ? 'step' : undefined}
+                        className="group flex w-full flex-col items-center rounded-sm py-1 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
+                      >
+                        {/* Pixel-Exact Centered Node + Connecting Line Segments */}
+                        <div className="flex h-7 w-full items-center">
+                          <span
+                            aria-hidden="true"
+                            className={`h-[2px] flex-1 transition-colors duration-300 ${
+                              idx === 0
+                                ? 'bg-transparent'
+                                : leftLineTraversed
+                                ? 'bg-[#5C1319]'
+                                : 'bg-[#E4E0D8]'
+                            }`}
+                          />
+
+                          <span
+                            className={`relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200 ${
+                              isCurrentChapter
+                                ? 'scale-110 border-[#5C1319] bg-[#D99B26] ring-4 ring-[#D99B26]/25'
+                                : isTraversed
+                                ? 'border-[#5C1319] bg-[#5C1319] group-hover:scale-105'
+                                : 'border-[#CFC8BC] bg-white group-hover:border-[#5C1319]'
+                            }`}
+                          >
+                            <span
+                              className={`h-2 w-2 rounded-full transition-colors ${
+                                isCurrentChapter
+                                  ? 'bg-[#5C1319]'
+                                  : isTraversed
+                                  ? 'bg-[#D99B26]'
+                                  : 'bg-[#CFC8BC] group-hover:bg-[#5C1319]'
+                              }`}
+                            />
+                          </span>
+
+                          <span
+                            aria-hidden="true"
+                            className={`h-[2px] flex-1 transition-colors duration-300 ${
+                              idx === CAREER_TIMELINE_RIBBON.length - 1
+                                ? 'bg-transparent'
+                                : rightLineTraversed
+                                ? 'bg-[#5C1319]'
+                                : 'bg-[#E4E0D8]'
+                            }`}
+                          />
+                        </div>
+
+                        {/* Year */}
+                        <span
+                          className={`mt-2.5 px-1.5 font-serif text-lg font-bold tabular-nums leading-none transition-colors ${
+                            isCurrentChapter
+                              ? 'text-[#5C1319]'
+                              : isTraversed
+                              ? 'text-[#1A1A1A] group-hover:text-[#5C1319]'
+                              : 'text-[#52525B] group-hover:text-[#1A1A1A]'
+                          }`}
+                        >
+                          {item.year}
+                        </span>
+
+                        {/* Role Label */}
+                        <span
+                          className={`mt-1.5 px-1.5 text-[13px] leading-snug transition-colors ${
+                            isCurrentChapter
+                              ? 'font-semibold text-[#1A1A1A]'
+                              : isTraversed
+                              ? 'font-medium text-[#3F3F46]'
+                              : 'font-normal text-[#52525B] group-hover:text-[#1A1A1A]'
+                          }`}
+                        >
+                          {item.label}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+
+            {/* Mobile Vertical Connected Spine (< md) */}
+            <div className="relative md:hidden">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-[23px] bottom-[23px] left-[11px] w-[2px] bg-[#E4E0D8]"
+              >
+                <div
+                  style={{ height: `${timelineFillPercent}%` }}
+                  className="w-full bg-[#5C1319] transition-[height] duration-300 ease-out"
+                />
+              </div>
+
+              <ol className="relative z-10 space-y-1">
+                {CAREER_TIMELINE_RIBBON.map((item, idx) => {
+                  const isCurrentChapter = item.chapterId === activeChapter.id;
+                  const isTraversed = idx <= highestActiveMilestoneIndex;
+
+                  return (
+                    <li key={item.year}>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectChapter(item.chapterId, false)}
+                        aria-current={isCurrentChapter ? 'step' : undefined}
+                        className="group flex min-h-[48px] w-full items-center gap-3.5 py-1.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
+                      >
+                        <span
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200 ${
+                            isCurrentChapter
+                              ? 'border-[#5C1319] bg-[#D99B26] ring-4 ring-[#D99B26]/25'
+                              : isTraversed
+                              ? 'border-[#5C1319] bg-[#5C1319]'
+                              : 'border-[#CFC8BC] bg-white group-hover:border-[#5C1319]'
+                          }`}
+                        >
+                          <span
+                            className={`h-2 w-2 rounded-full ${
+                              isCurrentChapter
+                                ? 'bg-[#5C1319]'
+                                : isTraversed
+                                ? 'bg-[#D99B26]'
+                                : 'bg-[#CFC8BC]'
+                            }`}
+                          />
+                        </span>
+
+                        <span className="flex min-w-0 flex-1 items-baseline gap-2.5">
+                          <span
+                            className={`font-serif text-base font-bold tabular-nums shrink-0 ${
+                              isCurrentChapter ? 'text-[#5C1319]' : 'text-[#1A1A1A]'
+                            }`}
+                          >
+                            {item.year}
+                          </span>
+                          <span
+                            className={`truncate text-sm ${
+                              isCurrentChapter
+                                ? 'font-semibold text-[#1A1A1A]'
+                                : 'font-medium text-[#3F3F46]'
+                            }`}
+                          >
+                            {item.label}
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
           </div>
 
-          {/* Verified Milestone Timeline Strip */}
-          <dl className="mt-6 grid grid-cols-2 gap-3 border-t border-[#E4E0D8] pt-5 sm:grid-cols-3 lg:grid-cols-6">
-            {CAREER_TIMELINE_RIBBON.map((item) => (
-              <div key={item.year} className="border-l-2 border-[#D99B26] pl-3">
-                <dt className="font-mono text-xs font-bold tabular-nums text-[#5C1319]">
-                  {item.year}
-                </dt>
-                <dd className="mt-0.5 text-xs font-medium text-[#1A1A1A]">{item.label}</dd>
-              </div>
-            ))}
-          </dl>
-
-          {/* 48px Touch-Friendly Chapter Tabs with Coastal Gold Active Indicator */}
+          {/* Editorial Chapter Selector Grid */}
           <div
             role="tablist"
             aria-label="Biography chapters"
-            className="mt-6 flex items-center gap-6 overflow-x-auto no-scrollbar border-t border-[#E4E0D8] pt-2 md:flex-wrap md:gap-y-1.5"
+            className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4 lg:gap-4"
           >
             {BIOGRAPHY_CHAPTERS.map((chapter) => {
               const isSelected = chapter.id === activeChapter.id;
+              const meta = CHAPTER_ERA_META[chapter.id];
               return (
                 <button
                   key={chapter.id}
@@ -169,17 +467,38 @@ export function BiographyPage({
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => handleSelectChapter(chapter.id)}
-                  className={`relative min-h-[48px] shrink-0 inline-flex items-center text-xs font-semibold uppercase tracking-[0.11em] transition-colors duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
+                  className={`group relative flex flex-col justify-between px-4 py-3.5 text-left transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
                     isSelected
-                      ? 'text-[#5C1319]'
-                      : 'text-[#52525B] hover:text-[#1A1A1A]'
+                      ? 'border border-[#5C1319] bg-[#5C1319] text-white shadow-sm'
+                      : 'border border-[#DDD7CD] bg-white text-[#1A1A1A] hover:border-[#5C1319]'
                   }`}
                 >
-                  <span>{chapter.tabLabel}</span>
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.12em]">
+                      <span className={isSelected ? 'text-[#EAB34B]' : 'text-[#7A1C24]'}>
+                        {meta?.roman ?? chapter.tabLabel.split('.')[0]}
+                      </span>
+                      <span
+                        className={`hidden tabular-nums sm:inline ${
+                          isSelected ? 'text-[#FAF9F6]/80' : 'text-[#52525B]'
+                        }`}
+                      >
+                        {meta?.span ?? ''}
+                      </span>
+                    </div>
+                    <span
+                      className={`mt-1 block font-serif text-[15px] font-bold leading-snug sm:text-base ${
+                        isSelected ? 'text-white' : 'text-[#1A1A1A] group-hover:text-[#5C1319]'
+                      }`}
+                    >
+                      {meta?.shortTitle ?? chapter.tabLabel}
+                    </span>
+                  </div>
+
                   {isSelected && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D99B26]"
+                      className="absolute inset-x-0 bottom-0 h-[3px] bg-[#D99B26]"
                     />
                   )}
                 </button>

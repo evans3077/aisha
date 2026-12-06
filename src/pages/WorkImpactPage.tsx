@@ -1,15 +1,19 @@
-import { MouseEvent } from 'react';
+import { MouseEvent, useRef } from 'react';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import {
+  PAGE_HERO_MEDIA,
   POLICY_DELIVERY_DETAILS,
   PageId,
+  PolicyDeliveryDetail,
   WORK_PILLARS,
+  WorkPillar,
   WorkPillarFilter,
 } from '../data/biographyData';
 import { PAGE_TO_PATH } from '../config/platformConfig';
 import { EditorialImage } from '../components/EditorialImage';
 import { GrassrootsSignupBanner } from '../components/GrassrootsSignupBanner';
 import { NextStepCountdown } from '../components/NextStepCountdown';
+import { SectionReadingProgress } from '../components/ReadingProgress';
 import { ParallaxFrame, Reveal } from '../components/Reveal';
 import { SubCountyExplorer } from '../components/SubCountyExplorer';
 
@@ -26,11 +30,17 @@ interface WorkImpactPageProps {
   ) => void;
 }
 
-const FILTER_TABS: { id: WorkPillarFilter; label: string }[] = [
-  { id: 'all', label: 'All Pillars' },
-  { id: 'public-service', label: 'Public Service & Huduma' },
-  { id: 'kilifi-ngcdf', label: 'Kilifi & Malindi NG-CDF' },
-  { id: 'women-youth', label: 'Women & Youth Capital' },
+const FILTER_TABS: { id: WorkPillarFilter; label: string; tag: string }[] = [
+  { id: 'all', label: 'All Pillars', tag: '03 Records' },
+  { id: 'public-service', label: 'Public Service & Huduma', tag: '2022 – 2025' },
+  { id: 'kilifi-ngcdf', label: 'Kilifi & Malindi NG-CDF', tag: '5 Wards' },
+  { id: 'women-youth', label: 'Women & Youth Capital', tag: 'National' },
+];
+
+const HERO_PROOF_LEDGER = [
+  { value: '7 AM – 7 PM', label: 'Huduma Hours' },
+  { value: '5 Wards', label: 'Malindi NG-CDF' },
+  { value: 'Tuinuke *222#', label: 'Chama Credit' },
 ];
 
 const GOLD_UNDERLINE_LINK =
@@ -62,10 +72,12 @@ export function WorkImpactPage({
     onNavigate(page, options);
   };
 
+  const heroPhoto = PAGE_HERO_MEDIA.work;
+
   return (
     <div>
-      {/* Warm Coastal Sand Header Band */}
-      <section className="border-b border-[#E4E0D8] bg-[#F3EFEA] pt-6 pb-6 sm:pt-10 sm:pb-8">
+      {/* Bespoke Architectural Delivery Ledger Hero */}
+      <section className="border-b border-[#E4E0D8] bg-[#F3EFEA] pt-5 pb-8 sm:pt-8 sm:pb-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav
             aria-label="Breadcrumb"
@@ -74,7 +86,7 @@ export function WorkImpactPage({
             <a
               href={PAGE_TO_PATH.home}
               onClick={(e) => handleAnchorClick(e, 'home')}
-              className="inline-flex min-h-[48px] items-center hover:text-[#5C1319] hover:underline"
+              className="inline-flex min-h-[44px] items-center hover:text-[#5C1319] hover:underline"
             >
               Home
             </a>
@@ -82,55 +94,100 @@ export function WorkImpactPage({
             <span className="font-semibold text-[#5C1319]">Our Work</span>
           </nav>
 
-          <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-3xl">
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+            {/* Left Column: Headline, Context & Pillar Selector Grid */}
+            <div className="lg:col-span-7">
               <div className="flex items-center gap-3">
                 <span aria-hidden="true" className="h-[2px] w-10 bg-[#D99B26]" />
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
                   Policy &amp; Constituency Delivery Record
                 </p>
               </div>
-              <h1 className="mt-3 font-serif text-[clamp(2rem,4.5vw,3.25rem)] font-bold leading-[1.1] tracking-tight text-[#1A1A1A] text-balance">
+
+              <h1 className="mt-3 font-serif text-[clamp(2rem,4.5vw,3.25rem)] font-bold leading-[1.08] tracking-tight text-[#1A1A1A] text-balance">
                 Huduma Reform, Malindi 5-Ward Delivery &amp; Women’s Capital
               </h1>
-            </div>
-            <p className="max-w-md text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">
-              Detailed record of ministerial public-service modernization, ward-level Malindi
-              NG-CDF investments, and national affirmative capital initiatives.
-            </p>
-          </div>
 
-          {/* 48px Filter Tabs with Gold Active Indicator */}
-          <div
-            role="tablist"
-            aria-label="Filter policy and delivery pillars"
-            className="mt-6 flex items-center gap-6 overflow-x-auto no-scrollbar border-t border-[#E4E0D8] pt-2 md:flex-wrap md:gap-y-1.5"
-          >
-            {FILTER_TABS.map((tab) => {
-              const isActive = pillarFilter === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => onSelectFilter(tab.id)}
-                  className={`relative min-h-[48px] shrink-0 inline-flex items-center text-xs font-semibold uppercase tracking-[0.11em] transition-colors duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
-                    isActive
-                      ? 'text-[#5C1319]'
-                      : 'text-[#52525B] hover:text-[#1A1A1A]'
-                  }`}
-                >
-                  <span>{tab.label}</span>
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D99B26]"
-                    />
-                  )}
-                </button>
-              );
-            })}
+              <p className="mt-4 max-w-2xl text-[16px] leading-[1.65] text-[#3F3F46] sm:text-[17px]">
+                Verified record of ministerial public-service modernization, ward-level Malindi
+                NG-CDF schools and roads, and national affirmative capital programs.
+              </p>
+
+              {/* Bespoke 2x2 / 4-col Delivery Filter Grid */}
+              <div
+                role="tablist"
+                aria-label="Filter policy and delivery pillars"
+                className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4"
+              >
+                {FILTER_TABS.map((tab) => {
+                  const isActive = pillarFilter === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => onSelectFilter(tab.id)}
+                      className={`group relative flex min-h-[60px] flex-col justify-between px-3.5 py-2.5 text-left transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
+                        isActive
+                          ? 'border border-[#5C1319] bg-[#5C1319] text-white shadow-sm'
+                          : 'border border-[#DDD7CD] bg-white text-[#1A1A1A] hover:border-[#5C1319]'
+                      }`}
+                    >
+                      <span
+                        className={`text-[10px] font-semibold uppercase tracking-[0.12em] tabular-nums ${
+                          isActive ? 'text-[#EAB34B]' : 'text-[#7A1C24]'
+                        }`}
+                      >
+                        {tab.tag}
+                      </span>
+                      <span
+                        className={`mt-1 font-serif text-[13px] font-bold leading-snug sm:text-sm ${
+                          isActive ? 'text-white' : 'text-[#1A1A1A] group-hover:text-[#5C1319]'
+                        }`}
+                      >
+                        {tab.label}
+                      </span>
+                      {isActive && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-0 bottom-0 h-[3px] bg-[#D99B26]"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Right Column: Editorial Delivery Plate + Burgundy Proof Ledger */}
+            <div className="lg:col-span-5">
+              <div className="overflow-hidden border border-[#E4E0D8] bg-white shadow-lg">
+                <div className="aspect-[16/10] w-full overflow-hidden">
+                  <img
+                    src={heroPhoto.src}
+                    alt={heroPhoto.alt}
+                    referrerPolicy="no-referrer"
+                    loading="eager"
+                    decoding="async"
+                    className="h-full w-full object-cover object-[center_18%]"
+                  />
+                </div>
+
+                <dl className="grid grid-cols-3 divide-x divide-white/15 bg-[#5C1319] text-white">
+                  {HERO_PROOF_LEDGER.map((stat) => (
+                    <div key={stat.label} className="px-3 py-3.5 sm:px-4">
+                      <dt className="font-serif text-sm font-bold tabular-nums text-[#EAB34B] sm:text-base">
+                        {stat.value}
+                      </dt>
+                      <dd className="mt-0.5 text-[11px] font-medium leading-tight text-[#FAF9F6]/85 sm:text-xs">
+                        {stat.label}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -143,33 +200,104 @@ export function WorkImpactPage({
           );
 
           return (
-            <section
+            <PillarArticleSection
               key={pillar.id}
-              id={pillar.id}
-              className={`border-b border-[#E4E0D8] py-12 md:py-16 ${
-                idx % 2 === 0 ? 'bg-white' : 'bg-[#FAF9F6]'
-              }`}
-            >
-              <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-                  {/* Sticky Left Column */}
-                  <div className="lg:col-span-5 lg:sticky lg:top-28 self-start">
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-[#52525B]">
-                      <span aria-hidden="true" className="h-[2px] w-8 bg-[#D99B26]" />
-                      <span className="font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
-                        {pillar.eyebrow}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span className="tabular-nums">{pillar.timeframe}</span>
-                    </div>
+              pillar={pillar}
+              idx={idx}
+              totalCount={visiblePillars.length}
+              matchedSummary={matchedSummary}
+              onAnchorClick={handleAnchorClick}
+            />
+          );
+        })}
+      </div>
 
-                    <h2 className="mt-4 font-serif text-[clamp(1.75rem,3.4vw,2.5rem)] font-bold leading-[1.15] tracking-tight text-[#1A1A1A] text-balance">
-                      {pillar.title}
-                    </h2>
+      <SubCountyExplorer
+        sectionId="work-subcounty-explorer"
+        surface={visiblePillars.length % 2 === 0 ? 'white' : 'alabaster'}
+        onActionClick={() =>
+          onNavigate('kilifi-hub', { scrollToId: 'upcoming-town-halls' })
+        }
+        actionLabel="RSVP & Access Kilifi Hub"
+      />
 
-                    <p className="mt-4 text-[16px] leading-[1.68] text-[#52525B] sm:text-[17px]">
-                      {pillar.lead}
-                    </p>
+      <GrassrootsSignupBanner sectionId="work-grassroots" surface="sand" />
+
+      <NextStepCountdown
+        eyebrow="Up Next · Official Newsroom"
+        targetTitle="Highlights & Press"
+        onContinue={() => onNavigate('media')}
+        resetKey="work"
+      />
+    </div>
+  );
+}
+
+interface PillarArticleSectionProps {
+  pillar: PolicyDeliveryDetail;
+  idx: number;
+  totalCount: number;
+  matchedSummary?: WorkPillar;
+  onAnchorClick: (
+    e: MouseEvent<HTMLAnchorElement>,
+    page: PageId,
+    options?: {
+      pillarFilter?: WorkPillarFilter;
+      chapterId?: string;
+      scrollToId?: string;
+    }
+  ) => void;
+}
+
+function PillarArticleSection({
+  pillar,
+  idx,
+  totalCount,
+  matchedSummary,
+  onAnchorClick,
+}: PillarArticleSectionProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  return (
+    <section
+      ref={sectionRef}
+      id={pillar.id}
+      className={`border-b border-[#E4E0D8] py-12 md:py-16 ${
+        idx % 2 === 0 ? 'bg-white' : 'bg-[#FAF9F6]'
+      }`}
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
+          {/* Sticky Left Column */}
+          <div className="lg:col-span-5 lg:sticky lg:top-28 self-start">
+            <div className="flex items-center justify-between gap-3 text-xs text-[#52525B]">
+              <div className="flex flex-wrap items-center gap-3">
+                <span aria-hidden="true" className="h-[2px] w-8 bg-[#D99B26]" />
+                <span className="font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
+                  {pillar.eyebrow}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="tabular-nums">{pillar.timeframe}</span>
+              </div>
+              <span className="font-mono text-xs font-medium tabular-nums text-[#52525B] shrink-0">
+                Pillar {idx + 1}/{totalCount}
+              </span>
+            </div>
+
+            <h2 className="mt-4 font-serif text-[clamp(1.75rem,3.4vw,2.5rem)] font-bold leading-[1.15] tracking-tight text-[#1A1A1A] text-balance">
+              {pillar.title}
+            </h2>
+
+            <SectionReadingProgress
+              targetRef={sectionRef}
+              label="Record Progress"
+              resetKey={pillar.id}
+              className="mt-4"
+            />
+
+            <p className="mt-4 text-[16px] leading-[1.68] text-[#52525B] sm:text-[17px]">
+              {pillar.lead}
+            </p>
 
                     {matchedSummary && matchedSummary.metrics.length > 0 && (
                       <dl className="mt-6 grid grid-cols-2 gap-4 border-y border-[#E4E0D8] py-4">
@@ -190,7 +318,7 @@ export function WorkImpactPage({
                       <a
                         href={PAGE_TO_PATH.biography}
                         onClick={(e) =>
-                          handleAnchorClick(e, 'biography', {
+                          onAnchorClick(e, 'biography', {
                             chapterId: pillar.targetChapterId,
                           })
                         }
@@ -202,7 +330,7 @@ export function WorkImpactPage({
 
                       <a
                         href={PAGE_TO_PATH['kilifi-hub']}
-                        onClick={(e) => handleAnchorClick(e, 'kilifi-hub')}
+                        onClick={(e) => onAnchorClick(e, 'kilifi-hub')}
                         className="group inline-flex min-h-[48px] items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319]"
                       >
                         <span className={GOLD_UNDERLINE_LINK}>Access Constituent Programs</span>
@@ -290,27 +418,5 @@ export function WorkImpactPage({
                 </div>
               </div>
             </section>
-          );
-        })}
-      </div>
-
-      <SubCountyExplorer
-        sectionId="work-subcounty-explorer"
-        surface={visiblePillars.length % 2 === 0 ? 'white' : 'alabaster'}
-        onActionClick={() =>
-          onNavigate('kilifi-hub', { scrollToId: 'upcoming-town-halls' })
-        }
-        actionLabel="RSVP & Access Kilifi Hub"
-      />
-
-      <GrassrootsSignupBanner sectionId="work-grassroots" surface="sand" />
-
-      <NextStepCountdown
-        eyebrow="Up Next · Official Newsroom"
-        targetTitle="Highlights & Press"
-        onContinue={() => onNavigate('media')}
-        resetKey="work"
-      />
-    </div>
   );
 }

@@ -1577,6 +1577,37 @@ export const PRESS_KIT_ASSETS: PressKitAsset[] = [
   },
 ];
 
+export const PAGE_HERO_MEDIA: Record<
+  'biography' | 'work' | 'media' | 'kilifi-hub',
+  EditorialPhoto
+> = {
+  biography: {
+    src: vettingPortraitImg,
+    alt: 'Editorial portrait of Hon. Aisha Jumwa Karisa Katana testifying before Parliament',
+    caption: 'From Takaungu Ward (1997) to National Cabinet leadership (2022–2025).',
+    assetFilename: 'aisha-jumwa-vetting-portrait-2022.jpg',
+  },
+  work: {
+    src: podiumAddressImg,
+    alt: 'Hon. Aisha Jumwa addressing citizens from an official podium draped in Kenyan national colours',
+    caption: 'Cabinet delivery: 7 AM–7 PM Huduma Centres, Malindi NG-CDF & Tuinuke capital.',
+    assetFilename: 'aisha-jumwa-podium-address-2023.jpg',
+  },
+  media: {
+    src: pressBriefingImg,
+    alt: 'Cabinet Secretary Aisha Jumwa addressing national press microphones alongside National Government Administration Officers',
+    caption: 'Joint national public-service press briefing · Nairobi, 2023.',
+    assetFilename: 'aisha-jumwa-press-briefing-administration-2023.png',
+  },
+  'kilifi-hub': {
+    src: coastalRallyImg,
+    alt: 'Hon. Aisha Jumwa engaging citizens at a public coastal gathering in Kilifi County',
+    caption: 'Direct engagement across all 7 Kilifi sub-counties and 35 electoral wards.',
+    assetFilename: 'aisha-jumwa-coastal-rally-address.png',
+  },
+};
+
+
 
 
 

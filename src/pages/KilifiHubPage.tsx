@@ -21,6 +21,7 @@ import {
   KilifiSubCountyId,
   LIAISON_OFFICES,
   MEDIA_KIT_TEXT,
+  PAGE_HERO_MEDIA,
   PageId,
   READINESS_CHECKLISTS,
   SubCountyProfile,
@@ -253,10 +254,12 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
     }
   };
 
+  const heroPhoto = PAGE_HERO_MEDIA['kilifi-hub'];
+
   return (
     <div>
-      {/* Warm Coastal Sand Header Band */}
-      <section className="border-b border-[#E4E0D8] bg-[#F3EFEA] pt-6 pb-6 sm:pt-10 sm:pb-8">
+      {/* Bespoke Constituent Portal & Sub-County Command Hero */}
+      <section className="border-b border-[#E4E0D8] bg-[#FAF9F6] pt-5 pb-9 sm:pt-8 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav
             aria-label="Breadcrumb"
@@ -265,7 +268,7 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
             <a
               href={PAGE_TO_PATH.home}
               onClick={(e) => handleAnchorClick(e, 'home')}
-              className="inline-flex min-h-[48px] items-center transition-colors hover:text-[#7A1C24] hover:underline"
+              className="inline-flex min-h-[44px] items-center transition-colors hover:text-[#7A1C24] hover:underline"
             >
               Home
             </a>
@@ -273,58 +276,110 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
             <span className="font-semibold text-[#5C1319]">Kilifi Hub</span>
           </nav>
 
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-3xl">
-              <div className="mb-2.5 h-[2px] w-10 bg-[#D99B26]" aria-hidden="true" />
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
-                Constituent Services &amp; 2027 Vision Portal
-              </p>
-              <h1 className="mt-2 font-serif text-[clamp(1.875rem,4.5vw,3.125rem)] font-bold leading-[1.1] tracking-tight text-[#1A1A1A] text-balance">
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+            {/* Left Column: Title, Context & Quick-Jump Service Bar */}
+            <div className="lg:col-span-7">
+              <div className="flex items-center gap-3">
+                <span aria-hidden="true" className="h-[2px] w-10 bg-[#D99B26]" />
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
+                  Constituent Services &amp; 2027 Vision Portal
+                </p>
+              </div>
+
+              <h1 className="mt-3 font-serif text-[clamp(2rem,4.5vw,3.25rem)] font-bold leading-[1.08] tracking-tight text-[#1A1A1A] text-balance">
                 Serving Families Across All Seven Kilifi Sub-Counties
               </h1>
-            </div>
-            <p className="max-w-md text-[16px] leading-[1.62] text-[#52525B] sm:text-[17px]">
-              Explore sub-county delivery, RSVP for upcoming town halls, prepare bursary or chama
-              documents, and connect with our Malindi and Kilifi Town liaison desks.
-            </p>
-          </div>
 
-          {/* Constituent Quick-Jump Strip */}
-          <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-[#E4E0D8] pt-4">
-            <a
-              href="#hub-subcounty-explorer"
-              className="inline-flex min-h-[44px] items-center border border-[#E4E0D8] bg-white px-4 text-xs font-semibold uppercase tracking-[0.11em] text-[#1A1A1A] hover:border-[#5C1319]"
-            >
-              7 Sub-Counties
-            </a>
-            <a
-              href="#upcoming-town-halls"
-              className="inline-flex min-h-[44px] items-center border border-[#E4E0D8] bg-white px-4 text-xs font-semibold uppercase tracking-[0.11em] text-[#1A1A1A] hover:border-[#5C1319]"
-            >
-              Town Hall Calendar
-            </a>
-            <a
-              href="#empowerment-readiness"
-              className="inline-flex min-h-[44px] items-center border border-[#E4E0D8] bg-white px-4 text-xs font-semibold uppercase tracking-[0.11em] text-[#1A1A1A] hover:border-[#5C1319]"
-            >
-              Bursary &amp; Chama Checklist
-            </a>
-            <a
-              href="#liaison-offices"
-              className="inline-flex min-h-[44px] items-center border border-[#E4E0D8] bg-white px-4 text-xs font-semibold uppercase tracking-[0.11em] text-[#1A1A1A] hover:border-[#5C1319]"
-            >
-              Liaison Desks
-            </a>
-            {onOpenDonate && (
-              <button
-                type="button"
-                onClick={onOpenDonate}
-                className="inline-flex min-h-[44px] items-center gap-2 bg-[#5C1319] px-4 text-xs font-semibold uppercase tracking-[0.11em] text-white transition-colors hover:bg-[#161618]"
-              >
-                <HeartHandshake className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
-                <span>Support Movement</span>
-              </button>
-            )}
+              <p className="mt-4 max-w-2xl text-[16px] leading-[1.65] text-[#3F3F46] sm:text-[17px]">
+                Explore sub-county delivery, RSVP for upcoming town halls, prepare bursary or chama
+                documents, and connect directly with our Malindi and Kilifi Town liaison desks.
+              </p>
+
+              {/* Constituent Quick-Jump Strip */}
+              <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-[#E4E0D8] pt-5">
+                <a
+                  href="#hub-subcounty-explorer"
+                  className="inline-flex min-h-[44px] items-center border border-[#DDD7CD] bg-white px-4 text-xs font-semibold uppercase tracking-[0.11em] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
+                >
+                  7 Sub-Counties
+                </a>
+                <a
+                  href="#upcoming-town-halls"
+                  className="inline-flex min-h-[44px] items-center border border-[#DDD7CD] bg-white px-4 text-xs font-semibold uppercase tracking-[0.11em] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
+                >
+                  Town Hall Calendar
+                </a>
+                <a
+                  href="#empowerment-readiness"
+                  className="inline-flex min-h-[44px] items-center border border-[#DDD7CD] bg-white px-4 text-xs font-semibold uppercase tracking-[0.11em] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
+                >
+                  Bursary &amp; Chama Checklist
+                </a>
+                <a
+                  href="#liaison-offices"
+                  className="inline-flex min-h-[44px] items-center border border-[#DDD7CD] bg-white px-4 text-xs font-semibold uppercase tracking-[0.11em] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
+                >
+                  Liaison Desks
+                </a>
+                {onOpenDonate && (
+                  <button
+                    type="button"
+                    onClick={onOpenDonate}
+                    className="inline-flex min-h-[44px] items-center gap-2 bg-[#5C1319] px-4 text-xs font-semibold uppercase tracking-[0.11em] text-white transition-colors hover:bg-[#161618]"
+                  >
+                    <HeartHandshake className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
+                    <span>Support Movement</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Right Column: Kilifi Field Photo + Sub-County Command Card */}
+            <div className="lg:col-span-5">
+              <div className="overflow-hidden border border-[#E4E0D8] bg-[#5C1319] text-white shadow-lg">
+                <div className="aspect-[16/10] w-full overflow-hidden">
+                  <img
+                    src={heroPhoto.src}
+                    alt={heroPhoto.alt}
+                    referrerPolicy="no-referrer"
+                    loading="eager"
+                    decoding="async"
+                    className="h-full w-full object-cover object-[center_18%]"
+                  />
+                </div>
+
+                <div className="p-5">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#EAB34B]">
+                    7 Sub-Counties · 35 Electoral Wards
+                  </p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#FAF9F6]/90">
+                    Malindi · Kilifi North · Kilifi South · Magarini · Ganze · Kaloleni · Rabai
+                  </p>
+
+                  <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-white/15 pt-4">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setVisionError('');
+                        setVisionRefCode(null);
+                        setVisionModalOpen(true);
+                      }}
+                      className="inline-flex min-h-[44px] items-center gap-2 bg-[#D99B26] px-4 text-xs font-bold uppercase tracking-[0.12em] text-[#161618] transition-colors hover:bg-white whitespace-nowrap"
+                    >
+                      <span>Submit Ward Priority</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+
+                    <a
+                      href="#upcoming-town-halls"
+                      className="inline-flex min-h-[44px] items-center text-xs font-semibold uppercase tracking-[0.12em] text-[#EAB34B] hover:text-white hover:underline whitespace-nowrap"
+                    >
+                      RSVP Town Halls
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
