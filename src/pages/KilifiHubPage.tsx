@@ -54,7 +54,7 @@ const TOWN_HALL_FILTERS: TownHallFilter[] = [
 ];
 
 const MODAL_INPUT_CLASS =
-  'mt-1 min-h-[48px] w-full rounded-none border-0 border-b border-[#1A1A1A]/25 bg-transparent px-0 py-2.5 text-[16px] text-[#1A1A1A] placeholder:text-[#52525B]/55 transition-colors focus:border-[#7A1C24] focus:outline-none';
+  'mt-1 min-h-[48px] w-full rounded-none border-0 border-b border-[#1A1A1A]/30 bg-transparent px-0 py-2.5 text-[16px] text-[#1A1A1A] placeholder:text-[#52525B]/85 transition-colors focus:border-[#7A1C24] focus:outline-none';
 
 export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
   const [bursaryModalOpen, setBursaryModalOpen] = useState(false);
@@ -227,7 +227,6 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
             <Reveal delay={0}>
               <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-8 md:border-b-0 md:pb-0">
                 <div>
-                  <div className="mb-4 h-[2px] w-8 bg-[#D99B26]" aria-hidden="true" />
                   <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
                     Education &amp; Capital
                   </p>
@@ -260,7 +259,6 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
             <Reveal delay={120}>
               <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-8 md:border-b-0 md:pb-0">
                 <div>
-                  <div className="mb-4 h-[2px] w-8 bg-[#D99B26]" aria-hidden="true" />
                   <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
                     Community Listening
                   </p>
@@ -296,7 +294,6 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
             <Reveal delay={240}>
               <article className="group flex h-full flex-col justify-between">
                 <div>
-                  <div className="mb-4 h-[2px] w-8 bg-[#D99B26]" aria-hidden="true" />
                   <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
                     Press &amp; Journalists
                   </p>
@@ -304,8 +301,8 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                     Download Press &amp; Media Kit
                   </h2>
                   <p className="mt-3 text-[17px] leading-[1.65] text-[#52525B]">
-                    Instant download of verified biographical milestones, public service reform
-                    highlights, and official liaison office contacts.
+                    Download verified biographical milestones, public service reform records, and
+                    official liaison office contacts.
                   </p>
                 </div>
                 <div className="mt-4">
@@ -359,7 +356,7 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
               </div>
               <p className="max-w-md text-[17px] leading-[1.65] text-[#52525B]">
                 Filter listening barazas, Huduma Mashinani camps, and women’s cooperative forums by
-                sub-county and reserve your seat in one click.
+                sub-county to reserve a seat in advance.
               </p>
             </div>
           </Reveal>
@@ -368,7 +365,7 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
           <div
             role="tablist"
             aria-label="Filter upcoming town halls by sub-county"
-            className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-[#E4E0D8] pb-3"
+            className="mt-6 flex items-center gap-5 overflow-x-auto no-scrollbar border-b border-[#E4E0D8] pb-2 md:flex-wrap md:pb-3"
           >
             {TOWN_HALL_FILTERS.map((filter) => {
               const isActive = townHallFilter === filter;
@@ -485,7 +482,7 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                 <div className="flex items-center gap-3">
                   <span aria-hidden="true" className="h-[2px] w-10 bg-[#D99B26]" />
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
-                    Interactive Application Readiness Guide
+                    Application Readiness Guide
                   </p>
                 </div>
                 <h2 className="mt-2.5 font-serif text-[clamp(1.75rem,3.6vw,2.5rem)] font-bold leading-[1.12] tracking-tight text-[#1A1A1A] text-balance">
@@ -504,7 +501,7 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
             <div
               role="tablist"
               aria-label="Choose readiness checklist track"
-              className="flex flex-wrap items-center gap-2.5"
+              className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:pb-0"
             >
               {READINESS_CHECKLISTS.map((track) => {
                 const isActive = track.id === activeTrack.id;
@@ -518,13 +515,13 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                       setActiveTrackId(track.id);
                       setChecklistCopied(false);
                     }}
-                    className={`relative inline-flex min-h-[48px] max-w-full items-center px-4 text-xs font-semibold uppercase tracking-[0.11em] transition-colors whitespace-nowrap truncate sm:px-5 ${
+                    className={`relative inline-flex min-h-[48px] shrink-0 items-center px-4 text-xs font-semibold uppercase tracking-[0.11em] transition-colors whitespace-nowrap sm:px-5 ${
                       isActive
                         ? 'bg-[#5C1319] text-white'
                         : 'border border-[#E4E0D8] bg-[#FAF9F6] text-[#1A1A1A] hover:border-[#5C1319]'
                     }`}
                   >
-                    <span className="truncate">{track.tabLabel}</span>
+                    <span>{track.tabLabel}</span>
                     {isActive && (
                       <span
                         aria-hidden="true"
@@ -675,9 +672,9 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                     <EditorialImage
                       src={office.image.src}
                       alt={office.image.alt}
-                      aspectClass="aspect-[4/3]"
+                      aspectClass="aspect-[3/2]"
                       radiusClass="rounded-sm"
-                      objectPositionClass="object-[center_20%]"
+                      objectPositionClass="object-[center_18%]"
                       zoomOnHover
                     />
 
@@ -708,7 +705,6 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
             <Reveal delay={240} className="lg:col-span-4">
               <div className="flex h-full flex-col justify-between border border-[#E4E0D8] bg-white p-6 sm:p-7">
                 <div>
-                  <div className="mb-4 h-[2px] w-8 bg-[#D99B26]" aria-hidden="true" />
                   <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
                     Verified Broadcasts &amp; Updates
                   </p>
@@ -805,11 +801,10 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
 
             {rsvpPassCode ? (
               <div className="mt-6 bg-[#5C1319] p-6 text-white sm:p-7">
-                <div className="mb-3 h-[2px] w-10 bg-[#D99B26]" aria-hidden="true" />
                 <div className="flex items-start gap-3">
-                  <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-[#D99B26]" />
+                  <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-[#EAB34B]" />
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#D99B26]">
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#EAB34B]">
                       Seat Reserved · Reference {rsvpPassCode}
                     </p>
                     <h4 className="mt-1 font-serif text-2xl font-bold text-white">

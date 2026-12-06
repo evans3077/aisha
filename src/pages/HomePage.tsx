@@ -48,7 +48,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             <div className="md:col-span-6">
               <div className="flex items-center gap-3">
                 <span aria-hidden="true" className="h-[2px] w-10 bg-[#D99B26]" />
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D99B26] sm:text-xs">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#EAB34B] sm:text-xs">
                   KILIFI COUNTY · REPUBLIC OF KENYA
                 </p>
               </div>
@@ -89,12 +89,12 @@ export function HomePage({ onNavigate }: HomePageProps) {
               </div>
             </div>
 
-            {/* Right Column: Compact Mobile Portrait + 2-Thumb Row (< 768px) & Desktop Staggered Mosaic (>= 768px) */}
+            {/* Right Column: Native-Landscape Editorial Mosaic (Mobile & Desktop) */}
             <div className="md:col-span-6">
               {/* Compact Mobile Hero Photos */}
               <div className="md:hidden">
                 <div className="overflow-hidden rounded-sm border border-[#D99B26]/55 bg-[#460D12] shadow-xl">
-                  <div className="aspect-[4/3] w-full overflow-hidden">
+                  <div className="aspect-[3/2] w-full overflow-hidden">
                     <img
                       src={HERO_MOSAIC_PHOTOS.primary.src}
                       alt={HERO_MOSAIC_PHOTOS.primary.alt}
@@ -102,85 +102,83 @@ export function HomePage({ onNavigate }: HomePageProps) {
                       loading="eager"
                       decoding="async"
                       fetchPriority="high"
-                      className="h-full w-full object-cover object-top"
+                      className="h-full w-full object-cover object-[center_18%]"
                     />
                   </div>
                 </div>
 
                 <div className="mt-3 grid grid-cols-2 gap-3">
                   <div className="overflow-hidden rounded-sm border border-[#D99B26]/40 bg-[#460D12]">
-                    <div className="aspect-[16/10] w-full overflow-hidden">
+                    <div className="aspect-[3/2] w-full overflow-hidden">
                       <img
                         src={HERO_MOSAIC_PHOTOS.secondaryTop.src}
                         alt={HERO_MOSAIC_PHOTOS.secondaryTop.alt}
                         referrerPolicy="no-referrer"
                         loading="eager"
                         decoding="async"
-                        className="h-full w-full object-cover object-[center_20%]"
+                        className="h-full w-full object-cover object-[center_18%]"
                       />
                     </div>
                   </div>
                   <div className="overflow-hidden rounded-sm border border-[#D99B26]/40 bg-[#460D12]">
-                    <div className="aspect-[16/10] w-full overflow-hidden">
+                    <div className="aspect-[3/2] w-full overflow-hidden">
                       <img
                         src={HERO_MOSAIC_PHOTOS.secondaryBottom.src}
                         alt={HERO_MOSAIC_PHOTOS.secondaryBottom.alt}
                         referrerPolicy="no-referrer"
                         loading="eager"
                         decoding="async"
-                        className="h-full w-full object-cover object-[center_20%]"
+                        className="h-full w-full object-cover object-[center_18%]"
                       />
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Tablet & Desktop Staggered 3-Photo Parallax Mosaic */}
-              <div className="hidden md:grid grid-cols-12 items-start gap-4 lg:gap-5">
-                <div className="col-span-7 pt-6 lg:pt-8">
-                  <ParallaxFrame range={16}>
-                    <div className="group overflow-hidden rounded-sm border border-[#D99B26]/55 bg-[#460D12] shadow-2xl">
-                      <div className="aspect-[3/4] w-full overflow-hidden">
-                        <img
-                          src={HERO_MOSAIC_PHOTOS.primary.src}
-                          alt={HERO_MOSAIC_PHOTOS.primary.alt}
-                          referrerPolicy="no-referrer"
-                          loading="eager"
-                          decoding="async"
-                          fetchPriority="high"
-                          className="h-full w-full object-cover object-[44%_18%] transition-transform duration-700 ease-out group-hover:scale-105"
-                        />
-                      </div>
+              {/* Tablet & Desktop 1-Over-2 Landscape Parallax Mosaic (Matches natural 3:2 photo framing) */}
+              <div className="hidden space-y-4 md:block">
+                <ParallaxFrame range={12}>
+                  <div className="group overflow-hidden rounded-sm border border-[#D99B26]/55 bg-[#460D12] shadow-2xl">
+                    <div className="aspect-[3/2] w-full overflow-hidden">
+                      <img
+                        src={HERO_MOSAIC_PHOTOS.primary.src}
+                        alt={HERO_MOSAIC_PHOTOS.primary.alt}
+                        referrerPolicy="no-referrer"
+                        loading="eager"
+                        decoding="async"
+                        fetchPriority="high"
+                        className="h-full w-full object-cover object-[center_18%] transition-transform duration-700 ease-out group-hover:scale-105"
+                      />
                     </div>
-                  </ParallaxFrame>
-                </div>
+                  </div>
+                </ParallaxFrame>
 
-                <div className="col-span-5 space-y-4 lg:space-y-5">
-                  <ParallaxFrame range={-22}>
+                <div className="grid grid-cols-2 gap-4">
+                  <ParallaxFrame range={-12}>
                     <div className="group overflow-hidden rounded-sm border border-[#D99B26]/40 bg-[#460D12] shadow-xl">
-                      <div className="aspect-[4/3] w-full overflow-hidden">
+                      <div className="aspect-[3/2] w-full overflow-hidden">
                         <img
                           src={HERO_MOSAIC_PHOTOS.secondaryTop.src}
                           alt={HERO_MOSAIC_PHOTOS.secondaryTop.alt}
                           referrerPolicy="no-referrer"
                           loading="eager"
                           decoding="async"
-                          className="h-full w-full object-cover object-[center_20%] transition-transform duration-700 ease-out group-hover:scale-105"
+                          className="h-full w-full object-cover object-[center_18%] transition-transform duration-700 ease-out group-hover:scale-105"
                         />
                       </div>
                     </div>
                   </ParallaxFrame>
 
-                  <ParallaxFrame range={24}>
+                  <ParallaxFrame range={14}>
                     <div className="group overflow-hidden rounded-sm border border-[#D99B26]/40 bg-[#460D12] shadow-xl">
-                      <div className="aspect-[4/5] w-full overflow-hidden">
+                      <div className="aspect-[3/2] w-full overflow-hidden">
                         <img
                           src={HERO_MOSAIC_PHOTOS.secondaryBottom.src}
                           alt={HERO_MOSAIC_PHOTOS.secondaryBottom.alt}
                           referrerPolicy="no-referrer"
                           loading="eager"
                           decoding="async"
-                          className="h-full w-full object-cover object-[center_20%] transition-transform duration-700 ease-out group-hover:scale-105"
+                          className="h-full w-full object-cover object-[center_18%] transition-transform duration-700 ease-out group-hover:scale-105"
                         />
                       </div>
                     </div>
@@ -240,16 +238,15 @@ export function HomePage({ onNavigate }: HomePageProps) {
                     <EditorialImage
                       src={PERSONAL_LETTER.portrait.src}
                       alt={PERSONAL_LETTER.portrait.alt}
-                      aspectClass="aspect-[4/3]"
+                      aspectClass="aspect-[3/2]"
                       radiusClass="rounded-sm"
-                      objectPositionClass="object-[center_20%]"
+                      objectPositionClass="object-[center_18%]"
                       zoomOnHover
                     />
                   </div>
                 </ParallaxFrame>
 
                 <blockquote className="mt-6 border-y border-[#E4E0D8] py-5 text-center">
-                  <div className="mx-auto mb-3 h-[2px] w-10 bg-[#D99B26]" aria-hidden="true" />
                   <p className="font-serif text-[clamp(1.15rem,2vw,1.4rem)] italic leading-[1.48] text-[#5C1319]">
                     “{PERSONAL_LETTER.pullQuote}”
                   </p>
@@ -353,7 +350,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 <article className="group flex h-full flex-col justify-between">
                   <div>
                     <div className="flex items-center gap-3">
-                      <span className="font-serif text-lg font-bold tabular-nums text-[#D99B26]">
+                      <span className="font-serif text-lg font-bold tabular-nums text-[#8A5D0A]">
                         {milestone.index}
                       </span>
                       <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
@@ -425,29 +422,33 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 <Reveal key={pillar.id} delay={idx * 120}>
                   <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-6 lg:border-b-0 lg:pb-0">
                     <div>
-                      <div
-                        className="cursor-pointer"
+                      <button
+                        type="button"
                         onClick={() => onNavigate('work', { pillarFilter: targetFilter })}
+                        className="block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
                       >
                         <EditorialImage
                           src={pillar.image.src}
                           alt={pillar.image.alt}
-                          aspectClass="aspect-[4/3]"
+                          aspectClass="aspect-[3/2]"
                           radiusClass="rounded-sm"
                           objectPositionClass="object-[center_18%]"
                           zoomOnHover
                         />
-                      </div>
+                      </button>
 
                       <p className="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
                         {pillar.category} · <span className="tabular-nums">{pillar.timeframe}</span>
                       </p>
 
-                      <h3
-                        onClick={() => onNavigate('work', { pillarFilter: targetFilter })}
-                        className="mt-1.5 cursor-pointer font-serif text-[20px] font-bold leading-snug text-[#1A1A1A] transition-colors group-hover:text-[#5C1319] sm:text-[21px]"
-                      >
-                        {pillar.title}
+                      <h3 className="mt-1.5 font-serif text-[20px] font-bold leading-snug text-[#1A1A1A] sm:text-[21px]">
+                        <button
+                          type="button"
+                          onClick={() => onNavigate('work', { pillarFilter: targetFilter })}
+                          className="text-left transition-colors group-hover:text-[#5C1319] hover:text-[#5C1319] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
+                        >
+                          {pillar.title}
+                        </button>
                       </h3>
 
                       <p className="mt-2 text-[16px] leading-[1.62] text-[#52525B]">
@@ -509,29 +510,33 @@ export function HomePage({ onNavigate }: HomePageProps) {
               <Reveal key={article.id} delay={idx * 120}>
                 <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-6 lg:border-b-0 lg:pb-0">
                   <div>
-                    <div
-                      className="cursor-pointer"
+                    <button
+                      type="button"
                       onClick={() => onNavigate('media')}
+                      className="block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
                     >
                       <EditorialImage
                         src={article.image.src}
                         alt={article.image.alt}
-                        aspectClass="aspect-[4/3]"
+                        aspectClass="aspect-[3/2]"
                         radiusClass="rounded-sm"
-                        objectPositionClass="object-[center_20%]"
+                        objectPositionClass="object-[center_18%]"
                         zoomOnHover
                       />
-                    </div>
+                    </button>
 
                     <p className="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
                       {article.publication} · <span className="tabular-nums">{article.date}</span>
                     </p>
 
-                    <h3
-                      onClick={() => onNavigate('media')}
-                      className="mt-1.5 cursor-pointer font-serif text-[20px] font-bold leading-snug text-[#1A1A1A] transition-colors group-hover:text-[#5C1319] sm:text-[21px]"
-                    >
-                      {article.headline}
+                    <h3 className="mt-1.5 font-serif text-[20px] font-bold leading-snug text-[#1A1A1A] sm:text-[21px]">
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('media')}
+                        className="text-left transition-colors group-hover:text-[#5C1319] hover:text-[#5C1319] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
+                      >
+                        {article.headline}
+                      </button>
                     </h3>
 
                     <p className="mt-2 text-[16px] leading-[1.62] text-[#52525B]">

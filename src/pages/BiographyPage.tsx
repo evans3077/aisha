@@ -86,7 +86,7 @@ export function BiographyPage({
           <div
             role="tablist"
             aria-label="Biography chapters"
-            className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-[#E4E0D8] pt-3"
+            className="mt-6 flex items-center gap-6 overflow-x-auto no-scrollbar border-t border-[#E4E0D8] pt-2 md:flex-wrap md:gap-y-1.5"
           >
             {BIOGRAPHY_CHAPTERS.map((chapter) => {
               const isSelected = chapter.id === activeChapter.id;
@@ -97,13 +97,13 @@ export function BiographyPage({
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => handleSelectChapter(chapter.id)}
-                  className={`relative min-h-[48px] max-w-full inline-flex items-center text-xs font-semibold uppercase tracking-[0.11em] transition-colors duration-150 whitespace-nowrap truncate focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
+                  className={`relative min-h-[48px] shrink-0 inline-flex items-center text-xs font-semibold uppercase tracking-[0.11em] transition-colors duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
                     isSelected
                       ? 'text-[#5C1319]'
                       : 'text-[#52525B] hover:text-[#1A1A1A]'
                   }`}
                 >
-                  <span className="truncate">{chapter.tabLabel}</span>
+                  <span>{chapter.tabLabel}</span>
                   {isSelected && (
                     <span
                       aria-hidden="true"
@@ -127,14 +127,11 @@ export function BiographyPage({
             {/* Left Column: Sticky Chapter Title, Pull-Quote & Navigation */}
             <div className="space-y-6 lg:col-span-5 lg:sticky lg:top-28 self-start">
               <div>
-                <div className="flex items-center gap-3">
-                  <span aria-hidden="true" className="h-[2px] w-8 bg-[#D99B26]" />
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
-                    {activeChapter.kicker}
-                  </p>
-                </div>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
+                  {activeChapter.kicker}
+                </p>
 
-                <h2 className="mt-4 font-serif text-[clamp(1.75rem,3.4vw,2.5rem)] font-bold leading-[1.15] tracking-tight text-[#1A1A1A] text-balance">
+                <h2 className="mt-3 font-serif text-[clamp(1.75rem,3.4vw,2.5rem)] font-bold leading-[1.15] tracking-tight text-[#1A1A1A] text-balance">
                   {activeChapter.title}
                 </h2>
               </div>
@@ -199,9 +196,9 @@ export function BiographyPage({
                           src={block.photo.src}
                           alt={block.photo.alt}
                           caption={block.photo.caption}
-                          aspectClass="aspect-[4/3]"
+                          aspectClass="aspect-[3/2]"
                           radiusClass="rounded-sm"
-                          objectPositionClass="object-[center_20%]"
+                          objectPositionClass="object-[center_18%]"
                           zoomOnHover
                         />
                       </div>

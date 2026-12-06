@@ -85,7 +85,7 @@ export function WorkImpactPage({
           <div
             role="tablist"
             aria-label="Filter policy and delivery pillars"
-            className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-[#E4E0D8] pt-3"
+            className="mt-6 flex items-center gap-6 overflow-x-auto no-scrollbar border-t border-[#E4E0D8] pt-2 md:flex-wrap md:gap-y-1.5"
           >
             {FILTER_TABS.map((tab) => {
               const isActive = pillarFilter === tab.id;
@@ -96,13 +96,13 @@ export function WorkImpactPage({
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => onSelectFilter(tab.id)}
-                  className={`relative min-h-[48px] max-w-full inline-flex items-center text-xs font-semibold uppercase tracking-[0.11em] transition-colors duration-150 whitespace-nowrap truncate focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
+                  className={`relative min-h-[48px] shrink-0 inline-flex items-center text-xs font-semibold uppercase tracking-[0.11em] transition-colors duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
                     isActive
                       ? 'text-[#5C1319]'
                       : 'text-[#52525B] hover:text-[#1A1A1A]'
                   }`}
                 >
-                  <span className="truncate">{tab.label}</span>
+                  <span>{tab.label}</span>
                   {isActive && (
                     <span
                       aria-hidden="true"
@@ -178,9 +178,9 @@ export function WorkImpactPage({
                         src={pillar.image.src}
                         alt={pillar.image.alt}
                         caption={pillar.image.caption}
-                        aspectClass="aspect-[4/3]"
+                        aspectClass="aspect-[3/2]"
                         radiusClass="rounded-sm"
-                        objectPositionClass="object-[center_20%]"
+                        objectPositionClass="object-[center_18%]"
                         zoomOnHover
                       />
                     </div>
@@ -238,9 +238,9 @@ export function WorkImpactPage({
                         src={pillar.secondaryImage.src}
                         alt={pillar.secondaryImage.alt}
                         caption={pillar.secondaryImage.caption}
-                        aspectClass="aspect-[4/3]"
+                        aspectClass="aspect-[3/2]"
                         radiusClass="rounded-sm"
-                        objectPositionClass="object-[center_20%]"
+                        objectPositionClass="object-[center_18%]"
                         zoomOnHover
                       />
                     </div>

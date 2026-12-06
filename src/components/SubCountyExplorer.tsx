@@ -62,7 +62,7 @@ export function SubCountyExplorer({
         <div
           role="tablist"
           aria-label="Select a Kilifi County sub-county"
-          className="mt-6 flex flex-wrap gap-2"
+          className="mt-6 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 md:flex-wrap md:pb-0"
         >
           {KILIFI_SUB_COUNTY_PROFILES.map((sc) => {
             const isSelected = sc.id === activeProfile.id;
@@ -151,8 +151,7 @@ export function SubCountyExplorer({
             <div className="lg:col-span-5">
               <div className="flex h-full flex-col justify-between bg-[#5C1319] p-7 text-white sm:p-8">
                 <div>
-                  <div className="mb-4 h-[2px] w-10 bg-[#D99B26]" aria-hidden="true" />
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#D99B26]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#EAB34B]">
                     2027 Development Priorities
                   </p>
                   <h4 className="mt-2 font-serif text-2xl font-bold leading-snug text-white">
@@ -162,7 +161,7 @@ export function SubCountyExplorer({
                   <ol className="mt-6 space-y-5 border-t border-white/15 pt-6">
                     {activeProfile.priorities2027.map((priority, idx) => (
                       <li key={priority} className="flex items-start gap-3.5">
-                        <span className="font-serif text-lg font-bold tabular-nums text-[#D99B26]">
+                        <span className="font-serif text-lg font-bold tabular-nums text-[#EAB34B]">
                           0{idx + 1}
                         </span>
                         <p className="text-[16px] leading-[1.6] text-[#FAF9F6]/90">

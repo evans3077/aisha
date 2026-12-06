@@ -1250,7 +1250,7 @@ export interface ReadinessChecklistTrack {
 export const READINESS_CHECKLISTS: ReadinessChecklistTrack[] = [
   {
     id: 'bursary',
-    tabLabel: 'Student Bursary Checklist',
+    tabLabel: 'Student Bursary',
     title: 'Kilifi & Malindi Education Bursary Readiness',
     subtitle:
       'Verify these six essentials before visiting your Ward Administrator or the Malindi Constituency Liaison Office.',
@@ -1291,7 +1291,7 @@ export const READINESS_CHECKLISTS: ReadinessChecklistTrack[] = [
   },
   {
     id: 'tuinuke-ngaaf',
-    tabLabel: 'Tuinuke (*222#) & NGAAF Chama Checklist',
+    tabLabel: 'Tuinuke (*222#) & NGAAF',
     title: 'Women’s Chama & Youth Enterprise Readiness',
     subtitle:
       'Prepare these items to qualify swiftly for Women Enterprise Fund Tuinuke (*222#) digital credit or NGAAF affirmative grants.',

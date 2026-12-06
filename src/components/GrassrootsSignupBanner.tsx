@@ -11,7 +11,7 @@ interface GrassrootsSignupBannerProps {
 }
 
 const DARK_EDITORIAL_INPUT_CLASS =
-  'mt-1 min-h-[48px] w-full border-0 border-b border-white/25 bg-transparent rounded-none px-0 py-2.5 text-[16px] text-white placeholder:text-white/40 focus:border-[#D99B26] focus:outline-none transition-colors duration-200';
+  'mt-1 min-h-[48px] w-full border-0 border-b border-white/30 bg-transparent rounded-none px-0 py-2.5 text-[16px] text-white placeholder:text-white/60 focus:border-[#D99B26] focus:outline-none transition-colors duration-200';
 
 export function GrassrootsSignupBanner({
   sectionId = 'grassroots-network',
@@ -46,16 +46,13 @@ export function GrassrootsSignupBanner({
         <Reveal>
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-12">
             <div className="lg:col-span-5">
-              <div className="flex items-center gap-3">
-                <span aria-hidden="true" className="h-[2px] w-10 bg-[#D99B26]" />
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#D99B26]">
-                  {eyebrow}
-                </p>
-              </div>
-              <h2 className="mt-4 font-serif text-[clamp(1.75rem,3.6vw,2.5rem)] font-bold leading-[1.15] text-white text-balance">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#EAB34B]">
+                {eyebrow}
+              </p>
+              <h2 className="mt-3 font-serif text-[clamp(1.75rem,3.6vw,2.5rem)] font-bold leading-[1.15] text-white text-balance">
                 {heading}
               </h2>
-              <p className="mt-4 max-w-md text-[17px] leading-[1.65] text-[#FAF9F6]/75">
+              <p className="mt-4 max-w-md text-[17px] leading-[1.65] text-[#FAF9F6]/85">
                 {description}
               </p>
             </div>
@@ -95,7 +92,7 @@ export function GrassrootsSignupBanner({
                     <div>
                       <label
                         htmlFor={`${sectionId}-first-name`}
-                        className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#FAF9F6]/70"
+                        className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#FAF9F6]/90"
                       >
                         First Name
                       </label>
@@ -111,7 +108,7 @@ export function GrassrootsSignupBanner({
                     <div>
                       <label
                         htmlFor={`${sectionId}-last-name`}
-                        className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#FAF9F6]/70"
+                        className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#FAF9F6]/90"
                       >
                         Last Name
                       </label>
@@ -127,7 +124,7 @@ export function GrassrootsSignupBanner({
                     <div>
                       <label
                         htmlFor={`${sectionId}-contact`}
-                        className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#FAF9F6]/70"
+                        className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#FAF9F6]/90"
                       >
                         Email / Phone
                       </label>
@@ -143,7 +140,7 @@ export function GrassrootsSignupBanner({
                     <div>
                       <label
                         htmlFor={`${sectionId}-ward`}
-                        className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#FAF9F6]/70"
+                        className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#FAF9F6]/90"
                       >
                         Kilifi Ward
                       </label>
@@ -167,13 +164,13 @@ export function GrassrootsSignupBanner({
                   </div>
 
                   {signupError && (
-                    <p className="text-sm font-medium text-[#D99B26]" role="alert">
+                    <p className="text-sm font-medium text-[#EAB34B]" role="alert">
                       {signupError}
                     </p>
                   )}
 
                   <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
-                    <span className="text-xs text-[#FAF9F6]/60">
+                    <span className="text-xs text-[#FAF9F6]/80">
                       Open to residents and friends of Kilifi County.
                     </span>
                     <button

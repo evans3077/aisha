@@ -290,21 +290,19 @@ export function NextStepCountdown({
       return isCompact ? `Paused · ${targetTitle}` : `Paused · Next: ${targetTitle}`;
     }
     if (isFooterPaused) {
-      return isCompact
-        ? `Paused while reading · ${targetTitle}`
-        : `Paused while viewing footer · Next: ${targetTitle}`;
+      return isCompact ? `Paused · ${targetTitle}` : 'Paused while browsing footer';
     }
     if (isInteractionPaused || tabHidden) {
-      return isCompact
-        ? `Paused while reading · ${targetTitle}`
-        : `Paused while reading · Next: ${targetTitle}`;
+      return isCompact ? `Paused · ${targetTitle}` : `Paused · Reading (${targetTitle})`;
     }
     if (isInGracePeriod) {
       return isCompact
-        ? `Up next: ${targetTitle} (starts in ${graceSecondsLeft}s)`
-        : `Up next: ${targetTitle} · Countdown starts in ${graceSecondsLeft}s`;
+        ? `Next: ${targetTitle} (${graceSecondsLeft}s)`
+        : `Next · ${targetTitle} in ${secondsLeft}s`;
     }
-    return `Continuing to ${targetTitle} in ${secondsLeft}s...`;
+    return isCompact
+      ? `Opening ${targetTitle} in ${secondsLeft}s`
+      : `Next · ${targetTitle} in ${secondsLeft}s`;
   };
 
   const containerInteractionProps = {
@@ -327,7 +325,7 @@ export function NextStepCountdown({
         className="relative overflow-hidden border border-[#D99B26]/50 bg-[#5C1319] p-4 text-white sm:p-5"
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3.5 min-w-0">
+          <div className="flex min-w-0 items-center gap-3.5">
             <div className="relative flex h-10 w-10 shrink-0 items-center justify-center">
               <svg
                 className="h-10 w-10 -rotate-90"
@@ -355,29 +353,29 @@ export function NextStepCountdown({
                   className="transition-[stroke-dashoffset] duration-150 ease-linear"
                 />
               </svg>
-              <span className="absolute text-[11px] font-bold tabular-nums text-[#D99B26]">
+              <span className="absolute text-[11px] font-bold tabular-nums text-[#EAB34B]">
                 {secondsLeft}s
               </span>
             </div>
 
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D99B26]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#EAB34B]">
                 {eyebrow}
               </p>
-              <p className="truncate font-serif text-base font-bold text-white">
+              <p className="line-clamp-2 font-serif text-base font-bold leading-snug text-white">
                 {getStatusHeadline(true)}
               </p>
             </div>
           </div>
 
           <div
-            className="flex flex-wrap items-center gap-2.5 shrink-0"
+            className="grid shrink-0 grid-cols-2 gap-2.5 sm:flex sm:items-center"
             onTouchStart={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setManualPaused((p) => !p)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 border border-[#FAF9F6]/35 px-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#FAF9F6] transition-colors hover:border-[#D99B26] hover:text-[#D99B26] whitespace-nowrap"
+              className="inline-flex min-h-[48px] items-center justify-center gap-1.5 border border-[#FAF9F6]/40 px-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#FAF9F6] transition-colors hover:border-[#D99B26] hover:text-[#EAB34B] whitespace-nowrap"
             >
               {manualPaused ? (
                 <>
@@ -395,9 +393,9 @@ export function NextStepCountdown({
             <button
               type="button"
               onClick={handleContinueNow}
-              className="inline-flex min-h-[44px] items-center gap-1.5 bg-[#D99B26] px-4 text-xs font-bold uppercase tracking-[0.12em] text-[#161618] transition-colors hover:bg-white whitespace-nowrap"
+              className="inline-flex min-h-[48px] items-center justify-center gap-1.5 bg-[#D99B26] px-4 text-xs font-bold uppercase tracking-[0.12em] text-[#161618] transition-colors hover:bg-white whitespace-nowrap"
             >
-              <span>Continue Now</span>
+              <span>Open Next</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
@@ -423,9 +421,9 @@ export function NextStepCountdown({
       {...containerInteractionProps}
       className="relative overflow-hidden border-y border-[#D99B26]/40 bg-[#5C1319] text-white"
     >
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-7 lg:px-8">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4 min-w-0">
+      <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
             {/* Live Countdown Ring */}
             <div className="relative flex h-12 w-12 shrink-0 items-center justify-center">
               <svg
@@ -454,13 +452,13 @@ export function NextStepCountdown({
                   className="transition-[stroke-dashoffset] duration-150 ease-linear"
                 />
               </svg>
-              <span className="absolute text-xs font-bold tabular-nums text-[#D99B26]">
+              <span className="absolute text-xs font-bold tabular-nums text-[#EAB34B]">
                 {secondsLeft}s
               </span>
             </div>
 
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#D99B26]">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#EAB34B]">
                 {eyebrow}
               </p>
               <p className="mt-0.5 font-serif text-lg font-bold leading-snug text-white sm:text-xl">
@@ -470,13 +468,13 @@ export function NextStepCountdown({
           </div>
 
           <div
-            className="flex flex-wrap items-center gap-3 shrink-0"
+            className="grid shrink-0 grid-cols-2 gap-3 sm:flex sm:items-center"
             onTouchStart={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setManualPaused((p) => !p)}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 border border-[#FAF9F6]/40 px-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#FAF9F6] transition-colors hover:border-[#D99B26] hover:text-[#D99B26] whitespace-nowrap"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 border border-[#FAF9F6]/40 px-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#FAF9F6] transition-colors hover:border-[#D99B26] hover:text-[#EAB34B] whitespace-nowrap sm:px-5"
             >
               {manualPaused ? (
                 <>
@@ -494,9 +492,9 @@ export function NextStepCountdown({
             <button
               type="button"
               onClick={handleContinueNow}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 bg-[#D99B26] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#161618] transition-colors hover:bg-white whitespace-nowrap"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 bg-[#D99B26] px-4 text-xs font-bold uppercase tracking-[0.14em] text-[#161618] transition-colors hover:bg-white whitespace-nowrap sm:px-6"
             >
-              <span>Continue Now</span>
+              <span>Continue</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>

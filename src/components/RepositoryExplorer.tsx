@@ -48,24 +48,24 @@ export function RepositoryExplorer() {
           </p>
         </div>
 
-        <div className="flex items-center gap-1 rounded-full border border-[#E4E0D8] bg-white p-1 self-start">
+        <div className="inline-flex self-start border border-[#E4E0D8] bg-white p-1">
           <button
             type="button"
             onClick={() => setViewMode('formatted')}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+            className={`min-h-[40px] px-4 text-xs font-semibold uppercase tracking-[0.1em] transition-colors whitespace-nowrap shrink-0 ${
               viewMode === 'formatted'
-                ? 'bg-[#7A1C24] text-white'
+                ? 'bg-[#5C1319] text-white'
                 : 'text-[#52525B] hover:text-[#1A1A1A]'
             }`}
           >
-            Formatted View
+            Formatted
           </button>
           <button
             type="button"
             onClick={() => setViewMode('raw')}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+            className={`min-h-[40px] px-4 text-xs font-semibold uppercase tracking-[0.1em] transition-colors whitespace-nowrap shrink-0 ${
               viewMode === 'raw'
-                ? 'bg-[#7A1C24] text-white'
+                ? 'bg-[#5C1319] text-white'
                 : 'text-[#52525B] hover:text-[#1A1A1A]'
             }`}
           >
@@ -74,11 +74,11 @@ export function RepositoryExplorer() {
         </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 overflow-hidden rounded-[16px] border border-[#E4E0D8] bg-white lg:grid-cols-12">
-        <aside className="max-h-[340px] overflow-y-auto border-b border-[#E4E0D8] bg-[#F3EFEA] p-4 lg:col-span-4 lg:max-h-[540px] lg:border-r lg:border-b-0">
+      <div className="mt-6 grid grid-cols-1 overflow-hidden border border-[#E4E0D8] bg-white lg:grid-cols-12">
+        <aside className="max-h-[300px] overflow-y-auto border-b border-[#E4E0D8] bg-[#F3EFEA] p-4 lg:col-span-4 lg:max-h-[540px] lg:border-r lg:border-b-0">
           <div className="mb-3 flex items-center gap-2 px-2 text-xs font-semibold tracking-wider uppercase text-[#52525B]">
             <FolderOpen className="h-4 w-4 text-[#7A1C24]" aria-hidden="true" />
-            <span>Repository Hierarchy</span>
+            <span>Repository Files</span>
           </div>
 
           <nav aria-label="Repository files" className="space-y-1">
@@ -89,15 +89,15 @@ export function RepositoryExplorer() {
                   key={node.path}
                   type="button"
                   onClick={() => setSelectedPath(node.path)}
-                  className={`flex w-full items-start gap-2.5 rounded-[10px] px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1C24] ${
+                  className={`flex min-h-[48px] w-full items-start gap-2.5 px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
                     isSelected
-                      ? 'bg-white text-[#7A1C24] shadow-xs ring-1 ring-[#E4E0D8]'
+                      ? 'border-l-2 border-[#D99B26] bg-white text-[#5C1319] ring-1 ring-[#E4E0D8]'
                       : 'text-[#1A1A1A] hover:bg-white/70'
                   }`}
                 >
                   <FileText
                     className={`mt-0.5 h-4 w-4 shrink-0 ${
-                      isSelected ? 'text-[#7A1C24]' : 'text-[#52525B]'
+                      isSelected ? 'text-[#5C1319]' : 'text-[#52525B]'
                     }`}
                     aria-hidden="true"
                   />
@@ -112,9 +112,11 @@ export function RepositoryExplorer() {
         </aside>
 
         <div className="flex flex-col lg:col-span-8">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E0D8] px-6 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E0D8] px-5 py-4 sm:px-6">
             <div className="min-w-0">
-              <p className="font-mono text-xs font-semibold text-[#1A1A1A]">{activeNode.path}</p>
+              <p className="truncate font-mono text-xs font-semibold text-[#1A1A1A]">
+                {activeNode.path}
+              </p>
               <p className="mt-0.5 text-xs text-[#52525B]">{activeNode.description}</p>
             </div>
 
@@ -122,11 +124,11 @@ export function RepositoryExplorer() {
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E0D8] bg-[#F3EFEA] px-3.5 py-1.5 text-xs font-semibold text-[#1A1A1A] transition-colors hover:border-[#7A1C24] hover:text-[#7A1C24] whitespace-nowrap"
+                className="inline-flex min-h-[44px] items-center gap-1.5 border border-[#E4E0D8] bg-[#F3EFEA] px-4 text-xs font-semibold uppercase tracking-[0.1em] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319] whitespace-nowrap"
               >
                 {copied ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-[#7A1C24]" aria-hidden="true" />
+                    <Check className="h-3.5 w-3.5 text-[#5C1319]" aria-hidden="true" />
                     <span>Copied</span>
                   </>
                 ) : (
@@ -139,9 +141,9 @@ export function RepositoryExplorer() {
               <button
                 type="button"
                 onClick={handleDownload}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#7A1C24] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#5E141B] whitespace-nowrap"
+                className="inline-flex min-h-[44px] items-center gap-1.5 bg-[#5C1319] px-4 text-xs font-semibold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#161618] whitespace-nowrap"
               >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <Download className="h-3.5 w-3.5 text-[#EAB34B]" aria-hidden="true" />
                 <span>Download</span>
               </button>
             </div>

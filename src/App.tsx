@@ -149,7 +149,7 @@ export function App() {
                   OFFICE &amp; KILIFI HUB
                 </span>
               </div>
-              <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#FAF9F6]/70">
+              <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#FAF9F6]/85">
                 Official public leadership platform celebrating citizen-first public service,
                 women’s economic empowerment, and inclusive development across Kilifi County and
                 Kenya.
@@ -351,12 +351,12 @@ export function App() {
             </div>
           </div>
 
-          <div className="mt-6 flex flex-col gap-3 pr-16 text-xs text-[#FAF9F6]/65 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-6 flex flex-col gap-3 pr-16 text-xs text-[#FAF9F6]/80 sm:flex-row sm:items-center sm:justify-between">
             <p>Hon. Aisha Jumwa Karisa Katana · Official Public Leadership Platform</p>
             <button
               type="button"
               onClick={() => setDossierModalOpen(true)}
-              className="inline-flex min-h-[48px] items-center self-start text-left text-xs font-medium text-[#FAF9F6]/80 underline decoration-white/30 underline-offset-4 transition-colors hover:text-[#D99B26] sm:self-auto"
+              className="inline-flex min-h-[48px] items-center self-start text-left text-xs font-medium text-[#FAF9F6]/90 underline decoration-white/35 underline-offset-4 transition-colors hover:text-[#EAB34B] sm:self-auto"
             >
               Open Biographical Research &amp; Dossier Explorer
             </button>
@@ -369,7 +369,7 @@ export function App() {
           type="button"
           onClick={scrollToTop}
           aria-label="Scroll to top"
-          className="fixed bottom-6 right-6 z-40 inline-flex h-12 w-12 items-center justify-center border border-[#D99B26]/50 bg-[#161618] text-[#FAF9F6] shadow-lg transition-colors duration-200 hover:border-[#D99B26] hover:bg-[#5C1319] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D99B26]"
+          className="fixed bottom-4 right-4 z-40 inline-flex h-12 w-12 items-center justify-center border border-[#D99B26]/55 bg-[#161618] text-[#FAF9F6] shadow-lg transition-colors duration-200 hover:border-[#D99B26] hover:bg-[#5C1319] sm:bottom-6 sm:right-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D99B26]"
         >
           <ArrowUp className="h-4 w-4" aria-hidden="true" />
         </button>

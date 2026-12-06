@@ -165,8 +165,9 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
               </h1>
             </div>
             <p className="max-w-md text-[16px] leading-[1.62] text-[#52525B] sm:text-[17px]">
-              Access 1-click press bios and quote cards alongside parliamentary vetting remarks and
-              verified coverage from People Daily, Citizen Digital, and Kenya News Agency.
+              Download official biographies and prepared quote cards alongside parliamentary vetting
+              remarks and verified coverage from People Daily, Citizen Digital, and Kenya News
+              Agency.
             </p>
           </div>
         </div>
@@ -185,16 +186,15 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                 Journalist &amp; Coordinator Resource Bar
               </p>
               <h2 className="mt-1.5 font-serif text-[clamp(1.4rem,2.8vw,2rem)] font-bold text-[#1A1A1A]">
-                Media &amp; Press Kit — Instant Copy &amp; Download
+                Official Media &amp; Press Kit
               </h2>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div
-                role="tablist"
-                aria-label="Choose press kit text section"
-                className="flex flex-wrap items-center gap-2"
-              >
+            <div
+              role="tablist"
+              aria-label="Choose press kit text section"
+              className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:pb-0"
+            >
                 {PRESS_KIT_SECTIONS.map((sec) => {
                   const isActive = sec.id === activeKitSection.id;
                   return (
@@ -220,7 +220,6 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                     </button>
                   );
                 })}
-              </div>
             </div>
           </div>
 
@@ -286,7 +285,7 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
               </h2>
             </div>
             <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#52525B]">
-              Read remarks or share a quote card in one click
+              Read full remarks or prepare a shareable quote card
             </span>
           </div>
 
@@ -295,29 +294,33 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
               <Reveal key={speech.id} delay={idx * 120}>
                 <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-8 lg:border-b-0 lg:pb-0">
                   <div>
-                    <div
-                      className="cursor-pointer"
+                    <button
+                      type="button"
                       onClick={() => setActiveSpeech(speech)}
+                      className="block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
                     >
                       <EditorialImage
                         src={speech.image.src}
                         alt={speech.image.alt}
-                        aspectClass="aspect-[4/3]"
+                        aspectClass="aspect-[3/2]"
                         radiusClass="rounded-sm"
-                        objectPositionClass="object-[center_20%]"
+                        objectPositionClass="object-[center_18%]"
                         zoomOnHover
                       />
-                    </div>
+                    </button>
 
                     <p className="mt-5 text-[12px] font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
                       {speech.topic} · <span className="tabular-nums text-[#52525B]">{speech.date}</span>
                     </p>
 
-                    <h3
-                      onClick={() => setActiveSpeech(speech)}
-                      className="mt-2 cursor-pointer font-serif text-[22px] font-bold leading-snug text-[#1A1A1A] transition-colors group-hover:text-[#7A1C24] sm:text-[24px]"
-                    >
-                      {speech.title}
+                    <h3 className="mt-2 font-serif text-[22px] font-bold leading-snug text-[#1A1A1A] sm:text-[24px]">
+                      <button
+                        type="button"
+                        onClick={() => setActiveSpeech(speech)}
+                        className="text-left transition-colors group-hover:text-[#7A1C24] hover:text-[#7A1C24] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
+                      >
+                        {speech.title}
+                      </button>
                     </h3>
 
                     <p className="mt-3 text-[17px] leading-[1.65] text-[#52525B]">
@@ -332,7 +335,7 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                       className="inline-flex min-h-[48px] items-center gap-2 text-sm font-semibold text-[#5C1319] transition-colors hover:text-[#1A1A1A]"
                     >
                       <span className="inline-block after:block after:h-[2px] after:origin-left after:scale-x-0 after:bg-[#D99B26] after:transition-transform after:duration-300 after:content-[''] group-hover:after:scale-x-100">
-                        Read more
+                        Read remarks
                       </span>
                       <ArrowRight
                         className="h-4 w-4 text-[#D99B26] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#5C1319]"
@@ -374,7 +377,7 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                 Press Dispatches Archive
               </h2>
               <p className="mt-2 text-[17px] leading-[1.65] text-[#52525B]">
-                Search by keyword, filter by coverage area, or open 1-click shareable quote cards.
+                Search by keyword, filter by topic, or open a shareable quote card.
               </p>
             </div>
 
@@ -390,14 +393,14 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search press coverage..."
                   aria-label="Search press articles"
-                  className="min-h-[48px] w-full rounded-none border-0 border-b border-[#1A1A1A]/25 bg-transparent pl-7 pr-2 text-sm text-[#1A1A1A] placeholder:text-[#52525B]/60 transition-colors focus:border-[#D99B26] focus:outline-none sm:w-56"
+                  className="min-h-[48px] w-full rounded-none border-0 border-b border-[#1A1A1A]/30 bg-transparent pl-7 pr-2 text-[16px] text-[#1A1A1A] placeholder:text-[#52525B]/85 transition-colors focus:border-[#D99B26] focus:outline-none sm:w-56 sm:text-sm"
                 />
               </div>
 
               <div
                 role="tablist"
                 aria-label="Filter press highlights"
-                className="flex flex-wrap items-center gap-x-5 gap-y-2"
+                className="flex items-center gap-5 overflow-x-auto no-scrollbar md:flex-wrap"
               >
                 {PRESS_FILTERS.map((filter) => {
                   const isActive = pressFilter === filter.id;
@@ -453,30 +456,34 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                 <Reveal key={article.id} delay={(idx % 3) * 120}>
                   <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-8">
                     <div>
-                      <div
-                        className="cursor-pointer"
+                      <button
+                        type="button"
                         onClick={() => setActiveArticle(article)}
+                        className="block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
                       >
                         <EditorialImage
                           src={article.image.src}
                           alt={article.image.alt}
-                          aspectClass="aspect-[4/3]"
+                          aspectClass="aspect-[3/2]"
                           radiusClass="rounded-sm"
-                          objectPositionClass="object-[center_20%]"
+                          objectPositionClass="object-[center_18%]"
                           zoomOnHover
                         />
-                      </div>
+                      </button>
 
                       <p className="mt-5 text-[12px] font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
                         {article.publication} · {sectorDisplayLabel(article.sector)} ·{' '}
                         <span className="tabular-nums text-[#52525B]">{article.date}</span>
                       </p>
 
-                      <h3
-                        onClick={() => setActiveArticle(article)}
-                        className="mt-2 cursor-pointer font-serif text-[22px] font-bold leading-snug text-[#1A1A1A] transition-colors group-hover:text-[#7A1C24] sm:text-[24px]"
-                      >
-                        {article.headline}
+                      <h3 className="mt-2 font-serif text-[22px] font-bold leading-snug text-[#1A1A1A] sm:text-[24px]">
+                        <button
+                          type="button"
+                          onClick={() => setActiveArticle(article)}
+                          className="text-left transition-colors group-hover:text-[#7A1C24] hover:text-[#7A1C24] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
+                        >
+                          {article.headline}
+                        </button>
                       </h3>
 
                       <p className="mt-3 text-[17px] leading-[1.65] text-[#52525B]">
@@ -491,7 +498,7 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                         className="inline-flex min-h-[48px] items-center gap-2 text-sm font-semibold text-[#5C1319] transition-colors hover:text-[#1A1A1A]"
                       >
                         <span className="inline-block after:block after:h-[2px] after:origin-left after:scale-x-0 after:bg-[#D99B26] after:transition-transform after:duration-300 after:content-[''] group-hover:after:scale-x-100">
-                          Read more
+                          Read dispatch
                         </span>
                         <ArrowRight
                           className="h-4 w-4 text-[#D99B26] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#5C1319]"
@@ -587,9 +594,9 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                 src={activeArticle.image.src}
                 alt={activeArticle.image.alt}
                 caption={activeArticle.image.caption}
-                aspectClass="aspect-[4/3]"
+                aspectClass="aspect-[3/2]"
                 radiusClass="rounded-sm"
-                objectPositionClass="object-[center_20%]"
+                objectPositionClass="object-[center_18%]"
               />
 
               <div className="mt-8 space-y-5">
@@ -700,9 +707,9 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                 src={activeSpeech.image.src}
                 alt={activeSpeech.image.alt}
                 caption={activeSpeech.image.caption}
-                aspectClass="aspect-[4/3]"
+                aspectClass="aspect-[3/2]"
                 radiusClass="rounded-sm"
-                objectPositionClass="object-[center_20%]"
+                objectPositionClass="object-[center_18%]"
               />
 
               <div className="border-y border-[#E4E0D8] py-6">
@@ -712,7 +719,7 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                 <ul className="mt-4 space-y-3">
                   {activeSpeech.keyTakeaways.map((point, idx) => (
                     <li key={idx} className="text-[17px] leading-[1.65] text-[#1A1A1A]">
-                      <span className="mr-1.5 font-serif font-bold text-[#D99B26]">{idx + 1}.</span>
+                      <span className="mr-1.5 font-serif font-bold text-[#7A1C24]">{idx + 1}.</span>
                       {point}
                     </li>
                   ))}
@@ -721,7 +728,7 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
 
               <div className="space-y-4">
                 <h4 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#52525B]">
-                  Selected Remarks (1-Click Shareable)
+                  Selected Remarks
                 </h4>
                 {activeSpeech.remarksExcerpt.map((quote, idx) => (
                   <div key={idx} className="border-b border-[#E4E0D8] pb-5">
@@ -737,7 +744,7 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                           context: `${activeSpeech.venue} · ${activeSpeech.date}`,
                         })
                       }
-                      className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] transition-colors hover:text-[#7A1C24]"
+                      className="mt-2 inline-flex min-h-[48px] items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] transition-colors hover:text-[#7A1C24]"
                     >
                       <Share2 className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
                       <span>Share This Quote</span>
@@ -750,7 +757,7 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
         </div>
       )}
 
-      {/* Branded 1-Click Shareable Quote Modal */}
+      {/* Branded Shareable Quote Modal */}
       <ShareQuoteModal quote={shareQuote} onClose={() => setShareQuote(null)} />
     </div>
   );

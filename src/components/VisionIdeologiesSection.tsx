@@ -206,19 +206,19 @@ export function VisionIdeologiesSection({ onNavigate }: VisionIdeologiesSectionP
                 <button
                   type="button"
                   onClick={handleResumeAuto}
-                  className="inline-flex min-h-[40px] items-center gap-2 border border-[#5C1319]/25 bg-white px-3.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] transition-colors hover:border-[#5C1319] hover:bg-[#5C1319] hover:text-white"
+                  className="inline-flex min-h-[48px] items-center gap-2 border border-[#5C1319]/30 bg-white px-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] transition-colors hover:border-[#5C1319] hover:bg-[#5C1319] hover:text-white"
                 >
-                  <span>Pinned · Resume auto-cycle</span>
+                  <span>Pinned · Resume rotation</span>
                 </button>
               ) : (
                 <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#52525B] tabular-nums">
                   {prefersReducedMotion
-                    ? 'Tap any pillar to explore'
+                    ? 'Select any pillar to read'
                     : isReaderInteracting
-                    ? 'Paused while reading'
+                    ? 'Paused · Reading'
                     : isInGracePeriod
-                    ? 'Reading pause · Auto-advances in 14s'
-                    : `Next pillar in ${secondsLeft}s · Hover or tap to pin`}
+                    ? 'Auto-advances in 14s · Tap a pillar to hold'
+                    : `Next pillar in ${secondsLeft}s · Tap to hold`}
                 </p>
               )}
             </div>
@@ -230,8 +230,7 @@ export function VisionIdeologiesSection({ onNavigate }: VisionIdeologiesSectionP
           <div className="bg-[#5C1319] p-5 text-white sm:p-8">
             <div className="grid grid-cols-1 gap-6 divide-y divide-white/15 md:grid-cols-2 md:divide-x md:divide-y-0">
               <div className="pb-5 md:pb-0 md:pr-8">
-                <div className="mb-2.5 h-[2px] w-9 bg-[#D99B26]" aria-hidden="true" />
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#D99B26]">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#EAB34B]">
                   {MISSION_VISION_STATEMENT.missionLabel}
                 </p>
                 <p className="mt-2 font-serif text-[clamp(1.1rem,2vw,1.375rem)] leading-[1.45] text-[#FAF9F6]">
@@ -240,8 +239,7 @@ export function VisionIdeologiesSection({ onNavigate }: VisionIdeologiesSectionP
               </div>
 
               <div className="pt-5 md:pt-0 md:pl-8">
-                <div className="mb-2.5 h-[2px] w-9 bg-[#D99B26]" aria-hidden="true" />
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#D99B26]">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#EAB34B]">
                   {MISSION_VISION_STATEMENT.visionLabel}
                 </p>
                 <p className="mt-2 font-serif text-[clamp(1.1rem,2vw,1.375rem)] leading-[1.45] text-[#FAF9F6]">
@@ -284,7 +282,7 @@ export function VisionIdeologiesSection({ onNavigate }: VisionIdeologiesSectionP
                 <div>
                   <span
                     className={`font-serif text-xs font-bold tabular-nums md:text-sm ${
-                      isSelected ? 'text-[#D99B26]' : 'text-[#7A1C24]'
+                      isSelected ? 'text-[#EAB34B]' : 'text-[#7A1C24]'
                     }`}
                   >
                     {pillar.indexLabel}

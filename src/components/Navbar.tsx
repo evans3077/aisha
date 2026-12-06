@@ -295,7 +295,7 @@ export function Navbar({ currentPage, forceVisible = false, onNavigate }: Navbar
                           </div>
                           <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#5C1319]">
                             <span className="inline-block after:content-[''] after:block after:h-[1.5px] after:bg-[#D99B26] after:scale-x-0 group-hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-300">
-                              Read more
+                              Explore pillar
                             </span>
                             <ArrowRight
                               className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
@@ -384,12 +384,12 @@ export function Navbar({ currentPage, forceVisible = false, onNavigate }: Navbar
 
           <nav
             aria-label="Mobile page links"
-            className="flex-1 overflow-y-auto py-4"
+            className="flex-1 overflow-y-auto py-2"
           >
             <div className="flex flex-col divide-y divide-[#E4E0D8]">
               {(
                 [
-                  { id: 'home', label: 'Home', tag: 'Executive Overview & Track Record' },
+                  { id: 'home', label: 'Home', tag: 'Overview & Track Record' },
                   { id: 'biography', label: 'Biography', tag: 'Takaungu to National Cabinet' },
                   { id: 'work', label: 'Our Work', tag: 'Huduma, Malindi 5-Ward & Women’s Capital' },
                   { id: 'media', label: 'Highlights & Press', tag: 'Keynotes & Dispatches' },
@@ -407,11 +407,11 @@ export function Navbar({ currentPage, forceVisible = false, onNavigate }: Navbar
                         item.id === 'work' ? { pillarFilter: 'all' } : undefined
                       )
                     }
-                    className="flex min-h-[64px] w-full items-center justify-between py-4 text-left"
+                    className="flex min-h-[54px] w-full items-center justify-between py-3 text-left"
                   >
                     <div>
                       <p
-                        className={`font-serif text-2xl font-bold ${
+                        className={`font-serif text-[22px] font-bold leading-snug ${
                           isActive ? 'text-[#5C1319]' : 'text-[#1A1A1A]'
                         }`}
                       >
