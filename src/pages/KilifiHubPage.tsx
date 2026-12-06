@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, MouseEvent, useEffect, useState } from 'react';
 import {
   ArrowRight,
   Calendar,
@@ -8,7 +8,9 @@ import {
   ClipboardCheck,
   Copy,
   ExternalLink,
+  HeartHandshake,
   MapPin,
+  MessageCircle,
   RotateCcw,
   X,
 } from 'lucide-react';
@@ -26,6 +28,15 @@ import {
   UPCOMING_TOWN_HALLS,
   WorkPillarFilter,
 } from '../data/biographyData';
+import {
+  PAGE_TO_PATH,
+  buildWhatsAppCoordinatorUrl,
+  trackConversionEvent,
+} from '../config/platformConfig';
+import {
+  submitTownHallRsvp,
+  submitWardPriority,
+} from '../services/submissions';
 import { EditorialImage } from '../components/EditorialImage';
 import { GrassrootsSignupBanner } from '../components/GrassrootsSignupBanner';
 import { NextStepCountdown } from '../components/NextStepCountdown';
@@ -44,6 +55,7 @@ interface KilifiHubPageProps {
       scrollToId?: string;
     }
   ) => void;
+  onOpenDonate?: () => void;
 }
 
 type TownHallFilter = 'All' | KilifiSubCountyId;
@@ -56,15 +68,19 @@ const TOWN_HALL_FILTERS: TownHallFilter[] = [
 const MODAL_INPUT_CLASS =
   'mt-1 min-h-[48px] w-full rounded-none border-0 border-b border-[#1A1A1A]/30 bg-transparent px-0 py-2.5 text-[16px] text-[#1A1A1A] placeholder:text-[#52525B]/85 transition-colors focus:border-[#7A1C24] focus:outline-none';
 
-export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
+export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) {
   const [bursaryModalOpen, setBursaryModalOpen] = useState(false);
   const [visionModalOpen, setVisionModalOpen] = useState(false);
   const [mediaKitDownloaded, setMediaKitDownloaded] = useState(false);
 
+  // Ward Priority Submission state
   const [visionFocus, setVisionFocus] = useState('Roads & Coastal Connectivity');
   const [visionWard, setVisionWard] = useState(KILIFI_SUB_COUNTIES[0]);
   const [visionNote, setVisionNote] = useState('');
-  const [visionSubmitted, setVisionSubmitted] = useState(false);
+  const [visionContact, setVisionContact] = useState('');
+  const [visionError, setVisionError] = useState('');
+  const [visionSubmitting, setVisionSubmitting] = useState(false);
+  const [visionRefCode, setVisionRefCode] = useState<string | null>(null);
 
   // Town Hall schedule & RSVP state
   const [townHallFilter, setTownHallFilter] = useState<TownHallFilter>('All');
@@ -73,6 +89,8 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
   const [rsvpPhone, setRsvpPhone] = useState('');
   const [rsvpWard, setRsvpWard] = useState('');
   const [rsvpSeats, setRsvpSeats] = useState('1');
+  const [rsvpError, setRsvpError] = useState('');
+  const [rsvpSubmitting, setRsvpSubmitting] = useState(false);
   const [rsvpPassCode, setRsvpPassCode] = useState<string | null>(null);
   const [confirmedEventIds, setConfirmedEventIds] = useState<Record<string, string>>({});
 
@@ -94,6 +112,22 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [bursaryModalOpen, visionModalOpen, activeRsvpEvent]);
 
+  const handleAnchorClick = (
+    e: MouseEvent<HTMLAnchorElement>,
+    page: PageId,
+    options?: {
+      pillarFilter?: WorkPillarFilter;
+      chapterId?: string;
+      scrollToId?: string;
+    }
+  ) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    onNavigate(page, options);
+  };
+
   const handleDownloadMediaKit = () => {
     const blob = new Blob([MEDIA_KIT_TEXT], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -105,13 +139,29 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
     setMediaKitDownloaded(true);
-    setTimeout(() => setMediaKitDownloaded(false), 3500);
+    trackConversionEvent('press_kit_downloaded', { source: 'kilifi-hub' });
+    window.setTimeout(() => setMediaKitDownloaded(false), 3500);
   };
 
-  const handleVisionSubmit = (e: FormEvent) => {
+  const handleVisionSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!visionNote.trim()) return;
-    setVisionSubmitted(true);
+    setVisionSubmitting(true);
+    setVisionError('');
+
+    const res = await submitWardPriority({
+      ward: visionWard,
+      pillar: visionFocus,
+      proposal: visionNote,
+      contact: visionContact,
+    });
+
+    setVisionSubmitting(false);
+    if (!res.ok) {
+      setVisionError(res.error ?? 'Please enter a valid ward priority proposal.');
+      return;
+    }
+
+    setVisionRefCode(res.referenceCode);
   };
 
   const handleOpenVisionForSubCounty = (subCounty: SubCountyProfile) => {
@@ -120,24 +170,45 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
       KILIFI_SUB_COUNTIES[0];
     setVisionWard(matchedWard);
     setVisionFocus(subCounty.recommendedVisionPillar);
-    setVisionSubmitted(false);
+    setVisionError('');
+    setVisionRefCode(null);
     setVisionModalOpen(true);
   };
 
   const openRsvpModal = (event: TownHallEvent) => {
     setActiveRsvpEvent(event);
     setRsvpWard(event.ward);
+    setRsvpError('');
     setRsvpPassCode(confirmedEventIds[event.id] ?? null);
   };
 
-  const handleRsvpSubmit = (e: FormEvent) => {
+  const handleRsvpSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!activeRsvpEvent || !rsvpName.trim() || !rsvpPhone.trim()) return;
-    const code = `KLF-${activeRsvpEvent.subCounty.slice(0, 3).toUpperCase()}-${String(
-      Math.floor(1000 + Math.random() * 9000)
-    )}`;
-    setConfirmedEventIds((prev) => ({ ...prev, [activeRsvpEvent.id]: code }));
-    setRsvpPassCode(code);
+    if (!activeRsvpEvent) return;
+    setRsvpSubmitting(true);
+    setRsvpError('');
+
+    const res = await submitTownHallRsvp({
+      eventId: activeRsvpEvent.id,
+      eventTitle: activeRsvpEvent.title,
+      subCounty: activeRsvpEvent.subCounty,
+      fullName: rsvpName,
+      phone: rsvpPhone,
+      ward: rsvpWard || activeRsvpEvent.ward,
+      attendees: rsvpSeats,
+    });
+
+    setRsvpSubmitting(false);
+    if (!res.ok) {
+      setRsvpError(res.error ?? 'Please verify your name and phone number.');
+      return;
+    }
+
+    setConfirmedEventIds((prev) => ({
+      ...prev,
+      [activeRsvpEvent.id]: res.referenceCode,
+    }));
+    setRsvpPassCode(res.referenceCode);
   };
 
   const filteredTownHalls =
@@ -178,7 +249,7 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
     const ok = await copyTextToClipboard(lines.join('\n'));
     if (ok) {
       setChecklistCopied(true);
-      setTimeout(() => setChecklistCopied(false), 3000);
+      window.setTimeout(() => setChecklistCopied(false), 3000);
     }
   };
 
@@ -191,13 +262,13 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
             aria-label="Breadcrumb"
             className="mb-4 flex items-center gap-2 text-xs font-medium text-[#52525B]"
           >
-            <button
-              type="button"
-              onClick={() => onNavigate('home')}
+            <a
+              href={PAGE_TO_PATH.home}
+              onClick={(e) => handleAnchorClick(e, 'home')}
               className="inline-flex min-h-[48px] items-center transition-colors hover:text-[#7A1C24] hover:underline"
             >
               Home
-            </button>
+            </a>
             <ChevronRight className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
             <span className="font-semibold text-[#5C1319]">Kilifi Hub</span>
           </nav>
@@ -217,6 +288,44 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
               documents, and connect with our Malindi and Kilifi Town liaison desks.
             </p>
           </div>
+
+          {/* Constituent Quick-Jump Strip */}
+          <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-[#E4E0D8] pt-4">
+            <a
+              href="#hub-subcounty-explorer"
+              className="inline-flex min-h-[44px] items-center border border-[#E4E0D8] bg-white px-4 text-xs font-semibold uppercase tracking-[0.11em] text-[#1A1A1A] hover:border-[#5C1319]"
+            >
+              7 Sub-Counties
+            </a>
+            <a
+              href="#upcoming-town-halls"
+              className="inline-flex min-h-[44px] items-center border border-[#E4E0D8] bg-white px-4 text-xs font-semibold uppercase tracking-[0.11em] text-[#1A1A1A] hover:border-[#5C1319]"
+            >
+              Town Hall Calendar
+            </a>
+            <a
+              href="#empowerment-readiness"
+              className="inline-flex min-h-[44px] items-center border border-[#E4E0D8] bg-white px-4 text-xs font-semibold uppercase tracking-[0.11em] text-[#1A1A1A] hover:border-[#5C1319]"
+            >
+              Bursary &amp; Chama Checklist
+            </a>
+            <a
+              href="#liaison-offices"
+              className="inline-flex min-h-[44px] items-center border border-[#E4E0D8] bg-white px-4 text-xs font-semibold uppercase tracking-[0.11em] text-[#1A1A1A] hover:border-[#5C1319]"
+            >
+              Liaison Desks
+            </a>
+            {onOpenDonate && (
+              <button
+                type="button"
+                onClick={onOpenDonate}
+                className="inline-flex min-h-[44px] items-center gap-2 bg-[#5C1319] px-4 text-xs font-semibold uppercase tracking-[0.11em] text-white transition-colors hover:bg-[#161618]"
+              >
+                <HeartHandshake className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
+                <span>Support Movement</span>
+              </button>
+            )}
+          </div>
         </div>
       </section>
 
@@ -233,7 +342,7 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                   <h2 className="mt-2 font-serif text-[22px] font-bold leading-snug text-[#1A1A1A] transition-colors group-hover:text-[#7A1C24] sm:text-[24px]">
                     Bursary &amp; Empowerment Programs
                   </h2>
-                  <p className="mt-3 text-[17px] leading-[1.65] text-[#52525B]">
+                  <p className="mt-3 text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">
                     Review eligibility and application steps for secondary, TVET, and university
                     bursaries alongside Tuinuke (*222#) and NGAAF chama grants.
                   </p>
@@ -256,7 +365,7 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
               </article>
             </Reveal>
 
-            <Reveal delay={120}>
+            <Reveal delay={100}>
               <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-8 md:border-b-0 md:pb-0">
                 <div>
                   <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
@@ -265,7 +374,7 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                   <h2 className="mt-2 font-serif text-[22px] font-bold leading-snug text-[#1A1A1A] transition-colors group-hover:text-[#7A1C24] sm:text-[24px]">
                     Share Your Vision for Kilifi 2027
                   </h2>
-                  <p className="mt-3 text-[17px] leading-[1.65] text-[#52525B]">
+                  <p className="mt-3 text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">
                     Submit ward priorities on coastal feeder roads, clean water lines, school
                     infrastructure, and youth enterprise support directly to the coordination desk.
                   </p>
@@ -274,7 +383,8 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                   <button
                     type="button"
                     onClick={() => {
-                      setVisionSubmitted(false);
+                      setVisionError('');
+                      setVisionRefCode(null);
                       setVisionModalOpen(true);
                     }}
                     className="inline-flex min-h-[48px] items-center gap-2 text-sm font-semibold text-[#5C1319] transition-colors hover:text-[#1A1A1A]"
@@ -291,7 +401,7 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
               </article>
             </Reveal>
 
-            <Reveal delay={240}>
+            <Reveal delay={200}>
               <article className="group flex h-full flex-col justify-between">
                 <div>
                   <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
@@ -300,12 +410,12 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                   <h2 className="mt-2 font-serif text-[22px] font-bold leading-snug text-[#1A1A1A] transition-colors group-hover:text-[#7A1C24] sm:text-[24px]">
                     Download Press &amp; Media Kit
                   </h2>
-                  <p className="mt-3 text-[17px] leading-[1.65] text-[#52525B]">
-                    Download verified biographical milestones, public service reform records, and
-                    official liaison office contacts.
+                  <p className="mt-3 text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">
+                    Download verified biographical milestones, high-resolution press portraits, public
+                    service reform records, and liaison desk contacts.
                   </p>
                 </div>
-                <div className="mt-4">
+                <div className="mt-4 flex flex-wrap items-center gap-4">
                   <button
                     type="button"
                     onClick={handleDownloadMediaKit}
@@ -319,6 +429,16 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                       aria-hidden="true"
                     />
                   </button>
+
+                  <a
+                    href={`${PAGE_TO_PATH.media}#media-press-kit`}
+                    onClick={(e) =>
+                      handleAnchorClick(e, 'media', { scrollToId: 'media-press-kit' })
+                    }
+                    className="inline-flex min-h-[48px] items-center text-xs font-semibold uppercase tracking-[0.11em] text-[#7A1C24] underline underline-offset-4 hover:text-[#1A1A1A]"
+                  >
+                    Full Photo Kit
+                  </a>
                 </div>
               </article>
             </Reveal>
@@ -326,7 +446,7 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
         </div>
       </section>
 
-      {/* Module 1: Interactive Kilifi 7 Sub-County & Ward Explorer on Warm Alabaster */}
+      {/* Module 1: Interactive Kilifi 7 Sub-County & Ward Explorer */}
       <SubCountyExplorer
         sectionId="hub-subcounty-explorer"
         surface="alabaster"
@@ -334,7 +454,7 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
         actionLabel="Share Priority for This Sub-County"
       />
 
-      {/* Module 2A: Upcoming Kilifi Engagements & Town Halls on White */}
+      {/* Module 2A: Upcoming Kilifi Engagements & Town Halls */}
       <section
         id="upcoming-town-halls"
         aria-label="Upcoming Kilifi Engagements and Town Halls"
@@ -354,7 +474,7 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                   Upcoming Kilifi Engagements &amp; Town Halls
                 </h2>
               </div>
-              <p className="max-w-md text-[17px] leading-[1.65] text-[#52525B]">
+              <p className="max-w-md text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">
                 Filter listening barazas, Huduma Mashinani camps, and women’s cooperative forums by
                 sub-county to reserve a seat in advance.
               </p>
@@ -398,7 +518,7 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
             {filteredTownHalls.map((event, idx) => {
               const confirmedCode = confirmedEventIds[event.id];
               return (
-                <Reveal key={event.id} delay={(idx % 3) * 120}>
+                <Reveal key={event.id} delay={(idx % 3) * 100}>
                   <article className="flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-8">
                     <div>
                       <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
@@ -432,7 +552,7 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                         {event.focusArea}
                       </p>
 
-                      <p className="mt-2 text-[17px] leading-[1.65] text-[#52525B]">
+                      <p className="mt-2 text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">
                         {event.summary}
                       </p>
                     </div>
@@ -469,7 +589,7 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
         </div>
       </section>
 
-      {/* Module 2B: Interactive Student Bursary & Women's Chama Readiness Guide on Warm Coastal Sand */}
+      {/* Module 2B: Interactive Student Bursary & Women's Chama Readiness Guide */}
       <section
         id="empowerment-readiness"
         aria-label="Interactive Student Bursary and Women Chama Readiness Guide"
@@ -553,13 +673,13 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
           </div>
 
           {/* Checklist Progress & Interactive Rows */}
-          <div className="mt-8 bg-[#FAF9F6] p-6 sm:p-10 border border-[#E4E0D8]">
+          <div className="mt-8 border border-[#E4E0D8] bg-[#FAF9F6] p-6 sm:p-10">
             <div className="flex flex-col gap-4 border-b border-[#E4E0D8] pb-6 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h3 className="font-serif text-2xl font-bold text-[#1A1A1A]">
                   {activeTrack.title}
                 </h3>
-                <p className="mt-1.5 text-[17px] leading-[1.65] text-[#52525B]">
+                <p className="mt-1.5 text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">
                   {activeTrack.subtitle}
                 </p>
               </div>
@@ -568,7 +688,6 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
               </span>
             </div>
 
-            {/* Gold Readiness Bar */}
             <div className="mt-4 h-1.5 w-full bg-[#E4E0D8]" aria-hidden="true">
               <div
                 style={{ width: `${readyPercent}%` }}
@@ -605,7 +724,7 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                           isChecked ? 'text-[#52525B] line-through' : 'text-[#1A1A1A]'
                         }`}
                       >
-                        <span className="mr-2 text-xs font-sans font-semibold tabular-nums text-[#7A1C24] no-underline">
+                        <span className="mr-2 font-sans text-xs font-semibold tabular-nums text-[#7A1C24] no-underline">
                           0{idx + 1}.
                         </span>
                         {item.label}
@@ -643,9 +762,10 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                   )}
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
+                <a
+                  href="#liaison-offices"
+                  onClick={(e) => {
+                    e.preventDefault();
                     document
                       .getElementById('liaison-offices')
                       ?.scrollIntoView({ behavior: 'smooth' });
@@ -654,7 +774,7 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                 >
                   <span>Visit Liaison Desk</span>
                   <ArrowRight className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
-                </button>
+                </a>
               </div>
             </div>
           </div>
@@ -666,7 +786,7 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
             {LIAISON_OFFICES.map((office, idx) => (
-              <Reveal key={office.name} delay={idx * 120} className="lg:col-span-4">
+              <Reveal key={office.name} delay={idx * 100} className="lg:col-span-4">
                 <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-8 lg:border-b-0 lg:pb-0">
                   <div>
                     <EditorialImage
@@ -684,13 +804,19 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                     <h2 className="mt-2 font-serif text-[22px] font-bold leading-snug text-[#1A1A1A] sm:text-[24px]">
                       {office.name}
                     </h2>
-                    <p className="mt-3 text-[17px] leading-[1.65] text-[#52525B]">
+                    <p className="mt-3 text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">
                       {office.address} · <span className="tabular-nums">{office.hours}</span>
                     </p>
 
-                    <ul className="mt-4 space-y-1.5 border-t border-[#E4E0D8] pt-4 text-sm text-[#52525B]">
+                    <ul className="mt-4 space-y-2 border-t border-[#E4E0D8] pt-4 text-sm text-[#1A1A1A]">
                       {office.services.map((srv) => (
-                        <li key={srv}>• {srv}</li>
+                        <li key={srv} className="flex items-start gap-2.5">
+                          <span
+                            aria-hidden="true"
+                            className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#D99B26]"
+                          />
+                          <span>{srv}</span>
+                        </li>
                       ))}
                     </ul>
                   </div>
@@ -702,7 +828,7 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
               </Reveal>
             ))}
 
-            <Reveal delay={240} className="lg:col-span-4">
+            <Reveal delay={200} className="lg:col-span-4">
               <div className="flex h-full flex-col justify-between border border-[#E4E0D8] bg-white p-6 sm:p-7">
                 <div>
                   <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
@@ -804,28 +930,43 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                 <div className="flex items-start gap-3">
                   <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-[#EAB34B]" />
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#EAB34B]">
+                    <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#EAB34B]">
                       Seat Reserved · Reference {rsvpPassCode}
                     </p>
                     <h4 className="mt-1 font-serif text-2xl font-bold text-white">
                       See You in {activeRsvpEvent.subCounty}
                     </h4>
                     <p className="mt-2 text-sm leading-relaxed text-[#FAF9F6]/85">
-                      Confirmed for <span className="font-semibold text-white">{activeRsvpEvent.venue}</span>{' '}
-                      on <span className="font-semibold text-white">{activeRsvpEvent.date}</span> ({activeRsvpEvent.time}). Please arrive 15 minutes early for ward check-in.
+                      Confirmed for{' '}
+                      <span className="font-semibold text-white">{activeRsvpEvent.venue}</span> on{' '}
+                      <span className="font-semibold text-white">{activeRsvpEvent.date}</span> (
+                      {activeRsvpEvent.time}). Please arrive 15 minutes early for ward check-in.
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => setActiveRsvpEvent(null)}
-                      className="mt-5 min-h-[48px] bg-[#D99B26] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#1A1A1A] transition-colors hover:bg-white"
-                    >
-                      Done
-                    </button>
+                    <div className="mt-5 flex flex-wrap items-center gap-3">
+                      <a
+                        href={buildWhatsAppCoordinatorUrl(
+                          `Join me at Hon. Aisha Jumwa's ${activeRsvpEvent.title} on ${activeRsvpEvent.date} at ${activeRsvpEvent.venue}. Ref: ${rsvpPassCode}`
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[48px] items-center gap-2 border border-white/30 px-4 text-xs font-semibold uppercase tracking-[0.12em] text-white hover:border-[#D99B26] hover:text-[#EAB34B]"
+                      >
+                        <MessageCircle className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
+                        <span>Share Invite</span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => setActiveRsvpEvent(null)}
+                        className="min-h-[48px] bg-[#D99B26] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#1A1A1A] transition-colors hover:bg-white"
+                      >
+                        Done
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleRsvpSubmit} className="mt-6 space-y-5">
+              <form onSubmit={handleRsvpSubmit} noValidate className="mt-6 space-y-5">
                 <div>
                   <label
                     htmlFor="rsvp-name"
@@ -836,7 +977,6 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                   <input
                     id="rsvp-name"
                     type="text"
-                    required
                     value={rsvpName}
                     onChange={(e) => setRsvpName(e.target.value)}
                     placeholder="e.g. Halima Karisa"
@@ -855,7 +995,6 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                     <input
                       id="rsvp-phone"
                       type="tel"
-                      required
                       value={rsvpPhone}
                       onChange={(e) => setRsvpPhone(e.target.value)}
                       placeholder="07XX XXX XXX"
@@ -900,6 +1039,12 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                   />
                 </div>
 
+                {rsvpError && (
+                  <p className="text-sm font-medium text-[#7A1C24]" role="alert">
+                    {rsvpError}
+                  </p>
+                )}
+
                 <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:justify-end">
                   <button
                     type="button"
@@ -910,9 +1055,10 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                   </button>
                   <button
                     type="submit"
-                    className="min-h-[48px] bg-[#5C1319] px-6 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#7A1C24]"
+                    disabled={rsvpSubmitting}
+                    className="min-h-[48px] bg-[#5C1319] px-6 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#7A1C24] disabled:opacity-60"
                   >
-                    Confirm RSVP
+                    {rsvpSubmitting ? 'Reserving...' : 'Confirm RSVP'}
                   </button>
                 </div>
               </form>
@@ -957,11 +1103,11 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
               {BURSARY_PROGRAM_GUIDE.map((item) => (
                 <div key={item.program} className="py-5">
                   <h4 className="font-serif text-lg font-bold text-[#1A1A1A]">{item.program}</h4>
-                  <p className="mt-2 text-[17px] leading-[1.65] text-[#52525B]">
+                  <p className="mt-2 text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">
                     <span className="font-semibold text-[#1A1A1A]">Eligibility:</span>{' '}
                     {item.eligibility}
                   </p>
-                  <p className="mt-2 text-[17px] leading-[1.65] text-[#52525B]">
+                  <p className="mt-2 text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">
                     <span className="font-semibold text-[#7A1C24]">How to Access:</span>{' '}
                     {item.howToAccess}
                   </p>
@@ -1004,15 +1150,18 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
               </button>
             </div>
 
-            {visionSubmitted ? (
+            {visionRefCode ? (
               <div className="mt-6 border-y border-[#E4E0D8] py-6">
                 <div className="flex items-start gap-3">
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#D99B26]" />
                   <div>
-                    <h4 className="font-serif text-xl font-bold text-[#1A1A1A]">
+                    <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]">
+                      Logged · Ref {visionRefCode}
+                    </p>
+                    <h4 className="mt-1 font-serif text-xl font-bold text-[#1A1A1A]">
                       Priority Recorded for {visionWard}
                     </h4>
-                    <p className="mt-2 text-[17px] leading-[1.65] text-[#52525B]">
+                    <p className="mt-2 text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">
                       Thank you for contributing under{' '}
                       <span className="font-semibold text-[#7A1C24]">{visionFocus}</span>. Your
                       input helps shape ward consultations across Kilifi County.
@@ -1022,7 +1171,8 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                       onClick={() => {
                         setVisionModalOpen(false);
                         setVisionNote('');
-                        setVisionSubmitted(false);
+                        setVisionContact('');
+                        setVisionRefCode(null);
                       }}
                       className="mt-5 min-h-[48px] bg-[#5C1319] px-6 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#7A1C24]"
                     >
@@ -1032,7 +1182,7 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleVisionSubmit} className="mt-6 space-y-6">
+              <form onSubmit={handleVisionSubmit} noValidate className="mt-6 space-y-5">
                 <div>
                   <label
                     htmlFor="vision-ward"
@@ -1084,13 +1234,35 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                   <textarea
                     id="vision-note"
                     rows={4}
-                    required
                     value={visionNote}
                     onChange={(e) => setVisionNote(e.target.value)}
                     placeholder="Describe a road, school facility, water point, or empowerment priority in your ward..."
                     className={MODAL_INPUT_CLASS}
                   />
                 </div>
+
+                <div>
+                  <label
+                    htmlFor="vision-contact"
+                    className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#7A1C24]"
+                  >
+                    Your Phone or Email (Optional, for ward follow-up)
+                  </label>
+                  <input
+                    id="vision-contact"
+                    type="text"
+                    value={visionContact}
+                    onChange={(e) => setVisionContact(e.target.value)}
+                    placeholder="07XX XXX XXX or email"
+                    className={MODAL_INPUT_CLASS}
+                  />
+                </div>
+
+                {visionError && (
+                  <p className="text-sm font-medium text-[#7A1C24]" role="alert">
+                    {visionError}
+                  </p>
+                )}
 
                 <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:justify-end">
                   <button
@@ -1102,9 +1274,10 @@ export function KilifiHubPage({ onNavigate }: KilifiHubPageProps) {
                   </button>
                   <button
                     type="submit"
-                    className="min-h-[48px] bg-[#5C1319] px-6 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#7A1C24]"
+                    disabled={visionSubmitting}
+                    className="min-h-[48px] bg-[#5C1319] px-6 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#7A1C24] disabled:opacity-60"
                   >
-                    Submit Vision
+                    {visionSubmitting ? 'Recording...' : 'Submit Vision'}
                   </button>
                 </div>
               </form>

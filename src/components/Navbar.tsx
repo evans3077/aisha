@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { MouseEvent, useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
 import {
   POLICY_DELIVERY_DETAILS,
   PageId,
   WorkPillarFilter,
 } from '../data/biographyData';
+import { PAGE_TO_PATH } from '../config/platformConfig';
 import { SOCIAL_LINKS } from '../config/socialLinks';
 import { SocialIcon } from './SocialIcon';
 
@@ -19,9 +20,15 @@ interface NavbarProps {
       scrollToId?: string;
     }
   ) => void;
+  onOpenDonate?: () => void;
 }
 
-export function Navbar({ currentPage, forceVisible = false, onNavigate }: NavbarProps) {
+export function Navbar({
+  currentPage,
+  forceVisible = false,
+  onNavigate,
+  onOpenDonate,
+}: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [workMenuOpen, setWorkMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -163,6 +170,27 @@ export function Navbar({ currentPage, forceVisible = false, onNavigate }: Navbar
     onNavigate(page, options);
   };
 
+  const handleLinkClick = (
+    e: MouseEvent<HTMLAnchorElement>,
+    page: PageId,
+    options?: {
+      pillarFilter?: WorkPillarFilter;
+      chapterId?: string;
+      scrollToId?: string;
+    }
+  ) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    handleNav(page, options);
+  };
+
+  const buildHref = (page: PageId, hashId?: string) => {
+    const base = PAGE_TO_PATH[page];
+    return hashId ? `${base}#${hashId}` : base;
+  };
+
   const navLinkClass = (isActive: boolean) =>
     `relative min-h-[48px] inline-flex items-center text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
       isActive
@@ -174,7 +202,7 @@ export function Navbar({ currentPage, forceVisible = false, onNavigate }: Navbar
 
   return (
     <>
-      {/* Fixed-Position Top Window Scroll Progress Bar (#D99B26 Gold) — Always Visible */}
+      {/* Fixed-Position Top Window Scroll Progress Bar (#D99B26 Gold) */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px] bg-transparent"
@@ -192,42 +220,44 @@ export function Navbar({ currentPage, forceVisible = false, onNavigate }: Navbar
             : 'translate-y-0 opacity-100'
         }`}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-1.5 sm:gap-6 sm:px-6 lg:gap-8 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-1.5 sm:gap-6 sm:px-6 lg:gap-8 lg:px-8">
           {/* Left: Clean Typographic Wordmark */}
-          <button
-            type="button"
-            onClick={() => handleNav('home')}
-            className="inline-flex min-h-[48px] items-center font-serif text-sm font-bold uppercase tracking-[0.12em] text-[#1A1A1A] transition-colors hover:text-[#5C1319] whitespace-nowrap shrink-0 sm:text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
+          <a
+            href={buildHref('home')}
+            onClick={(e) => handleLinkClick(e, 'home')}
+            className="inline-flex min-h-[48px] items-center font-serif text-xs font-bold uppercase tracking-[0.11em] text-[#1A1A1A] transition-colors hover:text-[#5C1319] whitespace-nowrap shrink-0 sm:text-[15px] sm:tracking-[0.12em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
           >
             HON. AISHA JUMWA
-          </button>
+          </a>
 
-          {/* Center: Desktop 5-Page Navigation with Warm Gold Active Indicators */}
+          {/* Center: Desktop 5-Page Navigation */}
           <nav
             aria-label="Primary page navigation"
             className="hidden lg:flex items-center gap-7"
           >
-            <button
-              type="button"
-              onClick={() => handleNav('home')}
+            <a
+              href={buildHref('home')}
+              aria-current={currentPage === 'home' ? 'page' : undefined}
+              onClick={(e) => handleLinkClick(e, 'home')}
               className={navLinkClass(currentPage === 'home')}
             >
               <span>Home</span>
               {currentPage === 'home' && (
                 <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D99B26]" />
               )}
-            </button>
+            </a>
 
-            <button
-              type="button"
-              onClick={() => handleNav('biography')}
+            <a
+              href={buildHref('biography')}
+              aria-current={currentPage === 'biography' ? 'page' : undefined}
+              onClick={(e) => handleLinkClick(e, 'biography')}
               className={navLinkClass(currentPage === 'biography')}
             >
               <span>Biography</span>
               {currentPage === 'biography' && (
                 <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D99B26]" />
               )}
-            </button>
+            </a>
 
             {/* Our Work with Desktop Hover Mega-Menu */}
             <div
@@ -235,10 +265,11 @@ export function Navbar({ currentPage, forceVisible = false, onNavigate }: Navbar
               onMouseEnter={() => setWorkMenuOpen(true)}
               onMouseLeave={() => setWorkMenuOpen(false)}
             >
-              <button
-                type="button"
+              <a
+                href={buildHref('work')}
                 aria-expanded={workMenuOpen}
-                onClick={() => handleNav('work', { pillarFilter: 'all' })}
+                aria-current={currentPage === 'work' ? 'page' : undefined}
+                onClick={(e) => handleLinkClick(e, 'work', { pillarFilter: 'all' })}
                 className={`gap-1 ${navLinkClass(currentPage === 'work')}`}
               >
                 <span>Our Work</span>
@@ -251,7 +282,7 @@ export function Navbar({ currentPage, forceVisible = false, onNavigate }: Navbar
                 {currentPage === 'work' && (
                   <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D99B26]" />
                 )}
-              </button>
+              </a>
 
               {workMenuOpen && (
                 <div className="absolute left-1/2 top-full z-50 w-[700px] -translate-x-1/2 pt-2">
@@ -260,23 +291,23 @@ export function Navbar({ currentPage, forceVisible = false, onNavigate }: Navbar
                       <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
                         Explore Delivery Pillars
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => handleNav('work', { pillarFilter: 'all' })}
+                      <a
+                        href={buildHref('work')}
+                        onClick={(e) => handleLinkClick(e, 'work', { pillarFilter: 'all' })}
                         className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] hover:underline"
                       >
                         <span>View All Work</span>
                         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
+                      </a>
                     </div>
 
                     <div className="grid grid-cols-3 divide-x divide-[#E4E0D8]">
                       {POLICY_DELIVERY_DETAILS.map((pillar, idx) => (
-                        <button
+                        <a
                           key={pillar.id}
-                          type="button"
-                          onClick={() =>
-                            handleNav('work', { pillarFilter: pillar.id })
+                          href={buildHref('work', pillar.id)}
+                          onClick={(e) =>
+                            handleLinkClick(e, 'work', { pillarFilter: pillar.id })
                           }
                           className={`group flex min-h-[48px] flex-col justify-between text-left transition-colors hover:bg-[#FAF9F6] ${
                             idx === 0 ? 'pr-5 py-2' : idx === 1 ? 'px-5 py-2' : 'pl-5 py-2'
@@ -302,7 +333,7 @@ export function Navbar({ currentPage, forceVisible = false, onNavigate }: Navbar
                               aria-hidden="true"
                             />
                           </span>
-                        </button>
+                        </a>
                       ))}
                     </div>
                   </div>
@@ -310,57 +341,68 @@ export function Navbar({ currentPage, forceVisible = false, onNavigate }: Navbar
               )}
             </div>
 
-            <button
-              type="button"
-              onClick={() => handleNav('media')}
+            <a
+              href={buildHref('media')}
+              aria-current={currentPage === 'media' ? 'page' : undefined}
+              onClick={(e) => handleLinkClick(e, 'media')}
               className={navLinkClass(currentPage === 'media')}
             >
               <span>Highlights &amp; Press</span>
               {currentPage === 'media' && (
                 <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D99B26]" />
               )}
-            </button>
+            </a>
 
-            <button
-              type="button"
-              onClick={() => handleNav('kilifi-hub')}
+            <a
+              href={buildHref('kilifi-hub')}
+              aria-current={currentPage === 'kilifi-hub' ? 'page' : undefined}
+              onClick={(e) => handleLinkClick(e, 'kilifi-hub')}
               className={navLinkClass(currentPage === 'kilifi-hub')}
             >
               <span>Kilifi Hub</span>
               {currentPage === 'kilifi-hub' && (
                 <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D99B26]" />
               )}
-            </button>
+            </a>
           </nav>
 
-          {/* Right: Single Primary Action + 48px Touch-Friendly Mobile Toggle */}
-          <div className="flex items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() =>
-                handleNav('kilifi-hub', { scrollToId: 'grassroots-network' })
+          {/* Right: Always-Accessible Join Movement CTA + Mobile Menu Toggle */}
+          <div className="flex items-center gap-2 shrink-0 sm:gap-3">
+            <a
+              href={buildHref('kilifi-hub', 'grassroots-network')}
+              onClick={(e) =>
+                handleLinkClick(e, 'kilifi-hub', { scrollToId: 'grassroots-network' })
               }
               className="hidden lg:inline-flex min-h-[48px] items-center justify-center bg-[#5C1319] px-6 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors duration-200 hover:bg-[#161618] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
             >
               Join Movement
-            </button>
+            </a>
+
+            <a
+              href={buildHref('kilifi-hub', 'grassroots-network')}
+              onClick={(e) =>
+                handleLinkClick(e, 'kilifi-hub', { scrollToId: 'grassroots-network' })
+              }
+              className="inline-flex min-h-[44px] items-center justify-center bg-[#5C1319] px-3 text-[11px] font-semibold uppercase tracking-[0.11em] text-white transition-colors duration-200 hover:bg-[#161618] whitespace-nowrap shrink-0 sm:min-h-[48px] sm:px-4 sm:text-xs lg:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
+            >
+              Join
+            </a>
 
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-expanded={mobileOpen}
               aria-label="Open navigation menu"
-              className="inline-flex min-h-[48px] min-w-[48px] items-center justify-center gap-2 border border-[#E4E0D8] bg-white px-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#1A1A1A] transition-colors duration-150 hover:border-[#5C1319] hover:text-[#5C1319] whitespace-nowrap shrink-0 lg:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 border border-[#E4E0D8] bg-white px-3 text-[11px] font-semibold uppercase tracking-[0.11em] text-[#1A1A1A] transition-colors duration-150 hover:border-[#5C1319] hover:text-[#5C1319] whitespace-nowrap shrink-0 sm:min-h-[48px] sm:px-4 sm:text-xs lg:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
             >
               <span>Menu</span>
               <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>
-
       </header>
 
-      {/* Full-Screen Touch-Friendly Mobile Overlay Menu (Closed by Default) */}
+      {/* Full-Screen Touch-Friendly Mobile Overlay Menu */}
       {mobileOpen && (
         <div
           className="fixed inset-0 z-[60] flex h-dvh flex-col justify-between bg-[#FAF9F6] px-4 py-4 sm:px-6 lg:hidden"
@@ -392,17 +434,18 @@ export function Navbar({ currentPage, forceVisible = false, onNavigate }: Navbar
                   { id: 'home', label: 'Home', tag: 'Overview & Track Record' },
                   { id: 'biography', label: 'Biography', tag: 'Takaungu to National Cabinet' },
                   { id: 'work', label: 'Our Work', tag: 'Huduma, Malindi 5-Ward & Women’s Capital' },
-                  { id: 'media', label: 'Highlights & Press', tag: 'Keynotes & Dispatches' },
-                  { id: 'kilifi-hub', label: 'Kilifi Hub', tag: 'Bursaries & Liaison Offices' },
+                  { id: 'media', label: 'Highlights & Press', tag: 'Keynotes, News & Press Kit' },
+                  { id: 'kilifi-hub', label: 'Kilifi Hub', tag: '7 Sub-Counties, Bursaries & Desks' },
                 ] as const
               ).map((item) => {
                 const isActive = currentPage === item.id;
                 return (
-                  <button
+                  <a
                     key={item.id}
-                    type="button"
-                    onClick={() =>
-                      handleNav(
+                    href={buildHref(item.id)}
+                    onClick={(e) =>
+                      handleLinkClick(
+                        e,
                         item.id,
                         item.id === 'work' ? { pillarFilter: 'all' } : undefined
                       )
@@ -411,7 +454,7 @@ export function Navbar({ currentPage, forceVisible = false, onNavigate }: Navbar
                   >
                     <div>
                       <p
-                        className={`font-serif text-[22px] font-bold leading-snug ${
+                        className={`font-serif text-[21px] font-bold leading-snug ${
                           isActive ? 'text-[#5C1319]' : 'text-[#1A1A1A]'
                         }`}
                       >
@@ -425,13 +468,47 @@ export function Navbar({ currentPage, forceVisible = false, onNavigate }: Navbar
                       className={`h-4 w-4 ${isActive ? 'text-[#D99B26]' : 'text-[#52525B]'}`}
                       aria-hidden="true"
                     />
-                  </button>
+                  </a>
                 );
               })}
             </div>
+
+            {/* Secondary Utility Quick Links */}
+            <div className="mt-3 flex flex-wrap gap-2 border-t border-[#E4E0D8] pt-3">
+              <a
+                href={buildHref('media', 'media-press-kit')}
+                onClick={(e) =>
+                  handleLinkClick(e, 'media', { scrollToId: 'media-press-kit' })
+                }
+                className="inline-flex min-h-[44px] items-center border border-[#E4E0D8] bg-white px-3.5 text-xs font-semibold uppercase tracking-[0.11em] text-[#1A1A1A] hover:border-[#5C1319]"
+              >
+                Press Kit
+              </a>
+              <a
+                href={buildHref('kilifi-hub', 'liaison-offices')}
+                onClick={(e) =>
+                  handleLinkClick(e, 'kilifi-hub', { scrollToId: 'liaison-offices' })
+                }
+                className="inline-flex min-h-[44px] items-center border border-[#E4E0D8] bg-white px-3.5 text-xs font-semibold uppercase tracking-[0.11em] text-[#1A1A1A] hover:border-[#5C1319]"
+              >
+                Constituent Desk
+              </a>
+              {onOpenDonate && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    onOpenDonate();
+                  }}
+                  className="inline-flex min-h-[44px] items-center border border-[#D99B26] bg-[#F3EFEA] px-3.5 text-xs font-semibold uppercase tracking-[0.11em] text-[#5C1319]"
+                >
+                  Support Movement
+                </button>
+              )}
+            </div>
           </nav>
 
-          {/* Follow Official Channels & Natural Thumb Zone Primary CTA */}
+          {/* Follow Official Channels & Primary Thumb-Zone CTA */}
           <div className="space-y-4 border-t border-[#E4E0D8] pt-4 pb-2">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
@@ -449,7 +526,7 @@ export function Navbar({ currentPage, forceVisible = false, onNavigate }: Navbar
                     rel={social.rel}
                     aria-label={social.ariaLabel}
                     title={`${social.platform} · ${social.handle}`}
-                    className={`inline-flex h-12 w-12 items-center justify-center rounded-full shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:ring-2 hover:ring-[#D99B26] hover:ring-offset-2 hover:ring-offset-[#FAF9F6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${social.brandSurfaceClass}`}
+                    className={`inline-flex h-11 w-11 items-center justify-center rounded-full shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:ring-2 hover:ring-[#D99B26] hover:ring-offset-2 hover:ring-offset-[#FAF9F6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${social.brandSurfaceClass}`}
                   >
                     <SocialIcon platform={social.id} className="h-[18px] w-[18px]" />
                   </a>
@@ -457,15 +534,15 @@ export function Navbar({ currentPage, forceVisible = false, onNavigate }: Navbar
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() =>
-                handleNav('kilifi-hub', { scrollToId: 'grassroots-network' })
+            <a
+              href={buildHref('kilifi-hub', 'grassroots-network')}
+              onClick={(e) =>
+                handleLinkClick(e, 'kilifi-hub', { scrollToId: 'grassroots-network' })
               }
               className="flex min-h-[48px] w-full items-center justify-center bg-[#5C1319] px-6 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-[#161618]"
             >
               Join 2027 Movement
-            </button>
+            </a>
           </div>
         </div>
       )}

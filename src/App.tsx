@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
-import { ArrowUp, FolderTree } from 'lucide-react';
+import { MouseEvent, useEffect, useState } from 'react';
+import { ArrowUp, FolderTree, HeartHandshake } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { RepositoryModal } from './components/RepositoryModal';
+import { DonateReadinessModal } from './components/DonateReadinessModal';
 import { PageId, WorkPillarFilter } from './data/biographyData';
 import { HomePage } from './pages/HomePage';
 import { BiographyPage } from './pages/BiographyPage';
@@ -10,29 +11,11 @@ import { SpeechesPressPage } from './pages/SpeechesPressPage';
 import { KilifiHubPage } from './pages/KilifiHubPage';
 import { SOCIAL_LINKS } from './config/socialLinks';
 import { SocialIcon } from './components/SocialIcon';
-
-const PAGE_TO_PATH: Record<PageId, string> = {
-  home: '/',
-  biography: '/biography',
-  work: '/impact',
-  media: '/speeches-press',
-  'kilifi-hub': '/kilifi-hub',
-};
-
-function getPageFromPath(pathname: string): PageId {
-  switch (pathname) {
-    case '/biography':
-      return 'biography';
-    case '/impact':
-      return 'work';
-    case '/speeches-press':
-      return 'media';
-    case '/kilifi-hub':
-      return 'kilifi-hub';
-    default:
-      return 'home';
-  }
-}
+import {
+  PAGE_SEO_META,
+  PAGE_TO_PATH,
+  getPageFromPath,
+} from './config/platformConfig';
 
 export function App() {
   const [currentPage, setCurrentPage] = useState<PageId>(() =>
@@ -41,7 +24,38 @@ export function App() {
   const [pillarFilter, setPillarFilter] = useState<WorkPillarFilter>('all');
   const [activeChapterId, setActiveChapterId] = useState<string>('chapter-takaungu-roots');
   const [dossierModalOpen, setDossierModalOpen] = useState(false);
+  const [donateModalOpen, setDonateModalOpen] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
+
+  // Sync page title & meta descriptions cleanly across routes
+  useEffect(() => {
+    const meta = PAGE_SEO_META[currentPage];
+    document.title = meta.title;
+
+    const updateMetaTag = (selector: string, content: string) => {
+      const el = document.querySelector(selector);
+      if (el) el.setAttribute('content', content);
+    };
+
+    updateMetaTag('meta[name="description"]', meta.description);
+    updateMetaTag('meta[property="og:title"]', meta.title);
+    updateMetaTag('meta[property="og:description"]', meta.description);
+    updateMetaTag('meta[name="twitter:title"]', meta.title);
+    updateMetaTag('meta[name="twitter:description"]', meta.description);
+  }, [currentPage]);
+
+  // Honor URL hash sections (e.g. /speeches-press#media-press-kit or /kilifi-hub#liaison-offices) on mount
+  useEffect(() => {
+    const hash = window.location.hash.replace(/^#/, '');
+    if (!hash) return;
+    const timer = window.setTimeout(() => {
+      const target = document.getElementById(hash);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {
@@ -80,9 +94,10 @@ export function App() {
       setActiveChapterId(options.chapterId);
     }
 
-    const nextPath = PAGE_TO_PATH[page];
-    if (window.location.pathname !== nextPath) {
-      window.history.pushState({ page }, '', nextPath);
+    const basePath = PAGE_TO_PATH[page];
+    const nextUrl = options?.scrollToId ? `${basePath}#${options.scrollToId}` : basePath;
+    if (window.location.pathname + window.location.hash !== nextUrl) {
+      window.history.pushState({ page }, '', nextUrl);
     }
 
     if (options?.scrollToId) {
@@ -98,6 +113,22 @@ export function App() {
     }
   };
 
+  const handleFooterLinkClick = (
+    e: MouseEvent<HTMLAnchorElement>,
+    page: PageId,
+    options?: {
+      pillarFilter?: WorkPillarFilter;
+      chapterId?: string;
+      scrollToId?: string;
+    }
+  ) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    handleNavigate(page, options);
+  };
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -106,8 +137,9 @@ export function App() {
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-[#FAF9F6] text-[#1A1A1A]">
       <Navbar
         currentPage={currentPage}
-        forceVisible={dossierModalOpen}
+        forceVisible={dossierModalOpen || donateModalOpen}
         onNavigate={handleNavigate}
+        onOpenDonate={() => setDonateModalOpen(true)}
       />
 
       <main className="flex-1">
@@ -132,7 +164,12 @@ export function App() {
 
           {currentPage === 'media' && <SpeechesPressPage onNavigate={handleNavigate} />}
 
-          {currentPage === 'kilifi-hub' && <KilifiHubPage onNavigate={handleNavigate} />}
+          {currentPage === 'kilifi-hub' && (
+            <KilifiHubPage
+              onNavigate={handleNavigate}
+              onOpenDonate={() => setDonateModalOpen(true)}
+            />
+          )}
         </div>
       </main>
 
@@ -150,9 +187,14 @@ export function App() {
                 </span>
               </div>
               <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#FAF9F6]/85">
-                Official public leadership platform celebrating citizen-first public service,
-                women’s economic empowerment, and inclusive development across Kilifi County and
-                Kenya.
+                Daughter of Takaungu. Official leadership platform for citizen-first public
+                service, girls’ education, women’s enterprise, and Kilifi County development ahead
+                of 2027.
+              </p>
+
+              <p className="mt-3 text-xs leading-relaxed text-[#FAF9F6]/70">
+                Malindi Liaison Office (Civic Rd, P.O. Box 420–80200) · Kilifi Coordinating Office
+                (Mombasa–Malindi Hwy, P.O. Box 118–80108)
               </p>
 
               <div
@@ -178,53 +220,55 @@ export function App() {
             <div className="grid grid-cols-2 gap-6 sm:grid-cols-4 sm:gap-8 md:col-span-8">
               <div>
                 <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-[#D99B26]">
-                  Pages
+                  Platform
                 </h3>
-                <ul className="mt-3 space-y-1 text-sm text-[#FAF9F6]/80">
+                <ul className="mt-3 space-y-1 text-sm text-[#FAF9F6]/85">
                   <li>
-                    <button
-                      type="button"
-                      onClick={() => handleNavigate('home')}
-                      className="inline-flex min-h-[44px] items-center text-left hover:text-white hover:underline"
+                    <a
+                      href={PAGE_TO_PATH.home}
+                      onClick={(e) => handleFooterLinkClick(e, 'home')}
+                      className="inline-flex min-h-[44px] items-center hover:text-white hover:underline"
                     >
                       Home
-                    </button>
+                    </a>
                   </li>
                   <li>
-                    <button
-                      type="button"
-                      onClick={() => handleNavigate('biography')}
-                      className="inline-flex min-h-[44px] items-center text-left hover:text-white hover:underline"
+                    <a
+                      href={PAGE_TO_PATH.biography}
+                      onClick={(e) => handleFooterLinkClick(e, 'biography')}
+                      className="inline-flex min-h-[44px] items-center hover:text-white hover:underline"
                     >
                       Biography
-                    </button>
+                    </a>
                   </li>
                   <li>
-                    <button
-                      type="button"
-                      onClick={() => handleNavigate('work', { pillarFilter: 'all' })}
-                      className="inline-flex min-h-[44px] items-center text-left hover:text-white hover:underline"
+                    <a
+                      href={PAGE_TO_PATH.work}
+                      onClick={(e) =>
+                        handleFooterLinkClick(e, 'work', { pillarFilter: 'all' })
+                      }
+                      className="inline-flex min-h-[44px] items-center hover:text-white hover:underline"
                     >
                       Our Work
-                    </button>
+                    </a>
                   </li>
                   <li>
-                    <button
-                      type="button"
-                      onClick={() => handleNavigate('media')}
-                      className="inline-flex min-h-[44px] items-center text-left hover:text-white hover:underline"
+                    <a
+                      href={PAGE_TO_PATH.media}
+                      onClick={(e) => handleFooterLinkClick(e, 'media')}
+                      className="inline-flex min-h-[44px] items-center hover:text-white hover:underline"
                     >
                       Highlights &amp; Press
-                    </button>
+                    </a>
                   </li>
                   <li>
-                    <button
-                      type="button"
-                      onClick={() => handleNavigate('kilifi-hub')}
-                      className="inline-flex min-h-[44px] items-center text-left hover:text-white hover:underline"
+                    <a
+                      href={PAGE_TO_PATH['kilifi-hub']}
+                      onClick={(e) => handleFooterLinkClick(e, 'kilifi-hub')}
+                      className="inline-flex min-h-[44px] items-center hover:text-white hover:underline"
                     >
                       Kilifi Hub
-                    </button>
+                    </a>
                   </li>
                 </ul>
               </div>
@@ -233,107 +277,164 @@ export function App() {
                 <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-[#D99B26]">
                   Biography
                 </h3>
-                <ul className="mt-3 space-y-1 text-sm text-[#FAF9F6]/80">
+                <ul className="mt-3 space-y-1 text-sm text-[#FAF9F6]/85">
                   <li>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleNavigate('biography', { chapterId: 'chapter-takaungu-roots' })
+                    <a
+                      href={PAGE_TO_PATH.biography}
+                      onClick={(e) =>
+                        handleFooterLinkClick(e, 'biography', {
+                          chapterId: 'chapter-takaungu-roots',
+                        })
                       }
-                      className="inline-flex min-h-[44px] items-center text-left hover:text-white hover:underline"
+                      className="inline-flex min-h-[44px] items-center hover:text-white hover:underline"
                     >
                       Takaungu Origins
-                    </button>
+                    </a>
                   </li>
                   <li>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleNavigate('biography', { chapterId: 'chapter-kilifi-mandate' })
+                    <a
+                      href={PAGE_TO_PATH.biography}
+                      onClick={(e) =>
+                        handleFooterLinkClick(e, 'biography', {
+                          chapterId: 'chapter-kilifi-mandate',
+                        })
                       }
-                      className="inline-flex min-h-[44px] items-center text-left hover:text-white hover:underline"
+                      className="inline-flex min-h-[44px] items-center hover:text-white hover:underline"
                     >
                       Kilifi &amp; Parliament
-                    </button>
+                    </a>
                   </li>
                   <li>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleNavigate('biography', { chapterId: 'chapter-public-service' })
+                    <a
+                      href={PAGE_TO_PATH.biography}
+                      onClick={(e) =>
+                        handleFooterLinkClick(e, 'biography', {
+                          chapterId: 'chapter-public-service',
+                        })
                       }
-                      className="inline-flex min-h-[44px] items-center text-left hover:text-white hover:underline"
+                      className="inline-flex min-h-[44px] items-center hover:text-white hover:underline"
                     >
                       Cabinet &amp; Huduma
-                    </button>
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={`${PAGE_TO_PATH.media}#media-press-kit`}
+                      onClick={(e) =>
+                        handleFooterLinkClick(e, 'media', {
+                          scrollToId: 'media-press-kit',
+                        })
+                      }
+                      className="inline-flex min-h-[44px] items-center hover:text-white hover:underline"
+                    >
+                      Official Press Kit
+                    </a>
                   </li>
                 </ul>
               </div>
 
               <div>
                 <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-[#D99B26]">
-                  Initiatives
+                  Delivery Record
                 </h3>
-                <ul className="mt-3 space-y-1 text-sm text-[#FAF9F6]/80">
+                <ul className="mt-3 space-y-1 text-sm text-[#FAF9F6]/85">
                   <li>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleNavigate('work', { pillarFilter: 'public-service' })
+                    <a
+                      href={`${PAGE_TO_PATH.work}#public-service`}
+                      onClick={(e) =>
+                        handleFooterLinkClick(e, 'work', {
+                          pillarFilter: 'public-service',
+                        })
                       }
-                      className="inline-flex min-h-[44px] items-center text-left hover:text-white hover:underline"
+                      className="inline-flex min-h-[44px] items-center hover:text-white hover:underline"
                     >
                       Huduma Reform
-                    </button>
+                    </a>
                   </li>
                   <li>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleNavigate('work', { pillarFilter: 'kilifi-ngcdf' })
+                    <a
+                      href={`${PAGE_TO_PATH.work}#kilifi-ngcdf`}
+                      onClick={(e) =>
+                        handleFooterLinkClick(e, 'work', {
+                          pillarFilter: 'kilifi-ngcdf',
+                        })
                       }
-                      className="inline-flex min-h-[44px] items-center text-left hover:text-white hover:underline"
+                      className="inline-flex min-h-[44px] items-center hover:text-white hover:underline"
                     >
                       Malindi NG-CDF
-                    </button>
+                    </a>
                   </li>
                   <li>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleNavigate('work', { pillarFilter: 'women-youth' })
+                    <a
+                      href={`${PAGE_TO_PATH.work}#women-youth`}
+                      onClick={(e) =>
+                        handleFooterLinkClick(e, 'work', {
+                          pillarFilter: 'women-youth',
+                        })
                       }
-                      className="inline-flex min-h-[44px] items-center text-left hover:text-white hover:underline"
+                      className="inline-flex min-h-[44px] items-center hover:text-white hover:underline"
                     >
                       Tuinuke &amp; IGAD
-                    </button>
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={`${PAGE_TO_PATH['kilifi-hub']}#hub-subcounty-explorer`}
+                      onClick={(e) =>
+                        handleFooterLinkClick(e, 'kilifi-hub', {
+                          scrollToId: 'hub-subcounty-explorer',
+                        })
+                      }
+                      className="inline-flex min-h-[44px] items-center hover:text-white hover:underline"
+                    >
+                      7 Sub-Counties
+                    </a>
                   </li>
                 </ul>
               </div>
 
               <div>
                 <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-[#D99B26]">
-                  Constituent Desk
+                  Take Action
                 </h3>
-                <ul className="mt-3 space-y-1 text-sm text-[#FAF9F6]/80">
+                <ul className="mt-3 space-y-1 text-sm text-[#FAF9F6]/85">
                   <li>
-                    <button
-                      type="button"
-                      onClick={() => handleNavigate('kilifi-hub')}
-                      className="inline-flex min-h-[44px] items-center text-left hover:text-white hover:underline"
+                    <a
+                      href={`${PAGE_TO_PATH['kilifi-hub']}#grassroots-network`}
+                      onClick={(e) =>
+                        handleFooterLinkClick(e, 'kilifi-hub', {
+                          scrollToId: 'grassroots-network',
+                        })
+                      }
+                      className="inline-flex min-h-[44px] items-center hover:text-white hover:underline"
                     >
-                      Bursaries &amp; Offices
-                    </button>
+                      Join Movement
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={`${PAGE_TO_PATH['kilifi-hub']}#liaison-offices`}
+                      onClick={(e) =>
+                        handleFooterLinkClick(e, 'kilifi-hub', {
+                          scrollToId: 'liaison-offices',
+                        })
+                      }
+                      className="inline-flex min-h-[44px] items-center hover:text-white hover:underline"
+                    >
+                      Constituent Desk
+                    </a>
                   </li>
                   <li>
                     <button
                       type="button"
-                      onClick={() =>
-                        handleNavigate('kilifi-hub', { scrollToId: 'grassroots-network' })
-                      }
-                      className="inline-flex min-h-[44px] items-center text-left hover:text-white hover:underline"
+                      onClick={() => setDonateModalOpen(true)}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 text-left hover:text-white hover:underline"
                     >
-                      Join Movement
+                      <HeartHandshake
+                        className="h-3.5 w-3.5 text-[#D99B26]"
+                        aria-hidden="true"
+                      />
+                      <span>Support Movement</span>
                     </button>
                   </li>
                   <li>
@@ -342,7 +443,10 @@ export function App() {
                       onClick={() => setDossierModalOpen(true)}
                       className="inline-flex min-h-[44px] items-center gap-1.5 text-left hover:text-white hover:underline"
                     >
-                      <FolderTree className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
+                      <FolderTree
+                        className="h-3.5 w-3.5 text-[#D99B26]"
+                        aria-hidden="true"
+                      />
                       <span>Research Dossiers</span>
                     </button>
                   </li>
@@ -376,6 +480,7 @@ export function App() {
       )}
 
       <RepositoryModal open={dossierModalOpen} onClose={() => setDossierModalOpen(false)} />
+      <DonateReadinessModal open={donateModalOpen} onClose={() => setDonateModalOpen(false)} />
     </div>
   );
 }

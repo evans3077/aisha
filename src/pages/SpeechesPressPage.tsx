@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { MouseEvent, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Check,
@@ -6,6 +6,8 @@ import {
   Copy,
   Download,
   ExternalLink,
+  Mail,
+  MessageCircle,
   Search,
   Share2,
   X,
@@ -16,12 +18,19 @@ import {
   FEATURED_SPEECHES,
   FeaturedSpeech,
   MEDIA_KIT_TEXT,
+  PRESS_KIT_ASSETS,
   PRESS_KIT_SECTIONS,
   PageId,
   PressKitSection,
   SectorId,
   WorkPillarFilter,
 } from '../data/biographyData';
+import {
+  PAGE_TO_PATH,
+  PLATFORM_INTEGRATIONS,
+  buildWhatsAppCoordinatorUrl,
+  trackConversionEvent,
+} from '../config/platformConfig';
 import { EditorialImage } from '../components/EditorialImage';
 import { GrassrootsSignupBanner } from '../components/GrassrootsSignupBanner';
 import { NextStepCountdown } from '../components/NextStepCountdown';
@@ -94,7 +103,8 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
     const ok = await copyTextToClipboard(activeKitSection.content);
     if (ok) {
       setCopiedKitId(activeKitSection.id);
-      setTimeout(() => setCopiedKitId(null), 2800);
+      trackConversionEvent('press_kit_bio_copied', { section: activeKitSection.id });
+      window.setTimeout(() => setCopiedKitId(null), 2800);
     }
   };
 
@@ -109,7 +119,24 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
     setKitDownloaded(true);
-    setTimeout(() => setKitDownloaded(false), 3200);
+    trackConversionEvent('press_kit_downloaded', { format: 'txt' });
+    window.setTimeout(() => setKitDownloaded(false), 3200);
+  };
+
+  const handleAnchorClick = (
+    e: MouseEvent<HTMLAnchorElement>,
+    page: PageId,
+    options?: {
+      pillarFilter?: WorkPillarFilter;
+      chapterId?: string;
+      scrollToId?: string;
+    }
+  ) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    onNavigate(page, options);
   };
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -134,6 +161,10 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
       ? articleQueue[(activeArticleIndex >= 0 ? activeArticleIndex + 1 : 0) % articleQueue.length]
       : null;
 
+  const mediaWhatsAppUrl = buildWhatsAppCoordinatorUrl(
+    'Media Inquiry — Requesting press accreditation or interview schedule with Hon. Aisha Jumwa.'
+  );
+
   return (
     <div>
       {/* Warm Coastal Sand Header Band */}
@@ -143,13 +174,13 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
             aria-label="Breadcrumb"
             className="mb-4 flex items-center gap-2 text-xs font-medium text-[#52525B]"
           >
-            <button
-              type="button"
-              onClick={() => onNavigate('home')}
+            <a
+              href={PAGE_TO_PATH.home}
+              onClick={(e) => handleAnchorClick(e, 'home')}
               className="inline-flex min-h-[48px] items-center transition-colors hover:text-[#7A1C24] hover:underline"
             >
               Home
-            </button>
+            </a>
             <ChevronRight className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
             <span className="font-semibold text-[#5C1319]">Highlights &amp; Press</span>
           </nav>
@@ -161,19 +192,18 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                 Highlights &amp; Official Newsroom
               </p>
               <h1 className="mt-2 font-serif text-[clamp(1.875rem,4.5vw,3.125rem)] font-bold leading-[1.1] tracking-tight text-[#1A1A1A] text-balance">
-                Keynote Addresses &amp; Verified Press Dispatches
+                Keynote Addresses, Press Kit &amp; Verified Dispatches
               </h1>
             </div>
             <p className="max-w-md text-[16px] leading-[1.62] text-[#52525B] sm:text-[17px]">
-              Download official biographies and prepared quote cards alongside parliamentary vetting
-              remarks and verified coverage from People Daily, Citizen Digital, and Kenya News
-              Agency.
+              Download official biographies, high-resolution press portraits, parliamentary vetting
+              remarks, and coverage from People Daily, Citizen Digital, and Kenya News Agency.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Media & Press Kit Bar on Warm Alabaster */}
+      {/* Complete Media & Press Kit Section on Warm Alabaster */}
       <section
         id="media-press-kit"
         aria-label="Official Media and Press Kit"
@@ -183,7 +213,7 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
           <div className="mb-6 flex flex-col gap-4 border-b border-[#E4E0D8] pb-5 md:mb-8 md:pb-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
-                Journalist &amp; Coordinator Resource Bar
+                Journalist &amp; Coordinator Resource Desk
               </p>
               <h2 className="mt-1.5 font-serif text-[clamp(1.4rem,2.8vw,2rem)] font-bold text-[#1A1A1A]">
                 Official Media &amp; Press Kit
@@ -195,75 +225,203 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
               aria-label="Choose press kit text section"
               className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:pb-0"
             >
-                {PRESS_KIT_SECTIONS.map((sec) => {
-                  const isActive = sec.id === activeKitSection.id;
-                  return (
-                    <button
-                      key={sec.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setActiveKitId(sec.id)}
-                      className={`relative inline-flex min-h-[48px] items-center px-4 text-xs font-semibold uppercase tracking-[0.12em] transition-colors whitespace-nowrap shrink-0 ${
-                        isActive
-                          ? 'bg-[#5C1319] text-white'
-                          : 'border border-[#E4E0D8] bg-white text-[#1A1A1A] hover:border-[#5C1319]'
-                      }`}
-                    >
-                      <span>{sec.label}</span>
-                      {isActive && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-x-0 bottom-0 h-[3px] bg-[#D99B26]"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
+              {PRESS_KIT_SECTIONS.map((sec) => {
+                const isActive = sec.id === activeKitSection.id;
+                return (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveKitId(sec.id)}
+                    className={`relative inline-flex min-h-[48px] items-center px-4 text-xs font-semibold uppercase tracking-[0.12em] transition-colors whitespace-nowrap shrink-0 ${
+                      isActive
+                        ? 'bg-[#5C1319] text-white'
+                        : 'border border-[#E4E0D8] bg-white text-[#1A1A1A] hover:border-[#5C1319]'
+                    }`}
+                  >
+                    <span>{sec.label}</span>
+                    {isActive && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 bottom-0 h-[3px] bg-[#D99B26]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div className="mt-6 border border-[#E4E0D8] bg-white p-6 sm:p-8">
-            <div className="flex flex-col gap-4 border-b border-[#E4E0D8] pb-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
-                  {activeKitSection.label}
-                </p>
-                <p className="mt-0.5 text-sm text-[#52525B]">{activeKitSection.wordCountNote}</p>
+          <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
+            {/* Bio & Achievements Panel */}
+            <div className="border border-[#E4E0D8] bg-white p-6 sm:p-8 lg:col-span-8">
+              <div className="flex flex-col gap-4 border-b border-[#E4E0D8] pb-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
+                    {activeKitSection.label}
+                  </p>
+                  <p className="mt-0.5 text-sm text-[#52525B]">{activeKitSection.wordCountNote}</p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleCopyKitSection}
+                    className="inline-flex min-h-[48px] items-center gap-2 bg-[#5C1319] px-5 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#161618] whitespace-nowrap"
+                  >
+                    {copiedKitId === activeKitSection.id ? (
+                      <>
+                        <Check className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
+                        <span>Copied Bio Text</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
+                        <span>Copy {activeKitSection.label.split(' ')[0]}</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleDownloadFullKit}
+                    className="inline-flex min-h-[48px] items-center gap-2 border border-[#E4E0D8] bg-[#F3EFEA] px-5 text-xs font-semibold uppercase tracking-[0.12em] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319] whitespace-nowrap"
+                  >
+                    <Download className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
+                    <span>{kitDownloaded ? 'Downloaded (.TXT)' : 'Full Press Kit (.TXT)'}</span>
+                  </button>
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
-                <button
-                  type="button"
-                  onClick={handleCopyKitSection}
-                  className="inline-flex min-h-[48px] items-center gap-2 bg-[#5C1319] px-5 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#161618] whitespace-nowrap"
-                >
-                  {copiedKitId === activeKitSection.id ? (
-                    <>
-                      <Check className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
-                      <span>Copied Bio Text</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
-                      <span>Copy {activeKitSection.label.split(' ')[0]}</span>
-                    </>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleDownloadFullKit}
-                  className="inline-flex min-h-[48px] items-center gap-2 border border-[#E4E0D8] bg-[#F3EFEA] px-5 text-xs font-semibold uppercase tracking-[0.12em] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319] whitespace-nowrap"
-                >
-                  <Download className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
-                  <span>{kitDownloaded ? 'Downloaded (.TXT)' : 'Full Press Kit (.TXT)'}</span>
-                </button>
+              <div className="mt-5 whitespace-pre-line text-[16px] leading-[1.7] text-[#1A1A1A]">
+                {activeKitSection.content}
               </div>
             </div>
 
-            <div className="mt-5 whitespace-pre-line text-[16px] leading-[1.7] text-[#1A1A1A]">
-              {activeKitSection.content}
+            {/* Media Liaison Contact Desk */}
+            <aside className="flex flex-col justify-between bg-[#5C1319] p-6 text-white sm:p-7 lg:col-span-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#EAB34B]">
+                  Media Inquiries &amp; Accreditation
+                </p>
+                <h3 className="mt-2 font-serif text-2xl font-bold text-white">
+                  Press &amp; Communications Desk
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-[#FAF9F6]/85">
+                  Journalists, broadcast producers, and forum organizers can request interview
+                  slots, embargoed remarks, and event accreditation via our Kilifi &amp; Malindi
+                  liaison desks.
+                </p>
+
+                <dl className="mt-5 space-y-3 border-t border-white/15 pt-4 text-sm">
+                  <div>
+                    <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#EAB34B]">
+                      Kilifi Coordinating Office
+                    </dt>
+                    <dd className="mt-0.5 text-[#FAF9F6]/90">
+                      Mombasa–Malindi Highway · P.O. Box 118–80108, Kilifi Town
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#EAB34B]">
+                      Malindi Constituency Desk
+                    </dt>
+                    <dd className="mt-0.5 text-[#FAF9F6]/90">
+                      Civic Road Corridor · P.O. Box 420–80200, Malindi
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div className="mt-6 space-y-2.5 border-t border-white/15 pt-5">
+                {PLATFORM_INTEGRATIONS.pressEmail && (
+                  <a
+                    href={`mailto:${PLATFORM_INTEGRATIONS.pressEmail}?subject=${encodeURIComponent(
+                      'Media & Press Inquiry — Office of Hon. Aisha Jumwa'
+                    )}`}
+                    className="flex min-h-[48px] w-full items-center justify-center gap-2 bg-[#D99B26] px-4 text-xs font-bold uppercase tracking-[0.13em] text-[#161618] transition-colors hover:bg-white"
+                  >
+                    <Mail className="h-4 w-4" aria-hidden="true" />
+                    <span>Email Press Desk</span>
+                  </a>
+                )}
+
+                <a
+                  href={mediaWhatsAppUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-[48px] w-full items-center justify-center gap-2 bg-[#D99B26] px-4 text-xs font-bold uppercase tracking-[0.13em] text-[#161618] transition-colors hover:bg-white"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>WhatsApp Media Desk</span>
+                </a>
+
+                <a
+                  href={`${PAGE_TO_PATH['kilifi-hub']}#liaison-offices`}
+                  onClick={(e) =>
+                    handleAnchorClick(e, 'kilifi-hub', { scrollToId: 'liaison-offices' })
+                  }
+                  className="flex min-h-[48px] w-full items-center justify-between border border-white/30 px-4 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:border-[#D99B26] hover:text-[#EAB34B]"
+                >
+                  <span>Office Locations &amp; Hours</span>
+                  <ArrowRight className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
+                </a>
+              </div>
+            </aside>
+          </div>
+
+          {/* High-Resolution Official Press Photographs (Direct Semantic Downloads) */}
+          <div className="mt-10 border-t border-[#E4E0D8] pt-8">
+            <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#7A1C24]">
+                  Cleared Editorial Assets
+                </p>
+                <h3 className="mt-1 font-serif text-xl font-bold text-[#1A1A1A] sm:text-2xl">
+                  High-Resolution Press Photographs
+                </h3>
+              </div>
+              <span className="text-xs font-medium text-[#52525B]">
+                Cleared for print, broadcast &amp; digital editorial attribution
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {PRESS_KIT_ASSETS.map((asset) => (
+                <article
+                  key={asset.id}
+                  className="flex flex-col justify-between border border-[#E4E0D8] bg-white p-4"
+                >
+                  <div>
+                    <EditorialImage
+                      src={asset.photo.src}
+                      alt={asset.photo.alt}
+                      aspectClass="aspect-[3/2]"
+                      radiusClass="rounded-sm"
+                      objectPositionClass="object-[center_18%]"
+                    />
+                    <h4 className="mt-3 font-serif text-base font-bold text-[#1A1A1A]">
+                      {asset.title}
+                    </h4>
+                    <p className="mt-0.5 text-xs text-[#52525B]">{asset.usageNote}</p>
+                  </div>
+
+                  <a
+                    href={asset.photo.src}
+                    download={asset.photo.assetFilename}
+                    onClick={() =>
+                      trackConversionEvent('press_photo_downloaded', {
+                        asset: asset.id,
+                      })
+                    }
+                    className="mt-4 inline-flex min-h-[44px] w-full items-center justify-between border border-[#E4E0D8] bg-[#FAF9F6] px-3.5 text-xs font-semibold uppercase tracking-[0.11em] text-[#5C1319] transition-colors hover:border-[#5C1319] hover:bg-[#5C1319] hover:text-white"
+                  >
+                    <span>Download Photo</span>
+                    <Download className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
+                  </a>
+                </article>
+              ))}
             </div>
           </div>
         </div>
@@ -291,7 +449,7 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
 
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-3 lg:gap-10">
             {FEATURED_SPEECHES.map((speech, idx) => (
-              <Reveal key={speech.id} delay={idx * 120}>
+              <Reveal key={speech.id} delay={idx * 100}>
                 <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-8 lg:border-b-0 lg:pb-0">
                   <div>
                     <button
@@ -310,7 +468,8 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                     </button>
 
                     <p className="mt-5 text-[12px] font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
-                      {speech.topic} · <span className="tabular-nums text-[#52525B]">{speech.date}</span>
+                      {speech.topic} ·{' '}
+                      <span className="tabular-nums text-[#52525B]">{speech.date}</span>
                     </p>
 
                     <h3 className="mt-2 font-serif text-[22px] font-bold leading-snug text-[#1A1A1A] sm:text-[24px]">
@@ -323,7 +482,7 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                       </button>
                     </h3>
 
-                    <p className="mt-3 text-[17px] leading-[1.65] text-[#52525B]">
+                    <p className="mt-3 text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">
                       {speech.summary}
                     </p>
                   </div>
@@ -376,7 +535,7 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
               <h2 className="mt-1.5 font-serif text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-[#1A1A1A]">
                 Press Dispatches Archive
               </h2>
-              <p className="mt-2 text-[17px] leading-[1.65] text-[#52525B]">
+              <p className="mt-2 text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">
                 Search by keyword, filter by topic, or open a shareable quote card.
               </p>
             </div>
@@ -453,7 +612,7 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
           ) : (
             <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-10">
               {filteredArticles.map((article, idx) => (
-                <Reveal key={article.id} delay={(idx % 3) * 120}>
+                <Reveal key={article.id} delay={(idx % 3) * 100}>
                   <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-8">
                     <div>
                       <button
@@ -486,7 +645,7 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                         </button>
                       </h3>
 
-                      <p className="mt-3 text-[17px] leading-[1.65] text-[#52525B]">
+                      <p className="mt-3 text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">
                         {article.summary}
                       </p>
                     </div>
@@ -719,7 +878,9 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                 <ul className="mt-4 space-y-3">
                   {activeSpeech.keyTakeaways.map((point, idx) => (
                     <li key={idx} className="text-[17px] leading-[1.65] text-[#1A1A1A]">
-                      <span className="mr-1.5 font-serif font-bold text-[#7A1C24]">{idx + 1}.</span>
+                      <span className="mr-1.5 font-serif font-bold text-[#7A1C24]">
+                        {idx + 1}.
+                      </span>
                       {point}
                     </li>
                   ))}

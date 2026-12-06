@@ -1481,34 +1481,102 @@ export interface HumanizingMilestone {
   subtitle: string;
   detail: string;
   chapterId: string;
+  readLabel: string;
+  image: EditorialPhoto;
 }
 
 export const HUMANIZING_MILESTONES: HumanizingMilestone[] = [
   {
     index: '01',
     title: 'Daughter of Takaungu',
-    subtitle: 'Born 1975 · Kilifi Roots',
+    subtitle: 'Born 1975 · Kilifi South',
     detail:
-      'Born on 28 March 1975 in Takaungu village to Karisa Katana and Sidi Kazungu, shaped early by coastal community solidarity and Takaungu Primary School.',
+      'Born on 28 March 1975 in Takaungu village to Karisa Katana and Sidi Kazungu, shaped early by coastal solidarity, elders, and Takaungu Primary School.',
     chapterId: 'chapter-takaungu-roots',
+    readLabel: 'Read Chapter I · Takaungu Origins',
+    image: {
+      src: coastalCommunityImg,
+      alt: 'Hon. Aisha Jumwa speaking warmly with Kilifi County residents and elders',
+      caption: 'Rooted in Takaungu community conversations across Kilifi County.',
+      assetFilename: 'aisha-jumwa-coastal-community-forum.jpg',
+    },
   },
   {
     index: '02',
     title: 'Mother & Lifelong Learner',
-    subtitle: 'Ganze Secondary · JKUAT · ILU & Africa Nazarene',
+    subtitle: 'Ganze Secondary · JKUAT · ILU & Law',
     detail:
-      'Raised her three children while returning to Ganze Secondary as a private candidate, earning governance credentials from JKUAT, a leadership degree from ILU, and pursuing law at Africa Nazarene University.',
+      'Raised her three children while returning to Ganze Secondary as a private candidate, earning JKUAT governance diplomas, an ILU leadership degree, and studying law.',
     chapterId: 'chapter-takaungu-roots',
+    readLabel: 'Read Resilience Journey',
+    image: {
+      src: vettingPortraitImg,
+      alt: 'Hon. Aisha Jumwa responding thoughtfully during parliamentary vetting in Nairobi',
+      caption: 'Decades of continuous governance and legal study applied to public service.',
+      assetFilename: 'aisha-jumwa-vetting-portrait-2022.jpg',
+    },
   },
   {
     index: '03',
-    title: 'Fearless Grassroots Mobilizer Since Age 22',
+    title: 'Grassroots Mobilizer Since Age 22',
     subtitle: 'Councillor (1997) to Cabinet Secretary',
     detail:
-      'Won her first election at 22 in Takaungu Ward before serving as Kilifi Town Council Chair, Inaugural Kilifi Woman Rep (87,288 votes), Malindi MP, PSC Commissioner, and Cabinet Secretary.',
+      'First elected Takaungu Ward Councillor in 1997 before serving as Kilifi Town Council Chair, Inaugural Woman Rep (87,288 votes), Malindi MP, and Cabinet Secretary.',
     chapterId: 'chapter-kilifi-mandate',
+    readLabel: 'Read Chapter II · Kilifi Mandate',
+    image: {
+      src: coastalRallyImg,
+      alt: 'Hon. Aisha Jumwa addressing grassroots supporters across coastal Kilifi wards',
+      caption: 'Nearly three decades standing with coastal voters at ward barazas.',
+      assetFilename: 'aisha-jumwa-coastal-rally-address.png',
+    },
   },
 ];
+
+export interface PressKitAsset {
+  id: string;
+  title: string;
+  usageNote: string;
+  photo: EditorialPhoto;
+}
+
+export const PRESS_KIT_ASSETS: PressKitAsset[] = [
+  {
+    id: 'asset-official-portrait',
+    title: 'Official Leadership Portrait',
+    usageNote: 'Print & broadcast editorial portrait',
+    photo: HERO_PORTRAIT,
+  },
+  {
+    id: 'asset-community-forum',
+    title: 'Kilifi Community Baraza',
+    usageNote: 'Grassroots & education engagement',
+    photo: HERO_MOSAIC_PHOTOS.secondaryTop,
+  },
+  {
+    id: 'asset-podium-address',
+    title: 'National Keynote Address',
+    usageNote: 'Affirmative action & policy podium',
+    photo: {
+      src: podiumAddressImg,
+      alt: 'Hon. Aisha Jumwa delivering a national address from an official podium',
+      caption: 'Keynote remarks on affirmative action and women’s enterprise · Nairobi.',
+      assetFilename: 'aisha-jumwa-podium-address-2023.jpg',
+    },
+  },
+  {
+    id: 'asset-parliament-vetting',
+    title: 'National Assembly Vetting',
+    usageNote: 'Public service & Huduma accountability',
+    photo: {
+      src: cabinetVettingImg,
+      alt: 'Hon. Aisha Jumwa appearing before the National Assembly Committee on Appointments',
+      caption: 'Parliamentary confirmation hearing · Nairobi.',
+      assetFilename: 'aisha-jumwa-cabinet-vetting-parliament-2022.jpg',
+    },
+  },
+];
+
 
 
 
