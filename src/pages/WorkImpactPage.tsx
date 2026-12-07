@@ -1,5 +1,5 @@
-import { MouseEvent, useRef } from 'react';
-import { ArrowRight, ChevronRight } from 'lucide-react';
+import { MouseEvent, useState } from 'react';
+import { ArrowRight, ChevronDown, ChevronRight, Download, FileCheck2 } from 'lucide-react';
 import {
   POLICY_DELIVERY_DETAILS,
   PageId,
@@ -8,13 +8,13 @@ import {
   WorkPillar,
   WorkPillarFilter,
 } from '../data/biographyData';
-import { PAGE_TO_PATH } from '../config/platformConfig';
+import { PAGE_TO_PATH, trackConversionEvent } from '../config/platformConfig';
 import { EditorialImage } from '../components/EditorialImage';
 import { GrassrootsSignupBanner } from '../components/GrassrootsSignupBanner';
 import { NextStepCountdown } from '../components/NextStepCountdown';
-import { SectionReadingProgress } from '../components/ReadingProgress';
 import { ParallaxFrame, Reveal } from '../components/Reveal';
 import { SubCountyExplorer } from '../components/SubCountyExplorer';
+import { downloadDeliveryRecordPdf } from '../utils/pressKitGenerator';
 
 interface WorkImpactPageProps {
   pillarFilter: WorkPillarFilter;
@@ -31,7 +31,7 @@ interface WorkImpactPageProps {
 
 const FILTER_TABS: { id: WorkPillarFilter; label: string; tag: string }[] = [
   { id: 'all', label: 'All Pillars', tag: '03 Records' },
-  { id: 'public-service', label: 'Public Service & Huduma', tag: '2022 – 2025' },
+  { id: 'public-service', label: 'Public Service & Huduma', tag: '2022 – 2024' },
   { id: 'kilifi-ngcdf', label: 'Kilifi & Malindi NG-CDF', tag: '5 Wards' },
   { id: 'women-youth', label: 'Women & Youth Capital', tag: 'National' },
 ];
@@ -133,6 +133,20 @@ export function WorkImpactPage({
                 service hours, equitable NG-CDF classrooms and roads across Malindi’s five wards,
                 and affirmative chama credit.
               </p>
+
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    downloadDeliveryRecordPdf(POLICY_DELIVERY_DETAILS);
+                    trackConversionEvent('delivery_record_pdf_downloaded');
+                  }}
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 bg-[#5C1319] px-5 text-xs font-bold uppercase tracking-[0.13em] text-white transition-colors hover:bg-[#161618]"
+                >
+                  <Download className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
+                  <span>Download Delivery Record (.PDF)</span>
+                </button>
+              </div>
             </div>
 
             {/* Right Column: High-Contrast Pure White 2x2 Quantitative Scorecard */}
@@ -183,7 +197,7 @@ export function WorkImpactPage({
             <div
               role="tablist"
               aria-label="Filter policy and delivery pillars"
-              className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:gap-3.5"
+              className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-3.5"
             >
               {FILTER_TABS.map((tab) => {
                 const isActive = pillarFilter === tab.id;
@@ -292,11 +306,10 @@ function PillarArticleSection({
   matchedSummary,
   onAnchorClick,
 }: PillarArticleSectionProps) {
-  const sectionRef = useRef<HTMLElement | null>(null);
+  const [evidenceExpanded, setEvidenceExpanded] = useState(false);
 
   return (
     <section
-      ref={sectionRef}
       id={pillar.id}
       className={`border-b border-[#E4E0D8] py-12 md:py-16 ${
         idx % 2 === 0 ? 'bg-white' : 'bg-[#FAF9F6]'
@@ -323,13 +336,6 @@ function PillarArticleSection({
             <h2 className="mt-4 font-serif text-[clamp(1.75rem,3.4vw,2.5rem)] font-bold leading-[1.15] tracking-tight text-[#1A1A1A] text-balance">
               {pillar.title}
             </h2>
-
-            <SectionReadingProgress
-              targetRef={sectionRef}
-              label="Record Progress"
-              resetKey={pillar.id}
-              className="mt-4"
-            />
 
             <p className="mt-4 text-[16px] leading-[1.68] text-[#52525B] sm:text-[17px]">
               {pillar.lead}
@@ -436,6 +442,68 @@ function PillarArticleSection({
                         </div>
                       </Reveal>
                     )}
+
+                    {/* Expandable Supporting Evidence & Documentary Records */}
+                    <div className="border border-[#E4E0D8] bg-[#F3EFEA]/70">
+                      <button
+                        type="button"
+                        aria-expanded={evidenceExpanded}
+                        onClick={() => setEvidenceExpanded((prev) => !prev)}
+                        className="flex min-h-[56px] w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[#F3EFEA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <FileCheck2
+                            className="h-5 w-5 shrink-0 text-[#5C1319]"
+                            aria-hidden="true"
+                          />
+                          <div>
+                            <p className="text-xs font-bold uppercase tracking-[0.13em] text-[#7A1C24]">
+                              Supporting Evidence &amp; Documentary Records
+                            </p>
+                            <p className="mt-0.5 text-sm font-medium text-[#1A1A1A] tabular-nums">
+                              {evidenceExpanded
+                                ? 'Hide cited primary records & field verification'
+                                : `Inspect ${pillar.evidenceRecords.length} cited records (Parliamentary, Gazette & Field Logs)`}
+                            </p>
+                          </div>
+                        </div>
+                        <ChevronDown
+                          className={`h-5 w-5 shrink-0 text-[#5C1319] transition-transform duration-200 ${
+                            evidenceExpanded ? 'rotate-180' : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+
+                      {evidenceExpanded && (
+                        <div className="divide-y divide-[#E4E0D8] border-t border-[#E4E0D8] bg-white px-5 py-2 sm:px-6">
+                          {pillar.evidenceRecords.map((record) => (
+                            <div key={record.citation} className="py-4">
+                              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.12em]">
+                                <span className="text-[#7A1C24]">{record.citation}</span>
+                                <span className="text-[#52525B]">{record.locationOrSource}</span>
+                              </div>
+                              <h4 className="mt-1.5 font-serif text-lg font-bold leading-snug text-[#1A1A1A]">
+                                {record.title}
+                              </h4>
+                              <p className="mt-1.5 text-sm leading-relaxed text-[#52525B]">
+                                {record.summary}
+                              </p>
+                              {record.archiveArticleId && (
+                                <a
+                                  href={PAGE_TO_PATH.media}
+                                  onClick={(e) => onAnchorClick(e, 'media')}
+                                  className="mt-2.5 inline-flex min-h-[40px] items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] underline decoration-[#D99B26] decoration-2 underline-offset-4 hover:text-[#1A1A1A]"
+                                >
+                                  <span>View Related Dispatch in Newsroom</span>
+                                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                                </a>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
 
                     <ParallaxFrame range={12}>
                       <div className="group">

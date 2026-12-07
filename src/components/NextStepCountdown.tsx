@@ -344,7 +344,7 @@ export function NextStepCountdown({
       return isCompact ? `Paused · ${targetTitle}` : 'Paused while browsing footer';
     }
     if (isAmbientPaused || formInputActive || tabHidden) {
-      return isCompact ? `Paused · ${targetTitle}` : `Paused · Reading (${targetTitle})`;
+      return isCompact ? `Paused · ${targetTitle}` : `Auto-advance paused · Next: ${targetTitle}`;
     }
     if (inGracePeriod && !userResumedActive) {
       return isCompact

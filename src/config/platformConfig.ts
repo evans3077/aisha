@@ -1,4 +1,6 @@
-import { PageId } from '../data/biographyData';
+import { PageId, WorkPillarFilter } from '../data/biographyData';
+
+export const SITE_ORIGIN = 'https://aisha-alpha-ashy.vercel.app';
 
 export const PAGE_TO_PATH: Record<PageId, string> = {
   home: '/',
@@ -9,18 +11,83 @@ export const PAGE_TO_PATH: Record<PageId, string> = {
 };
 
 export function getPageFromPath(pathname: string): PageId {
-  switch (pathname) {
-    case '/biography':
-      return 'biography';
-    case '/impact':
-      return 'work';
-    case '/speeches-press':
-      return 'media';
-    case '/kilifi-hub':
-      return 'kilifi-hub';
-    default:
-      return 'home';
+  const normalized = pathname.toLowerCase().replace(/\/+$/, '') || '/';
+
+  if (normalized === '/biography' || normalized.startsWith('/biography/')) {
+    return 'biography';
   }
+  if (
+    normalized === '/impact' ||
+    normalized.startsWith('/impact/') ||
+    normalized === '/our-work' ||
+    normalized.startsWith('/our-work/')
+  ) {
+    return 'work';
+  }
+  if (
+    normalized === '/speeches-press' ||
+    normalized.startsWith('/speeches-press/') ||
+    normalized === '/press' ||
+    normalized === '/media'
+  ) {
+    return 'media';
+  }
+  if (normalized === '/kilifi-hub' || normalized.startsWith('/kilifi-hub/')) {
+    return 'kilifi-hub';
+  }
+
+  return 'home';
+}
+
+const VALID_CHAPTER_IDS = new Set([
+  'chapter-takaungu-roots',
+  'chapter-kilifi-mandate',
+  'chapter-public-service',
+  'chapter-women-empowerment',
+]);
+
+const VALID_PILLAR_FILTERS = new Set<WorkPillarFilter>([
+  'all',
+  'public-service',
+  'kilifi-ngcdf',
+  'women-youth',
+]);
+
+export function parseRouteSelectionFromUrl(
+  pathname: string,
+  search: string,
+  hash: string
+): {
+  page: PageId;
+  chapterId?: string;
+  pillarFilter?: WorkPillarFilter;
+} {
+  const page = getPageFromPath(pathname);
+  const params = new URLSearchParams(search);
+  const cleanHash = hash.replace(/^#/, '');
+
+  let chapterId: string | undefined;
+  const queryChapter = params.get('chapter');
+  if (queryChapter && VALID_CHAPTER_IDS.has(queryChapter)) {
+    chapterId = queryChapter;
+  } else if (cleanHash && VALID_CHAPTER_IDS.has(cleanHash)) {
+    chapterId = cleanHash;
+  } else if (page === 'biography') {
+    const slug = pathname.replace(/\/+$/, '').split('/').filter(Boolean)[1];
+    if (slug && VALID_CHAPTER_IDS.has(slug)) {
+      chapterId = slug;
+    }
+  }
+
+  let pillarFilter: WorkPillarFilter | undefined;
+  const queryPillar = params.get('pillar') as WorkPillarFilter | null;
+  if (queryPillar && VALID_PILLAR_FILTERS.has(queryPillar)) {
+    pillarFilter = queryPillar;
+  } else if (cleanHash && VALID_PILLAR_FILTERS.has(cleanHash as WorkPillarFilter)) {
+    pillarFilter = cleanHash as WorkPillarFilter;
+  }
+
+  return { page, chapterId, pillarFilter };
 }
 
 export const PAGE_SEO_META: Record<
@@ -35,22 +102,22 @@ export const PAGE_SEO_META: Record<
   biography: {
     title: 'Biography — Hon. Aisha Jumwa Karisa Katana | Takaungu to National Cabinet',
     description:
-      'Four chapters tracing Hon. Aisha Jumwa’s journey from Takaungu village and Ganze Secondary to Takaungu Councillor, Kilifi Woman Rep, Malindi MP, and Cabinet Secretary.',
+      'Four complete chapters tracing Hon. Aisha Jumwa’s journey from Takaungu village and Ganze Secondary to Takaungu Councillor, Kilifi Woman Rep, Malindi MP, and Cabinet Secretary.',
   },
   work: {
     title: 'Our Work & Impact — Hon. Aisha Jumwa | Huduma Reform, NG-CDF & Women’s Capital',
     description:
-      'Verified track record across Huduma Kenya 7 AM–7 PM reform, Malindi five-ward NG-CDF infrastructure, Tuinuke (*222#) loans, and Kenya Roads Board stewardship.',
+      'Verified track record and documentary evidence across Huduma Kenya 7 AM–7 PM reform, Malindi five-ward NG-CDF infrastructure, and Tuinuke (*222#) women’s capital.',
   },
   media: {
     title: 'Highlights, Speeches & Official Press Kit — Hon. Aisha Jumwa',
     description:
-      'Download official biographies, high-resolution photos, keynote remarks, and verified national press dispatches for Hon. Aisha Jumwa Karisa Katana.',
+      'Download the official press kit package, print-ready dossier, high-resolution portraits, keynote remarks, and verified national press dispatches.',
   },
   'kilifi-hub': {
     title: 'Kilifi Hub — Sub-County Delivery, Bursary Guide & Town Halls | Hon. Aisha Jumwa',
     description:
-      'Constituent service portal for all 7 Kilifi sub-counties: delivery records, 2027 priorities, bursary & Tuinuke (*222#) checklists, town hall RSVPs, and liaison offices.',
+      'Constituent service portal for all 7 Kilifi sub-counties: delivery dossiers, 2027 priorities, bursary & Tuinuke (*222#) checklists, town hall RSVPs, and liaison offices.',
   },
 };
 

@@ -143,7 +143,7 @@ export const WORK_PILLARS: WorkPillar[] = [
     id: 'pillar-public-service',
     personaId: 'reformer',
     category: 'Public Service Modernization',
-    timeframe: '2022 – 2025',
+    timeframe: '2022 – 2024',
     title: 'Huduma Centre Reform & Civil Service Modernization',
     summary:
       'Extended Huduma Centre operating hours to 7:00 AM–7:00 PM within 100 days so working citizens can collect essential documents without losing daily income. Launched Huduma Mashinani mobile clinics in Malindi and Gongoni alongside GHRIS and e-payroll digitization.',
@@ -166,7 +166,7 @@ export const WORK_PILLARS: WorkPillar[] = [
     timeframe: '1997 – 2026',
     title: 'Malindi Five-Ward Schools, Bursaries & Coastal Roads',
     summary:
-      'Channeled multi-million-shilling Malindi NG-CDF bursaries, classrooms, and science labs across Malindi Town, Shella, Ganda, Kakuyuni, and Jilore alongside REREC school electrification. Later brought executive focus to coastal feeder roads as Kenya Roads Board Chair.',
+      'Channeled multi-million-shilling Malindi NG-CDF bursaries, classrooms, and science labs across Malindi Town, Shella, Ganda, Kakuyuni, and Jilore alongside REREC school electrification, while championing all-weather coastal feeder roads linking rural farms to markets.',
     metrics: [
       { label: '2013 Mandate', value: '87,288 Votes' },
       { label: '2017 Malindi MP', value: '52.31% Share' },
@@ -229,11 +229,15 @@ export const BIOGRAPHY_CHAPTERS: BiographyChapter[] = [
       {
         type: 'pullquote',
         text: 'An early setback is never the final word on a coastal daughter’s destiny—perseverance, education, and service can carry any family from Takaungu to the national table.',
-        attribution: 'Kilifi Youth & Education Mentorship Address',
+        attribution: 'Kilifi Youth & Education Mentorship Address · Takaungu, 2023',
       },
       {
         type: 'paragraph',
-        text: 'That same commitment to lifelong learning followed her into national office. While serving Kilifi residents, Jumwa earned a Certificate in County Governance (2012) and an Executive Diploma in Governance (2015) from Jomo Kenyatta University of Agriculture and Technology (JKUAT), before graduating with a Bachelor’s degree in Leadership and Management from International Leadership University (ILU) and pursuing legal studies (LLB) at Africa Nazarene University.',
+        text: 'That same commitment to lifelong learning followed her into national office. While serving Kilifi residents, Jumwa earned a Certificate in County Governance (2012) and an Executive Diploma in Governance (2015) from Jomo Kenyatta University of Agriculture and Technology (JKUAT), before graduating with a Bachelor’s degree in Leadership and Management from International Leadership University (ILU) in 2020 and pursuing legal studies (LLB) at Africa Nazarene University.',
+      },
+      {
+        type: 'paragraph',
+        text: 'Her lived experience—moving from adolescent school-fee struggles in Takaungu and Ganze to postgraduate governance lecture halls—continues to anchor her policy conviction: every bursary, technical toolkit, and school laboratory delivered in Kilifi removes a barrier she once faced firsthand.',
       },
     ],
   },
@@ -268,7 +272,7 @@ export const BIOGRAPHY_CHAPTERS: BiographyChapter[] = [
       {
         type: 'pullquote',
         text: 'True coastal leadership begins when a mother in Takaungu, a fisher in Malindi, and a student in Ganze all feel seen in the national budget.',
-        attribution: 'Kilifi County Community Address · Malindi & Takaungu',
+        attribution: 'Kilifi County Community Address · Malindi & Takaungu, 2022',
       },
       {
         type: 'paragraph',
@@ -276,7 +280,7 @@ export const BIOGRAPHY_CHAPTERS: BiographyChapter[] = [
       },
       {
         type: 'paragraph',
-        text: 'After garnering 65,893 votes in the 2022 Kilifi Gubernatorial race and joining Cabinet, Jumwa remained deeply anchored in coastal unity. Following broad-based consultations across Malindi and Kwale in 2026—where leaders across parties, including Kalonzo Musyoka in August, recognized her mobilization reach—she reunited with President William Ruto at State House, Mombasa on 12 November 2026 to anchor coastal development priorities ahead of 2027.',
+        text: 'After garnering 65,893 votes in the 2022 Kilifi Gubernatorial race and serving in Cabinet, Jumwa remained deeply anchored in coastal unity. Following wide-ranging consultations across Malindi and Kwale in mid-2026—including cross-party talks in Kakuyuni in August 2026—she reunited with President William Ruto at State House, Mombasa on 12 November 2026 to anchor Kilifi’s roads, water, and education priorities ahead of 2027.',
       },
       {
         type: 'photo',
@@ -298,7 +302,7 @@ export const BIOGRAPHY_CHAPTERS: BiographyChapter[] = [
       {
         type: 'paragraph',
         dropCap: true,
-        text: 'Sworn in on 27 October 2022 as Cabinet Secretary for Public Service, Gender and Affirmative Action—and later stewarding the Ministry of Gender, Culture, the Arts and Heritage through July 2024—Hon. Aisha Jumwa set out to remove friction between ordinary wananchi and state institutions.',
+        text: 'Sworn in on 27 October 2022 as Cabinet Secretary for Public Service, Gender and Affirmative Action—and later stewarding the Ministry of Gender, Culture, the Arts and Heritage through July 2024—Hon. Aisha Jumwa set out to remove everyday friction between ordinary wananchi and state institutions.',
       },
       {
         type: 'photo',
@@ -311,16 +315,16 @@ export const BIOGRAPHY_CHAPTERS: BiographyChapter[] = [
       },
       {
         type: 'paragraph',
-        text: 'Within her first 100 days, she introduced extended 7:00 AM to 7:00 PM operating hours at high-volume Huduma Centres—allowing traders, teachers, and daily wage earners to obtain national IDs, birth certificates, and business registrations outside traditional office hours. Simultaneously, she launched Huduma Mashinani mobile outreach clinics in Malindi, Gongoni, and remote sub-counties.',
+        text: 'Within her first 100 days, she introduced extended 7:00 AM to 7:00 PM operating hours at high-volume Huduma Centres—allowing traders, teachers, and daily wage earners to obtain national IDs, birth certificates, and business registrations outside traditional office hours. Simultaneously, she launched Huduma Mashinani mobile outreach clinics in Malindi, Gongoni, and remote rural sub-counties.',
       },
       {
         type: 'pullquote',
         text: 'A working citizen in Kilifi should never lose a day’s livelihood just to access essential public documents—government must meet wananchi where they live and work.',
-        attribution: '100-Day Huduma Kenya & Mashinani Launch · 2023',
+        attribution: '100-Day Huduma Kenya & Mashinani Launch · Nairobi & Malindi, 2023',
       },
       {
         type: 'paragraph',
-        text: 'Inside the civil service, her ministry accelerated human-resource digitization across the Government Human Resource Information System (GHRIS), integrated e-payroll verification, and reinforced Staff Performance Appraisal System (SPAS) benchmarks—alongside close coordination with National Government Administration Officers across every county.',
+        text: 'Inside the civil service, her ministry accelerated human-resource digitization across the Government Human Resource Information System (GHRIS), integrated e-payroll verification to curb ghost workers, and reinforced Staff Performance Appraisal System (SPAS) benchmarks—alongside close field coordination with National Government Administration Officers (NGAO) across every county.',
       },
       {
         type: 'photo',
@@ -333,7 +337,7 @@ export const BIOGRAPHY_CHAPTERS: BiographyChapter[] = [
       },
       {
         type: 'paragraph',
-        text: 'In January 2025, her record of administrative execution earned a new mandate as Chairperson of the Kenya Roads Board (KRB), where Kilifi County leaders and residents welcomed her focus on accelerating critical coastal and rural feeder road maintenance.',
+        text: 'Completing her ministerial tenure across Public Service and Gender, Culture, the Arts and Heritage in July 2024, Jumwa carried forward her administrative record into grassroots consultations across Kilifi’s seven sub-counties—advocating for reliable coastal feeder road corridors, modern market sheds, and uninterrupted citizen access to public services.',
       },
     ],
   },
@@ -346,11 +350,11 @@ export const BIOGRAPHY_CHAPTERS: BiographyChapter[] = [
       {
         type: 'paragraph',
         dropCap: true,
-        text: 'Across every portfolio she has held, Hon. Aisha Jumwa has treated women’s economic autonomy as the bedrock of family stability and national growth. As Cabinet Secretary, she championed the Women Enterprise Fund’s mobile-first Tuinuke Loan (*222#), making collateral-free credit accessible to women’s chamas across rural markets in minutes.',
+        text: 'Across every portfolio she has held, Hon. Aisha Jumwa has treated women’s economic autonomy as the bedrock of family stability and regional growth. As Cabinet Secretary, she championed the Women Enterprise Fund’s mobile-first Tuinuke Loan (*222#), making collateral-free credit accessible to registered women’s chamas and sole proprietors across rural markets within minutes—without requiring land title deeds.',
       },
       {
         type: 'paragraph',
-        text: 'Paired with National Government Affirmative Action Fund (NGAAF) grants, sewing and catering machinery, and value-addition equipment for women, youth, and persons with disabilities, her empowerment drives turned policy pledges into tangible household livelihoods.',
+        text: 'Paired with National Government Affirmative Action Fund (NGAAF) grants, commercial sewing and catering machinery, poultry incubators, and coconut and agribusiness value-addition equipment for women, youth, and persons with disabilities, her empowerment drives turned policy pledges into measurable household income across Kilifi County and Kenya.',
       },
       {
         type: 'photo',
@@ -364,11 +368,15 @@ export const BIOGRAPHY_CHAPTERS: BiographyChapter[] = [
       {
         type: 'pullquote',
         text: 'When we expand access to affirmative capital and guarantee women’s representation at every decision table, communities prosper faster and peace endures.',
-        attribution: 'IGAD Ministerial Remarks on Women, Peace & Security · November 2023',
+        attribution: 'IGAD Ministerial Remarks on Women, Peace & Security · Nairobi, November 2023',
       },
       {
         type: 'paragraph',
-        text: 'In August 2023, she gazetted the Multi-Sectoral Working Group (MSWG) on the Two-Thirds Gender Principle to craft an actionable national compliance framework, and on 30 November 2023 she represented Kenya at the IGAD Ministerial Meeting adopting the Regional Action Plan for Women, Peace, and Security alongside Kenya’s National Action Plan (KNAP).',
+        text: 'In August 2023, she gazetted the Multi-Sectoral Working Group (MSWG) on the Two-Thirds Gender Principle to craft an actionable national legislative compliance framework, and on 30 November 2023 she led Kenya’s delegation at the IGAD Ministerial Meeting adopting the Regional Action Plan for Women, Peace, and Security alongside Kenya’s National Action Plan (KNAP).',
+      },
+      {
+        type: 'paragraph',
+        text: 'Through Kilifi Hub’s readiness workshops ahead of 2027, those same affirmative action pipelines—linking *222# chama credit, NGAAF equipment kits, and TVET youth skills—remain central to building a self-reliant coastal economy from Watamu to Mariakani and Bamba.',
       },
     ],
   },
@@ -537,16 +545,16 @@ export const ARCHIVED_ARTICLES: ArchivedArticle[] = [
     id: 'art-2025-01-22-krb',
     sector: 'public_service',
     filePath: 'public_service/articles/2025-01-22-residents-welcome-aisha-jumwa-kenya-roads-board-appointment.md',
-    headline: 'Residents Welcome Aisha Jumwa’s Appointment to Kenya Roads Board',
+    headline: 'Archival Report: Kilifi Residents Discuss Regional Road Priorities (Jan 2025)',
     publication: 'Kenya News Agency',
     date: '2025-01-22',
     author: 'Baraka Mweni and Emmanuel Masha',
     url: 'https://www.kenyanews.go.ke/residents-welcome-aisha-jumwas-appointment-to-kenya-roads-board/',
-    summary: 'Kilifi residents celebrate Jumwa’s January 2025 appointment as Kenya Roads Board Chairperson and highlight regional road priorities.',
+    summary: 'Archival January 2025 Kenya News Agency dispatch highlighting Kilifi residents’ coastal feeder-road priorities around Malindi–Kakuyuni. (Note: The January 2025 KRB gazettement referenced in this archival report was later nullified by the High Court in May 2026.)',
     image: {
       src: pressBriefingImg,
       alt: 'Hon. Aisha Jumwa briefing media alongside national administration officers',
-      caption: 'Kenya Roads Board & public infrastructure mandate, January 2025.',
+      caption: 'Public infrastructure and citizen service briefing · Nairobi (Archival Dispatch).',
       assetFilename: 'aisha-jumwa-press-briefing-administration-2023.png',
     },
     featuredQuote:
@@ -650,13 +658,13 @@ export const MEDIA_KIT_TEXT = `OFFICIAL PRESS & BIOGRAPHICAL MEDIA KIT
 THE OFFICE OF HON. AISHA JUMWA KARISA KATANA
 ==============================================================
 
-NAME & TITLE
+NAME & CONFIRMED PUBLIC SERVICE ROLES
 Hon. Aisha Jumwa Karisa Katana
-Former Cabinet Secretary for Public Service, Gender & Affirmative Action (2022–2023)
-Former Cabinet Secretary for Gender, Culture, the Arts & Heritage (2023–2024)
-Chairperson, Kenya Roads Board (Appointed January 2025)
+Former Cabinet Secretary for Public Service, Gender & Affirmative Action (Oct 2022–2023)
+Former Cabinet Secretary for Gender, Culture, the Arts & Heritage (2023–Jul 2024)
 Member of Parliament, Malindi Constituency & PSC Commissioner (2017–2022)
 Inaugural Woman Representative, Kilifi County (2013–2017)
+Takaungu Ward Councillor & Kilifi Town Council Chairperson (1997–2007)
 
 BIOGRAPHICAL SUMMARY
 Born on 28 March 1975 in Takaungu village, Kilifi County, to Karisa Katana and Sidi Kazungu, Hon. Aisha Jumwa rose from grassroots Takaungu Ward Councillor (elected 1997 at age 22) to national parliamentary and Cabinet leadership. Overcoming early educational interruptions as a young mother of three (Karisa, Selina Sidi, and Ruth), she completed her secondary education at Ganze Secondary School, earned governance credentials from JKUAT (2012, 2015), graduated with a Bachelor of Leadership and Management from International Leadership University (2020), and pursued LLB studies at Africa Nazarene University.
@@ -668,8 +676,9 @@ KEY PUBLIC SERVICE & DEVELOPMENT HIGHLIGHTS
 - Constituency Delivery: Delivered Malindi NG-CDF student bursaries, classrooms, Ganda ward science laboratories, REREC school electrification, water access, and social halls.
 
 LIAISON OFFICES
-- Malindi Constituency Liaison Office: Civic Road Corridor, Malindi Town
-- Kilifi County Coordinating Office: Mombasa–Malindi Highway, Kilifi Town
+- Malindi Constituency Liaison Office: Civic Road Corridor, Malindi Town (P.O. Box 420–80200)
+- Kilifi County Coordinating Office: Mombasa–Malindi Highway, Kilifi Town (P.O. Box 118–80108)
+- Official Record Verified: December 2026
 - Digital Channels: X (@HonJumwa), Facebook (@HonAishaJumwaK), Instagram (@aisha_jumwa), TikTok (@aisha_gvn.kilifi_2027)
 `;
 
@@ -680,6 +689,14 @@ export type WorkPillarFilter =
   | 'public-service'
   | 'kilifi-ngcdf'
   | 'women-youth';
+
+export interface PolicyEvidenceRecord {
+  citation: string;
+  title: string;
+  locationOrSource: string;
+  summary: string;
+  archiveArticleId?: string;
+}
 
 export interface PolicyDeliveryDetail {
   id: Exclude<WorkPillarFilter, 'all'>;
@@ -697,6 +714,7 @@ export interface PolicyDeliveryDetail {
     scope: string;
     detail: string;
   }[];
+  evidenceRecords: PolicyEvidenceRecord[];
   wardBreakdown?: {
     ward: string;
     highlights: string;
@@ -709,26 +727,26 @@ export const POLICY_DELIVERY_DETAILS: PolicyDeliveryDetail[] = [
     megaMenuTitle: 'Public Service Modernization',
     megaMenuSubtitle: 'Huduma 7–7 Hours, Mashinani & GHRIS',
     eyebrow: 'Pillar I · Citizen-First Administration',
-    timeframe: 'October 2022 – January 2025',
-    title: 'Huduma Kenya Reform, Civil Service Digitization & Road Stewardship',
-    lead: 'Steering the Ministry of Public Service, Gender and Affirmative Action and later the Ministry of Gender, Culture, the Arts and Heritage, Hon. Aisha Jumwa redesigned national service delivery around the schedule of working Kenyans—before bringing executive focus to road infrastructure at the Kenya Roads Board.',
+    timeframe: 'October 2022 – July 2024',
+    title: 'Huduma Kenya 7 AM–7 PM Reform, Mashinani Clinics & Civil Service Digitization',
+    lead: 'Steering the Ministry of Public Service, Gender and Affirmative Action and later the Ministry of Gender, Culture, the Arts and Heritage through July 2024, Hon. Aisha Jumwa redesigned citizen service delivery around the working schedule of ordinary Kenyans—extending Huduma hours, dispatching rural Mashinani teams, and modernizing civil service payroll accountability.',
     targetChapterId: 'chapter-public-service',
     image: {
       src: cabinetVettingImg,
       alt: 'Hon. Aisha Jumwa appearing before the National Assembly Committee on Appointments',
-      caption: 'Outlining citizen-first public service reforms before Parliament · Nairobi, 2022.',
+      caption: 'Outlining citizen-first public service reforms before Parliament · Nairobi, Oct 2022.',
       assetFilename: 'aisha-jumwa-cabinet-vetting-parliament-2022.jpg',
     },
     secondaryImage: {
       src: pressBriefingImg,
       alt: 'Hon. Aisha Jumwa alongside uniformed National Government Administration Officers',
-      caption: 'Coordinating national service delivery alongside administration officers · 2023.',
+      caption: 'Coordinating national service delivery alongside NGAO chiefs & field officers · 2023.',
       assetFilename: 'aisha-jumwa-press-briefing-administration-2023.png',
     },
     programs: [
       {
         name: 'Huduma Kenya 7:00 AM – 7:00 PM Extended Hours',
-        scope: '100-Day Flagship Reform',
+        scope: '100-Day Flagship Reform · 2023',
         detail:
           'Expanded operating shifts at high-volume Huduma Centres so farmers, traders, and salaried workers could secure IDs, birth certificates, and NHIF/NSSF services before and after work.',
       },
@@ -736,19 +754,39 @@ export const POLICY_DELIVERY_DETAILS: PolicyDeliveryDetail[] = [
         name: 'Huduma Mashinani Rural Clinics',
         scope: 'Malindi, Gongoni & Rural Sub-Counties',
         detail:
-          'Dispatched mobile registration, civil documentation, and women’s enterprise desks directly into coastal trading centres—reducing travel costs for wananchi.',
+          'Dispatched mobile registration, civil documentation, and women’s enterprise desks directly into coastal trading centres—cutting long-distance travel costs for wananchi.',
       },
       {
         name: 'GHRIS, E-Payroll & SPAS Modernization',
-        scope: 'Civil Service Accountability',
+        scope: 'Civil Service Accountability · 2022–2023',
         detail:
           'Strengthened Government Human Resource Information System (GHRIS) verification, unified e-payroll integrity, and Staff Performance Appraisal System (SPAS) benchmarks across ministries.',
       },
       {
-        name: 'Kenya Roads Board Infrastructure Mandate',
-        scope: 'Appointed Chairperson · January 2025',
+        name: 'Gender, Culture & Coastal Heritage Stewardship',
+        scope: 'Cabinet Portfolio · 2023–2024',
         detail:
-          'Entrusted by President William Ruto with chairing the Kenya Roads Board to oversee strategic maintenance and coastal feeder road priorities linking rural markets.',
+          'Championed national heritage preservation, anti-GBV coordination alongside NGAO officers, and community dialogue linking coastal cultural sites to sustainable livelihoods.',
+      },
+    ],
+    evidenceRecords: [
+      {
+        citation: 'Parliamentary Record · Oct 2022',
+        title: 'National Assembly Committee on Appointments Vetting Blueprint',
+        locationOrSource: 'Parliament Buildings, Nairobi',
+        summary: 'Publicly tabled 100-day pledge to extend Huduma Centre operating hours and take mobile service camps to remote wards.',
+      },
+      {
+        citation: 'Ministerial Circular · Early 2023',
+        title: 'Huduma Kenya 7:00 AM – 7:00 PM Shift Directive',
+        locationOrSource: 'Huduma Kenya Secretariat · High-Volume Centres',
+        summary: 'Operational shift extension verified across major urban Huduma Centres to cut queue times for working citizens.',
+      },
+      {
+        citation: 'Field Outreach Log · 2023–2024',
+        title: 'Huduma Mashinani Mobile Clinics in Malindi & Gongoni',
+        locationOrSource: 'Malindi & Magarini Sub-Counties, Kilifi',
+        summary: 'Multi-agency registration camps bringing national ID processing, birth certificates, and WEF desks to rural centres.',
       },
     ],
   },
@@ -758,8 +796,8 @@ export const POLICY_DELIVERY_DETAILS: PolicyDeliveryDetail[] = [
     megaMenuSubtitle: '5 Wards, School Labs, Bursaries & REREC',
     eyebrow: 'Pillar II · Constituency & County Infrastructure',
     timeframe: '1997 – 2026',
-    title: 'Malindi Five-Ward NG-CDF Transformation, Education & Coastal Roads',
-    lead: 'From Takaungu Ward Councillor (1997) to Kilifi’s inaugural Woman Representative (87,288 votes) and Malindi MP (52.31%), Hon. Aisha Jumwa paired fearless parliamentary advocacy with tangible classroom, water, electrification, and bursary investments across all five Malindi wards.',
+    title: 'Malindi Five-Ward NG-CDF Transformation, Education & Coastal Connectivity',
+    lead: 'From Takaungu Ward Councillor (1997) to Kilifi’s inaugural Woman Representative (87,288 votes) and Malindi MP (52.31%), Hon. Aisha Jumwa paired fearless parliamentary advocacy with verifiable classroom, science lab, water, electrification, and bursary investments across all five Malindi wards.',
     targetChapterId: 'chapter-kilifi-mandate',
     image: {
       src: coastalCommunityImg,
@@ -770,13 +808,13 @@ export const POLICY_DELIVERY_DETAILS: PolicyDeliveryDetail[] = [
     secondaryImage: {
       src: rejoinsUdaRutoImg,
       alt: 'President William Ruto welcoming Hon. Aisha Jumwa at State House, Mombasa',
-      caption: 'Strengthening coastal unity and regional development alignment · Mombasa, 2026.',
+      caption: 'Strengthening coastal unity and regional development alignment · Mombasa, Nov 2026.',
       assetFilename: 'aisha-jumwa-rejoins-uda-ruto-mombasa-2026.jpg',
     },
     programs: [
       {
         name: 'Multi-Million-Shilling Malindi Bursary Pipeline',
-        scope: 'Secondary, TVET & University Scholars',
+        scope: 'Secondary, TVET & University Scholars · 2017–2022',
         detail:
           'Disbursed transparent termly bursaries across all five Malindi wards, ensuring bright learners from vulnerable households remained in class without fee interruptions.',
       },
@@ -791,6 +829,27 @@ export const POLICY_DELIVERY_DETAILS: PolicyDeliveryDetail[] = [
         scope: '12th Parliament Leadership',
         detail:
           'Served as Commissioner of the Parliamentary Service Commission (PSC) and pressed the Ministry of Education in Hansard to protect parents from restrictive single-vendor uniform costs.',
+      },
+    ],
+    evidenceRecords: [
+      {
+        citation: 'IEBC Official Results · 2013 & 2017',
+        title: '87,288 Kilifi County Votes (2013) & 52.31% Malindi Majority (2017)',
+        locationOrSource: 'Independent Electoral & Boundaries Commission',
+        summary: 'Verified countywide mandate as Kilifi’s inaugural Woman Representative followed by direct constituency re-election in Malindi.',
+      },
+      {
+        citation: 'National Assembly Hansard · Question 353/2021',
+        title: 'Parliamentary Question Protecting Parents From Uniform Monopolies',
+        locationOrSource: '12th Parliament Official Hansard Record',
+        summary: 'Formally challenged exclusive single-vendor school uniform directives to lower household education costs.',
+      },
+      {
+        citation: 'NG-CDF & REREC Site Ledger · 2017–2022',
+        title: 'Ganda Science Labs, Kakuyuni Classrooms, Shella & Jilore Water Lines',
+        locationOrSource: 'All 5 Malindi Electoral Wards',
+        summary: 'Documented physical classrooms, school electrical transformers, social halls, and termly institution bursary disbursements.',
+        archiveArticleId: 'art-2026-11-13-pd',
       },
     ],
     wardBreakdown: [
@@ -828,7 +887,7 @@ export const POLICY_DELIVERY_DETAILS: PolicyDeliveryDetail[] = [
     image: {
       src: igadWomenPeaceImg,
       alt: 'Hon. Aisha Jumwa speaking at the IGAD Ministerial Meeting on Women, Peace and Security',
-      caption: 'Championing the IGAD Regional Action Plan for Women, Peace & Security · Nairobi, 2023.',
+      caption: 'Championing the IGAD Regional Action Plan for Women, Peace & Security · Nairobi, Nov 2023.',
       assetFilename: 'aisha-jumwa-igad-women-peace-security-2023.jpeg',
     },
     secondaryImage: {
@@ -863,6 +922,27 @@ export const POLICY_DELIVERY_DETAILS: PolicyDeliveryDetail[] = [
           'Led Kenya’s delegation adopting the IGAD Regional Action Plan alongside Kenya’s National Action Plan (KNAP), strengthening anti-GBV protection and women’s peace leadership.',
       },
     ],
+    evidenceRecords: [
+      {
+        citation: 'Women Enterprise Fund · USSD *222#',
+        title: 'Collateral-Free Tuinuke Mobile Credit Access for Registered Chamas',
+        locationOrSource: 'Ministry of Public Service, Gender & Affirmative Action',
+        summary: 'Enabled registered self-help groups to access revolving working capital directly via mobile phones without title-deed collateral.',
+      },
+      {
+        citation: 'Kenya Gazette · August 2023',
+        title: 'Multi-Sectoral Working Group (MSWG) on Two-Thirds Gender Principle',
+        locationOrSource: 'Gazetted National Constitutional Framework',
+        summary: 'Formalized cross-institution recommendations and legislative bills to fulfill Article 27(8) gender representation.',
+      },
+      {
+        citation: 'KNA / IGAD Summit · 30 Nov 2023',
+        title: 'Adoption of IGAD Regional Action Plan & Kenya National Action Plan',
+        locationOrSource: 'Nairobi Ministerial Session · Reported by KNA',
+        summary: 'Anchored Kenya’s anti-GBV protection and women’s economic security metrics in the regional IGAD accord.',
+        archiveArticleId: 'art-2023-11-30-igad',
+      },
+    ],
   },
 ];
 
@@ -886,6 +966,9 @@ export interface SubCountyProfile {
   name: string;
   tagline: string;
   wards: string[];
+  economicBase: string;
+  nearestDesk: string;
+  coordinatorFocus: string;
   leadershipContext: string;
   deliveredMilestones: SubCountyMilestone[];
   priorities2027: string[];
@@ -898,6 +981,9 @@ export const KILIFI_SUB_COUNTY_PROFILES: SubCountyProfile[] = [
     name: 'Malindi Sub-County',
     tagline: 'Five-Ward NG-CDF Transformation, Huduma Outreach & Coastal Connectivity',
     wards: ['Malindi Town', 'Shella', 'Ganda', 'Kakuyuni', 'Jilore'],
+    economicBase: 'Coastal Commerce, Blue Economy & Farming',
+    nearestDesk: 'Malindi Liaison Office (Civic Road, Town)',
+    coordinatorFocus: 'NG-CDF Bursary Continuity & Feeder Roads',
     leadershipContext:
       'Served directly as Member of Parliament (2017–2022) with 52.31% vote share, hosting the Malindi Constituency Liaison Office and flagship Huduma Mashinani clinics.',
     deliveredMilestones: [
@@ -932,6 +1018,9 @@ export const KILIFI_SUB_COUNTY_PROFILES: SubCountyProfile[] = [
     name: 'Kilifi North Sub-County',
     tagline: 'Civic Governance Roots, County Coordinating Hub & Tourism Corridor Services',
     wards: ['Tezo', 'Sokoni', 'Kibarani', 'Dabaso', 'Matsangoni', 'Watamu', 'Mnarani'],
+    economicBase: 'Marine Tourism, Fisheries & County Trade',
+    nearestDesk: 'Kilifi Coordinating Office (Mombasa–Malindi Hwy)',
+    coordinatorFocus: 'Blue Economy Cold Storage & Market Drainage',
     leadershipContext:
       'Anchored by her decade on the Kilifi Town Council (1997–2007) as Councillor and Council Chair, today hosting the Kilifi County Coordinating Office along the highway corridor.',
     deliveredMilestones: [
@@ -966,6 +1055,9 @@ export const KILIFI_SUB_COUNTY_PROFILES: SubCountyProfile[] = [
     name: 'Kilifi South Sub-County',
     tagline: 'Takaungu Birthplace Roots, Girl-Child Retention & Peri-Urban Growth',
     wards: ['Junju', 'Mwarakaya', 'Shimo la Tewa', 'Chasimba', 'Mtepeni'],
+    economicBase: 'Peri-Urban Commerce, Horticulture & Transport',
+    nearestDesk: 'Kilifi Coordinating Office (20 mins north via B8)',
+    coordinatorFocus: 'Girl-Child Education, Walkways & Takaungu Schools',
     leadershipContext:
       'Home to Takaungu village where Hon. Aisha Jumwa was born in 1975, attended Takaungu Primary School, and launched her public service journey as Ward Councillor in 1997.',
     deliveredMilestones: [
@@ -1000,8 +1092,11 @@ export const KILIFI_SUB_COUNTY_PROFILES: SubCountyProfile[] = [
     name: 'Magarini Sub-County',
     tagline: 'Gongoni Huduma Mashinani Clinics, Rural Water & Feeder Connectivity',
     wards: ['Marafa', 'Magarini', 'Gongoni', 'Adu', 'Garashi', 'Sabaki'],
+    economicBase: 'Salt Harvesting, Agriculture & Sabaki Basin',
+    nearestDesk: 'Malindi Liaison Office + Gongoni Monthly Clinic',
+    coordinatorFocus: 'All-Weather Feeder Roads & Boreholes',
     leadershipContext:
-      'Priority focus of her ministerial Huduma Mashinani rural outreach—bringing national civil registration, WEF tables, and road rehabilitation advocacy to northern Kilifi.',
+      'Priority focus of her ministerial Huduma Mashinani rural outreach—bringing national civil registration, WEF tables, and rural road connectivity advocacy to northern Kilifi.',
     deliveredMilestones: [
       {
         sector: 'Huduma Mashinani Clinics',
@@ -1019,7 +1114,7 @@ export const KILIFI_SUB_COUNTY_PROFILES: SubCountyProfile[] = [
         sector: 'Road & Flood Resilience',
         title: 'Sabaki–Marafa Feeder Access Advocacy',
         detail:
-          'Prioritized rural feeder maintenance and resilient river-crossing infrastructure under her Kenya Roads Board mandate.',
+          'Championed all-weather rural feeder road rehabilitation and resilient river-crossing infrastructure connecting farming zones to northern markets.',
       },
     ],
     priorities2027: [
@@ -1034,6 +1129,9 @@ export const KILIFI_SUB_COUNTY_PROFILES: SubCountyProfile[] = [
     name: 'Ganze Sub-County',
     tagline: 'Ganze Secondary Alma Mater Heritage, Drought Resilience & Bursaries',
     wards: ['Ganze', 'Bamba', 'Jaribuni', 'Sokoke'],
+    economicBase: 'Livestock Husbandry, Sisal & Dryland Farming',
+    nearestDesk: 'Kilifi Coordinating Office + Bamba Field Desk',
+    coordinatorFocus: 'Earth-Dam Desilting, Livestock Roads & Scholarships',
     leadershipContext:
       'Deeply personal bond as the sub-county where Hon. Aisha Jumwa completed her secondary studies at Ganze Secondary School, fueling lifelong commitment to rural schools and water.',
     deliveredMilestones: [
@@ -1068,6 +1166,9 @@ export const KILIFI_SUB_COUNTY_PROFILES: SubCountyProfile[] = [
     name: 'Kaloleni Sub-County',
     tagline: 'Mariakani Trade Corridor, Agro-Processing & Women’s Cooperative Credit',
     wards: ['Mariakani', 'Kayafungo', 'Kaloleni', 'Mwanamwinga'],
+    economicBase: 'Mariakani Dairy, Coconut Value-Add & Logistics',
+    nearestDesk: 'Kilifi Coordinating Office + Mariakani Outreach',
+    coordinatorFocus: 'Agro-Processing Parks & Trader Credit (*222#)',
     leadershipContext:
       'Key trade and agricultural gateway of Kilifi County where her Woman Representative and Cabinet empowerment programs strengthened market women, coconut farmers, and youth.',
     deliveredMilestones: [
@@ -1102,6 +1203,9 @@ export const KILIFI_SUB_COUNTY_PROFILES: SubCountyProfile[] = [
     name: 'Rabai Sub-County',
     tagline: 'Heritage Stewardship, Peri-Urban Roads & Youth Empowerment',
     wards: ['Mwawesa', 'Ruruma', 'Kambe/Ribe', 'Rabai/Kisurutini'],
+    economicBase: 'Kaya Heritage Tourism, Youth Crafts & Peri-Urban Trade',
+    nearestDesk: 'Kilifi Coordinating Office + Ruruma Mobilizers',
+    coordinatorFocus: 'Kaya Cultural Trails & Mazeras–Ruruma Feeder Roads',
     leadershipContext:
       'Rich cultural heartland of the Kenyan Coast where Hon. Aisha Jumwa’s tenure leading Gender, Culture, the Arts & Heritage aligned cultural preservation with youth enterprise.',
     deliveredMilestones: [
@@ -1115,7 +1219,7 @@ export const KILIFI_SUB_COUNTY_PROFILES: SubCountyProfile[] = [
         sector: 'Road Connectivity',
         title: 'Mazeras–Rabai–Ruruma Feeder Focus',
         detail:
-          'Advocated through the Kenya Roads Board for reliable maintenance connecting peri-urban Rabai settlements to Mombasa and Mariakani.',
+          'Advocated for reliable feeder road maintenance connecting peri-urban Rabai settlements cleanly to Mombasa and Mariakani trade hubs.',
       },
       {
         sector: 'Youth & Chama Grants',
@@ -1345,21 +1449,21 @@ export const PRESS_KIT_SECTIONS: PressKitSection[] = [
     label: 'Short Bio (60 Words)',
     wordCountNote: 'Ideal for broadcast intros & event programs',
     content:
-      'Hon. Aisha Jumwa Karisa Katana is a Kenyan stateswoman, coastal leader, and Chairperson of the Kenya Roads Board (appointed Jan 2025). Beginning her career as Takaungu Ward Councillor at 22 (1997), she served as Kilifi’s inaugural Woman Representative (2013–2017), Malindi MP & PSC Commissioner (2017–2022), and Cabinet Secretary for Public Service, Gender, and Culture (2022–2024)—championing 7 AM–7 PM Huduma Centres, Tuinuke digital credit, and coastal development.',
+      'Hon. Aisha Jumwa Karisa Katana is a Kenyan public leader and former Cabinet Secretary from Takaungu, Kilifi County. Beginning her civic service as Takaungu Ward Councillor at age 22 (1997), she served as Kilifi’s inaugural Woman Representative (2013–2017), Malindi MP & PSC Commissioner (2017–2022), and Cabinet Secretary for Public Service, Gender, and Culture (2022–2024)—championing 7 AM–7 PM Huduma Centres and *222# Tuinuke credit.',
   },
   {
     id: 'long-bio',
     label: 'Official Long Bio',
     wordCountNote: 'Verified editorial profile & press backgrounder',
     content:
-      'Born on 28 March 1975 in Takaungu village, Kilifi County, Hon. Aisha Jumwa Karisa Katana rose from grassroots civic leadership to the national Cabinet over nearly three decades of public service. Overcoming early educational interruptions as a young mother of three, she returned to complete secondary school at Ganze Secondary and went on to earn governance credentials from JKUAT (2012, 2015), a Bachelor’s degree in Leadership and Management from International Leadership University (2020), and LLB coursework at Africa Nazarene University.\n\nFirst elected Takaungu Ward Councillor in 1997 and later Chairperson of the Kilifi Town Council, she made history in 2013 as Kilifi County’s inaugural Woman Representative with 87,288 votes before winning the Malindi parliamentary seat in 2017 (52.31%) and serving as a Commissioner of the Parliamentary Service Commission. Appointed Cabinet Secretary for Public Service, Gender and Affirmative Action in October 2022—and later steering Gender, Culture, the Arts and Heritage—she introduced 7 AM–7 PM Huduma Centre hours, launched Huduma Mashinani clinics, scaled collateral-free *222# Tuinuke Loans, gazetted the Two-Thirds Gender Working Group, and led Kenya’s delegation to the IGAD Women, Peace & Security Summit before her January 2025 appointment as Chairperson of the Kenya Roads Board.',
+      'Born on 28 March 1975 in Takaungu village, Kilifi County, Hon. Aisha Jumwa Karisa Katana rose from grassroots civic leadership to the national Cabinet over nearly three decades of public service. Overcoming early educational interruptions as a young mother of three, she returned to complete secondary school at Ganze Secondary and went on to earn governance credentials from JKUAT (2012, 2015), a Bachelor’s degree in Leadership and Management from International Leadership University (2020), and LLB coursework at Africa Nazarene University.\n\nFirst elected Takaungu Ward Councillor in 1997 and later Chairperson of the Kilifi Town Council, she made history in 2013 as Kilifi County’s inaugural Woman Representative with 87,288 votes before winning the Malindi parliamentary seat in 2017 (52.31%) and serving as a Commissioner of the Parliamentary Service Commission. Appointed Cabinet Secretary for Public Service, Gender and Affirmative Action in October 2022—and later steering Gender, Culture, the Arts and Heritage through July 2024—she introduced 7 AM–7 PM Huduma Centre hours, launched Huduma Mashinani clinics, scaled collateral-free *222# Tuinuke Loans, gazetted the Two-Thirds Gender Working Group, and led Kenya’s delegation to the IGAD Women, Peace & Security Summit.',
   },
   {
     id: 'milestones',
     label: 'Key Career Milestones',
-    wordCountNote: '1997 – 2026 verified timeline',
+    wordCountNote: '1975 – 2026 confirmed public service record',
     content:
-      '• 1975: Born 28 March 1975 in Takaungu village, Kilifi County.\n• 1997–2007: Takaungu Ward Councillor (age 22) & Chairperson, Kilifi Town Council.\n• 2013–2017: Inaugural Kilifi County Woman Representative (87,288 votes; 11th Parliament).\n• 2017–2022: Member of Parliament, Malindi Constituency (52.31%) & Parliamentary Service Commission (PSC) Commissioner.\n• Oct 2022 – Jul 2024: Cabinet Secretary (Public Service, Gender & Affirmative Action; Gender, Culture, Arts & Heritage) — launched 7 AM–7 PM Huduma Centres, Huduma Mashinani, GHRIS digitization, Tuinuke *222#, Two-Thirds Gender MSWG, and IGAD Women, Peace & Security RAP.\n• Jan 2025: Appointed Chairperson, Kenya Roads Board (KRB).\n• Nov 2026: Reunited with President William Ruto at State House, Mombasa to anchor Kilifi’s 2027 unity and development agenda.',
+      '• 1975: Born 28 March 1975 in Takaungu village, Kilifi County.\n• 1997–2007: Takaungu Ward Councillor (age 22) & Chairperson, Kilifi Town Council.\n• 2013–2017: Inaugural Kilifi County Woman Representative (87,288 votes; 11th Parliament).\n• 2017–2022: Member of Parliament, Malindi Constituency (52.31%) & Parliamentary Service Commission (PSC) Commissioner.\n• Oct 2022 – Jul 2024: Cabinet Secretary (Public Service, Gender & Affirmative Action; Gender, Culture, Arts & Heritage) — launched 7 AM–7 PM Huduma Centres, Huduma Mashinani, GHRIS digitization, Tuinuke *222#, Two-Thirds Gender MSWG, and IGAD Women, Peace & Security RAP.\n• Nov 2026: Reunited with President William Ruto at State House, Mombasa to anchor Kilifi’s 2027 unity and development agenda.',
   },
 ];
 
@@ -1466,7 +1570,7 @@ export const IDEOLOGY_PILLARS: IdeologyPillar[] = [
     detailParagraph:
       'Public institutions must respect the time and dignity of working Kenyans. Whether collecting an ID, registering a group, or transporting farm produce to market, citizens in Gongoni, Bamba, or Rabai deserve reliable, timely delivery right where they live.',
     provenPrecedent:
-      'Extended Huduma Centres to 7:00 AM–7:00 PM within 100 days, launched Huduma Mashinani clinics in Malindi and Gongoni, and championed coastal feeder roads at the Kenya Roads Board.',
+      'Extended Huduma Centres to 7:00 AM–7:00 PM within 100 days, launched Huduma Mashinani clinics in Malindi and Gongoni, and championed rural coastal feeder roads across Kilifi County.',
     kilifiFocus: [
       'Regular Huduma Mashinani mobile registration camps across remote wards in Magarini, Ganze, and Kaloleni.',
       'All-weather feeder road rehabilitation and last-mile clean water lines linking farms and classrooms.',
@@ -1584,7 +1688,7 @@ export const PAGE_HERO_MEDIA: Record<
   biography: {
     src: vettingPortraitImg,
     alt: 'Editorial portrait of Hon. Aisha Jumwa Karisa Katana testifying before Parliament',
-    caption: 'From Takaungu Ward (1997) to National Cabinet leadership (2022–2025).',
+    caption: 'From Takaungu Ward (1997) to National Cabinet leadership (2022–2024).',
     assetFilename: 'aisha-jumwa-vetting-portrait-2022.jpg',
   },
   work: {

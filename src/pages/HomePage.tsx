@@ -13,7 +13,6 @@ import {
 import { PAGE_TO_PATH } from '../config/platformConfig';
 import { EditorialImage } from '../components/EditorialImage';
 import { GrassrootsSignupBanner } from '../components/GrassrootsSignupBanner';
-import { NextStepCountdown } from '../components/NextStepCountdown';
 import { ParallaxFrame, Reveal } from '../components/Reveal';
 import { VisionIdeologiesSection } from '../components/VisionIdeologiesSection';
 
@@ -388,10 +387,10 @@ export function HomePage({ onNavigate }: HomePageProps) {
             </div>
           </Reveal>
 
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3 lg:gap-10">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-10">
             {HUMANIZING_MILESTONES.map((milestone, idx) => (
               <Reveal key={milestone.title} delay={idx * 100}>
-                <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-6 lg:border-b-0 lg:pb-0">
+                <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-6 md:border-b-0 md:pb-0">
                   <div>
                     <a
                       href={PAGE_TO_PATH.biography}
@@ -495,7 +494,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             </div>
           </Reveal>
 
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3 lg:gap-10">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-10">
             {WORK_PILLARS.map((pillar, idx) => {
               const targetFilter = PILLAR_TO_FILTER[pillar.id] ?? 'all';
               const keyMetric = pillar.metrics[0];
@@ -600,10 +599,10 @@ export function HomePage({ onNavigate }: HomePageProps) {
             </div>
           </Reveal>
 
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3 lg:gap-10">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-10">
             {topHighlights.map((article, idx) => (
               <Reveal key={article.id} delay={idx * 100}>
-                <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-6 lg:border-b-0 lg:pb-0">
+                <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-6 md:border-b-0 md:pb-0">
                   <div>
                     <a
                       href={PAGE_TO_PATH.media}
@@ -661,12 +660,40 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
       <GrassrootsSignupBanner sectionId="home-grassroots" />
 
-      <NextStepCountdown
-        eyebrow="Up Next · Chaptered Story"
-        targetTitle="Biography"
-        onContinue={() => onNavigate('biography')}
-        resetKey="home"
-      />
+      {/* Clean Static Monograph Continuation Band */}
+      <section
+        aria-label="Continue Reading Official Biography"
+        className="border-t border-[#D99B26]/40 bg-[#5C1319] text-white"
+      >
+        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#EAB34B]">
+              Continue Exploring · Official Monograph
+            </p>
+            <h2 className="mt-1 font-serif text-xl font-bold text-white sm:text-2xl">
+              From Takaungu Councillor to National Cabinet Leadership
+            </h2>
+          </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <a
+              href={PAGE_TO_PATH.biography}
+              onClick={(e) => handleAnchorClick(e, 'biography')}
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 bg-[#D99B26] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#161618] transition-colors hover:bg-white whitespace-nowrap"
+            >
+              <span>Read Official Biography</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a
+              href={PAGE_TO_PATH.work}
+              onClick={(e) => handleAnchorClick(e, 'work', { pillarFilter: 'all' })}
+              className="inline-flex min-h-[48px] items-center justify-center border border-[#FAF9F6]/45 px-5 text-xs font-semibold uppercase tracking-[0.13em] text-white transition-colors hover:border-[#D99B26] hover:text-[#EAB34B] whitespace-nowrap"
+            >
+              View Impact Record
+            </a>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

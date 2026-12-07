@@ -14,22 +14,35 @@ import { SocialIcon } from './components/SocialIcon';
 import {
   PAGE_SEO_META,
   PAGE_TO_PATH,
-  getPageFromPath,
+  SITE_ORIGIN,
+  parseRouteSelectionFromUrl,
 } from './config/platformConfig';
 
 export function App() {
-  const [currentPage, setCurrentPage] = useState<PageId>(() =>
-    getPageFromPath(window.location.pathname)
+  const initialRoute =
+    typeof window !== 'undefined'
+      ? parseRouteSelectionFromUrl(
+          window.location.pathname,
+          window.location.search,
+          window.location.hash
+        )
+      : { page: 'home' as PageId };
+
+  const [currentPage, setCurrentPage] = useState<PageId>(initialRoute.page);
+  const [pillarFilter, setPillarFilter] = useState<WorkPillarFilter>(
+    initialRoute.pillarFilter ?? 'all'
   );
-  const [pillarFilter, setPillarFilter] = useState<WorkPillarFilter>('all');
-  const [activeChapterId, setActiveChapterId] = useState<string>('chapter-takaungu-roots');
+  const [activeChapterId, setActiveChapterId] = useState<string>(
+    initialRoute.chapterId ?? 'chapter-takaungu-roots'
+  );
   const [dossierModalOpen, setDossierModalOpen] = useState(false);
   const [donateModalOpen, setDonateModalOpen] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
 
-  // Sync page title & meta descriptions cleanly across routes
+  // Sync page title, canonical URL, & Open Graph / Twitter meta tags cleanly across routes
   useEffect(() => {
     const meta = PAGE_SEO_META[currentPage];
+    const canonicalUrl = `${SITE_ORIGIN}${PAGE_TO_PATH[currentPage]}`;
     document.title = meta.title;
 
     const updateMetaTag = (selector: string, content: string) => {
@@ -37,7 +50,13 @@ export function App() {
       if (el) el.setAttribute('content', content);
     };
 
+    const canonicalLink = document.querySelector('link[rel="canonical"]');
+    if (canonicalLink) {
+      canonicalLink.setAttribute('href', canonicalUrl);
+    }
+
     updateMetaTag('meta[name="description"]', meta.description);
+    updateMetaTag('meta[property="og:url"]', canonicalUrl);
     updateMetaTag('meta[property="og:title"]', meta.title);
     updateMetaTag('meta[property="og:description"]', meta.description);
     updateMetaTag('meta[name="twitter:title"]', meta.title);
@@ -62,7 +81,20 @@ export function App() {
       setShowBackToTop(window.scrollY > 400);
     };
     const onPopState = () => {
-      setCurrentPage(getPageFromPath(window.location.pathname));
+      const parsed = parseRouteSelectionFromUrl(
+        window.location.pathname,
+        window.location.search,
+        window.location.hash
+      );
+      setCurrentPage(parsed.page);
+      if (parsed.pillarFilter) {
+        setPillarFilter(parsed.pillarFilter);
+      } else if (parsed.page === 'work') {
+        setPillarFilter('all');
+      }
+      if (parsed.chapterId) {
+        setActiveChapterId(parsed.chapterId);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -74,6 +106,29 @@ export function App() {
     };
   }, []);
 
+  const handleSelectChapter = (chapterId: string) => {
+    setActiveChapterId(chapterId);
+    if (typeof window !== 'undefined' && currentPage === 'biography') {
+      const nextUrl = `${PAGE_TO_PATH.biography}?chapter=${encodeURIComponent(chapterId)}`;
+      if (window.location.pathname + window.location.search !== nextUrl) {
+        window.history.replaceState({ page: 'biography', chapterId }, '', nextUrl);
+      }
+    }
+  };
+
+  const handleSelectPillarFilter = (nextFilter: WorkPillarFilter) => {
+    setPillarFilter(nextFilter);
+    if (typeof window !== 'undefined' && currentPage === 'work') {
+      const nextUrl =
+        nextFilter === 'all'
+          ? PAGE_TO_PATH.work
+          : `${PAGE_TO_PATH.work}?pillar=${encodeURIComponent(nextFilter)}`;
+      if (window.location.pathname + window.location.search !== nextUrl) {
+        window.history.replaceState({ page: 'work', pillarFilter: nextFilter }, '', nextUrl);
+      }
+    }
+  };
+
   const handleNavigate = (
     page: PageId,
     options?: {
@@ -84,9 +139,12 @@ export function App() {
   ) => {
     setCurrentPage(page);
 
+    let nextPillar = pillarFilter;
     if (options?.pillarFilter) {
+      nextPillar = options.pillarFilter;
       setPillarFilter(options.pillarFilter);
-    } else if (page === 'work' && !options?.pillarFilter) {
+    } else if (page === 'work') {
+      nextPillar = 'all';
       setPillarFilter('all');
     }
 
@@ -95,8 +153,17 @@ export function App() {
     }
 
     const basePath = PAGE_TO_PATH[page];
-    const nextUrl = options?.scrollToId ? `${basePath}#${options.scrollToId}` : basePath;
-    if (window.location.pathname + window.location.hash !== nextUrl) {
+    let queryString = '';
+    if (page === 'biography' && options?.chapterId) {
+      queryString = `?chapter=${encodeURIComponent(options.chapterId)}`;
+    } else if (page === 'work' && nextPillar !== 'all') {
+      queryString = `?pillar=${encodeURIComponent(nextPillar)}`;
+    }
+
+    const nextUrl = options?.scrollToId
+      ? `${basePath}${queryString}#${options.scrollToId}`
+      : `${basePath}${queryString}`;
+    if (window.location.pathname + window.location.search + window.location.hash !== nextUrl) {
       window.history.pushState({ page }, '', nextUrl);
     }
 
@@ -149,7 +216,7 @@ export function App() {
           {currentPage === 'biography' && (
             <BiographyPage
               activeChapterId={activeChapterId}
-              onSelectChapter={setActiveChapterId}
+              onSelectChapter={handleSelectChapter}
               onNavigate={handleNavigate}
             />
           )}
@@ -157,7 +224,7 @@ export function App() {
           {currentPage === 'work' && (
             <WorkImpactPage
               pillarFilter={pillarFilter}
-              onSelectFilter={setPillarFilter}
+              onSelectFilter={handleSelectPillarFilter}
               onNavigate={handleNavigate}
             />
           )}
@@ -468,7 +535,7 @@ export function App() {
         </div>
       </footer>
 
-      {showBackToTop && (
+      {showBackToTop && !dossierModalOpen && !donateModalOpen && (
         <button
           type="button"
           onClick={scrollToTop}

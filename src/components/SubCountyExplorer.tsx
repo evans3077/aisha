@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { ArrowRight, MapPin } from 'lucide-react';
+import { ArrowRight, Calendar, MapPin } from 'lucide-react';
 import {
   KILIFI_SUB_COUNTY_PROFILES,
   KilifiSubCountyId,
   SubCountyProfile,
+  UPCOMING_TOWN_HALLS,
 } from '../data/biographyData';
 import { Reveal } from './Reveal';
 
@@ -34,6 +35,10 @@ export function SubCountyExplorer({
   const activeProfile =
     KILIFI_SUB_COUNTY_PROFILES.find((sc) => sc.id === selectedId) ??
     KILIFI_SUB_COUNTY_PROFILES[0];
+
+  const nextSubCountyEvent = UPCOMING_TOWN_HALLS.find(
+    (ev) => ev.subCounty === activeProfile.id
+  );
 
   const sectionBgClass =
     surface === 'white'
@@ -124,6 +129,34 @@ export function SubCountyExplorer({
             <p className="mt-3 max-w-4xl text-[17px] leading-[1.65] text-[#52525B]">
               {activeProfile.leadershipContext}
             </p>
+
+            {/* Distinct Sub-County Operational Snapshot */}
+            <dl className="mt-6 grid grid-cols-1 gap-4 border border-[#E4E0D8] bg-white p-4 sm:grid-cols-3 sm:divide-x sm:divide-[#E4E0D8] sm:p-5">
+              <div className="sm:pr-4">
+                <dt className="text-[11px] font-bold uppercase tracking-[0.13em] text-[#7A1C24]">
+                  Local Economic Base
+                </dt>
+                <dd className="mt-1 text-sm font-semibold text-[#1A1A1A]">
+                  {activeProfile.economicBase}
+                </dd>
+              </div>
+              <div className="border-t border-[#E4E0D8] pt-3 sm:border-t-0 sm:px-4 sm:pt-0">
+                <dt className="text-[11px] font-bold uppercase tracking-[0.13em] text-[#7A1C24]">
+                  Nearest Liaison Desk
+                </dt>
+                <dd className="mt-1 text-sm font-semibold text-[#1A1A1A]">
+                  {activeProfile.nearestDesk}
+                </dd>
+              </div>
+              <div className="border-t border-[#E4E0D8] pt-3 sm:border-t-0 sm:pl-4 sm:pt-0">
+                <dt className="text-[11px] font-bold uppercase tracking-[0.13em] text-[#7A1C24]">
+                  Coordinator Priority
+                </dt>
+                <dd className="mt-1 text-sm font-semibold text-[#1A1A1A]">
+                  {activeProfile.coordinatorFocus}
+                </dd>
+              </div>
+            </dl>
           </div>
 
           {/* 2-Column Split: Delivered Milestones & 2027 Development Priorities */}
@@ -179,6 +212,21 @@ export function SubCountyExplorer({
                       </li>
                     ))}
                   </ol>
+
+                  {nextSubCountyEvent && (
+                    <div className="mt-6 border border-white/15 bg-[#460D12] p-4">
+                      <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.13em] text-[#EAB34B]">
+                        <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Next {activeProfile.id} Baraza</span>
+                      </p>
+                      <p className="mt-1.5 font-serif text-base font-bold text-white">
+                        {nextSubCountyEvent.title}
+                      </p>
+                      <p className="mt-1 text-xs text-[#FAF9F6]/85 tabular-nums">
+                        {nextSubCountyEvent.date} · {nextSubCountyEvent.venue}
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 {onActionClick && (

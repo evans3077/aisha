@@ -45,14 +45,14 @@ export const REPOSITORY_NODES: RepositoryNode[] = [
     path: '/public_service/public_service.md',
     label: 'public_service.md',
     folder: 'public_service/',
-    description: 'Cabinet service, 100-day Huduma reforms, GHRIS modernization, MSWG & KRB stewardship.',
+    description: 'Cabinet service (2022–2024), 100-day Huduma reforms, GHRIS modernization & MSWG leadership.',
     content: publicServiceMd,
   },
   {
     path: '/public_service/articles/2025-01-22-residents-welcome-aisha-jumwa-kenya-roads-board-appointment.md',
     label: '2025-01-22-residents-welcome-krb.md',
     folder: 'public_service/articles/',
-    description: 'Kenya News Agency report on Kilifi residents welcoming KRB appointment (22 Jan 2025).',
+    description: 'Archival KNA report on Kilifi road priorities (Jan 2025 gazettement later nullified May 2026).',
     content: art2025KrbMd,
   },
   {

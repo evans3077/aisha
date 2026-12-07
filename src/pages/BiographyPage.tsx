@@ -61,16 +61,16 @@ const CAREER_TIMELINE_RIBBON: CareerMilestone[] = [
     chapterOrder: 1,
   },
   {
-    year: '2022',
+    year: '2022–24',
     label: 'Cabinet Secretary',
     chapterId: 'chapter-public-service',
     chapterOrder: 2,
   },
   {
-    year: '2025',
-    label: 'KRB Chairperson',
-    chapterId: 'chapter-public-service',
-    chapterOrder: 2,
+    year: '2023–27',
+    label: 'Gender & Kilifi 2027',
+    chapterId: 'chapter-women-empowerment',
+    chapterOrder: 3,
   },
 ];
 
@@ -87,7 +87,7 @@ const CHAPTER_ERA_META: Record<string, { roman: string; span: string; shortTitle
   },
   'chapter-public-service': {
     roman: 'Chapter III',
-    span: '2022 – 2025',
+    span: 'Oct 2022 – Jul 2024',
     shortTitle: 'Cabinet & Huduma Reform',
   },
   'chapter-women-empowerment': {
@@ -118,7 +118,7 @@ export function BiographyPage({
   const nextChapter =
     activeIndex < BIOGRAPHY_CHAPTERS.length - 1 ? BIOGRAPHY_CHAPTERS[activeIndex + 1] : null;
 
-  // Compute progression along the 1975–2025 chronological track based on active chapter
+  // Compute progression along the chronological track based on active chapter
   const highestActiveMilestoneIndex = (() => {
     if (activeIndex >= 3) return CAREER_TIMELINE_RIBBON.length - 1;
     let latest = 0;
@@ -165,10 +165,14 @@ export function BiographyPage({
     };
   }, [activeChapter.id]);
 
-  const handleSelectChapter = (chapterId: string, scrollToTop = true) => {
+  const handleSelectChapter = (chapterId: string, scrollMode: 'chapter' | 'top' | 'none' = 'chapter') => {
     onSelectChapter(chapterId);
-    if (scrollToTop) {
+    if (scrollMode === 'top') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (scrollMode === 'chapter') {
+      window.requestAnimationFrame(() => {
+        chapterSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
     }
   };
 
@@ -276,16 +280,102 @@ export function BiographyPage({
           {/* Connected Chronological Progression Line (All Screen Sizes) */}
           <div className="border border-[#E4E0D8] bg-white px-4 py-5 shadow-sm sm:px-6 md:px-8 md:py-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E0D8] pb-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#7A1C24]">
-                Five Decades of Public Service · Select Any Year to Jump
-              </p>
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#7A1C24]">
+                  Confirmed Public Service Mandates · Select Any Role to Read
+                </p>
+                <p className="mt-0.5 text-xs text-[#52525B]">
+                  Councillor (1997) → Woman Rep (2013) → Malindi MP (2017) → Cabinet Secretary (2022–24)
+                </p>
+              </div>
               <p className="font-serif text-sm font-semibold tabular-nums text-[#5C1319]">
-                1975 — 2025
+                1975 — Present
               </p>
             </div>
 
-            {/* Desktop & Tablet Horizontal Connected Track (md+) */}
-            <div className="hidden md:block">
+            {/* Tablet 3x2 Connected Track (md to lg) */}
+            <div className="hidden md:block lg:hidden">
+              <ol className="grid grid-cols-3 gap-y-5">
+                {CAREER_TIMELINE_RIBBON.map((item, idx) => {
+                  const isCurrentChapter = item.chapterId === activeChapter.id;
+                  const isTraversed = idx <= highestActiveMilestoneIndex;
+                  const col = idx % 3;
+                  const leftLineTraversed = col > 0 && idx <= highestActiveMilestoneIndex;
+                  const rightLineTraversed = col < 2 && idx < highestActiveMilestoneIndex;
+
+                  return (
+                    <li key={`tablet-${item.year}`}>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectChapter(item.chapterId, 'chapter')}
+                        aria-current={isCurrentChapter ? 'step' : undefined}
+                        className="group flex w-full flex-col items-center rounded-sm py-1 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
+                      >
+                        <div className="flex h-7 w-full items-center">
+                          <span
+                            aria-hidden="true"
+                            className={`h-[2px] flex-1 transition-colors duration-300 ${
+                              col === 0
+                                ? 'bg-transparent'
+                                : leftLineTraversed
+                                ? 'bg-[#5C1319]'
+                                : 'bg-[#E4E0D8]'
+                            }`}
+                          />
+                          <span
+                            className={`relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200 ${
+                              isCurrentChapter
+                                ? 'scale-110 border-[#5C1319] bg-[#D99B26] ring-4 ring-[#D99B26]/25'
+                                : isTraversed
+                                ? 'border-[#5C1319] bg-[#5C1319] group-hover:scale-105'
+                                : 'border-[#CFC8BC] bg-white group-hover:border-[#5C1319]'
+                            }`}
+                          >
+                            <span
+                              className={`h-2 w-2 rounded-full transition-colors ${
+                                isCurrentChapter
+                                  ? 'bg-[#5C1319]'
+                                  : isTraversed
+                                  ? 'bg-[#D99B26]'
+                                  : 'bg-[#CFC8BC] group-hover:bg-[#5C1319]'
+                              }`}
+                            />
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className={`h-[2px] flex-1 transition-colors duration-300 ${
+                              col === 2
+                                ? 'bg-transparent'
+                                : rightLineTraversed
+                                ? 'bg-[#5C1319]'
+                                : 'bg-[#E4E0D8]'
+                            }`}
+                          />
+                        </div>
+
+                        <span
+                          className={`mt-2 px-1.5 font-serif text-base font-bold tabular-nums leading-none transition-colors ${
+                            isCurrentChapter ? 'text-[#5C1319]' : 'text-[#1A1A1A]'
+                          }`}
+                        >
+                          {item.year}
+                        </span>
+                        <span
+                          className={`mt-1 px-1.5 text-xs leading-snug transition-colors ${
+                            isCurrentChapter ? 'font-semibold text-[#1A1A1A]' : 'text-[#52525B]'
+                          }`}
+                        >
+                          {item.label}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+
+            {/* Desktop Horizontal Connected Track (lg+) */}
+            <div className="hidden lg:block">
               <ol className="grid grid-cols-6">
                 {CAREER_TIMELINE_RIBBON.map((item, idx) => {
                   const isCurrentChapter = item.chapterId === activeChapter.id;
@@ -299,7 +389,7 @@ export function BiographyPage({
                     <li key={item.year}>
                       <button
                         type="button"
-                        onClick={() => handleSelectChapter(item.chapterId, false)}
+                        onClick={() => handleSelectChapter(item.chapterId, 'chapter')}
                         aria-current={isCurrentChapter ? 'step' : undefined}
                         className="group flex w-full flex-col items-center rounded-sm py-1 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
                       >
@@ -401,7 +491,7 @@ export function BiographyPage({
                     <li key={item.year}>
                       <button
                         type="button"
-                        onClick={() => handleSelectChapter(item.chapterId, false)}
+                        onClick={() => handleSelectChapter(item.chapterId, 'chapter')}
                         aria-current={isCurrentChapter ? 'step' : undefined}
                         className="group flex min-h-[48px] w-full items-center gap-3.5 py-1.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
                       >
@@ -455,7 +545,7 @@ export function BiographyPage({
           <div
             role="tablist"
             aria-label="Biography chapters"
-            className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4 lg:gap-4"
+            className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4 lg:gap-4"
           >
             {BIOGRAPHY_CHAPTERS.map((chapter) => {
               const isSelected = chapter.id === activeChapter.id;
@@ -466,8 +556,8 @@ export function BiographyPage({
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
-                  onClick={() => handleSelectChapter(chapter.id)}
-                  className={`group relative flex flex-col justify-between px-4 py-3.5 text-left transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
+                  onClick={() => handleSelectChapter(chapter.id, 'chapter')}
+                  className={`group relative flex min-h-[76px] flex-col justify-between px-4 py-3.5 text-left transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
                     isSelected
                       ? 'border border-[#5C1319] bg-[#5C1319] text-white shadow-sm'
                       : 'border border-[#DDD7CD] bg-white text-[#1A1A1A] hover:border-[#5C1319]'
@@ -477,10 +567,11 @@ export function BiographyPage({
                     <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.12em]">
                       <span className={isSelected ? 'text-[#EAB34B]' : 'text-[#7A1C24]'}>
                         {meta?.roman ?? chapter.tabLabel.split('.')[0]}
+                        {isSelected ? ' · Reading' : ''}
                       </span>
                       <span
-                        className={`hidden tabular-nums sm:inline ${
-                          isSelected ? 'text-[#FAF9F6]/80' : 'text-[#52525B]'
+                        className={`tabular-nums ${
+                          isSelected ? 'text-[#FAF9F6]/85' : 'text-[#52525B]'
                         }`}
                       >
                         {meta?.span ?? ''}
@@ -509,8 +600,17 @@ export function BiographyPage({
       </section>
 
       {/* Sticky Split-Scroll Editorial Canvas on Warm Alabaster (#FAF9F6) */}
-      <section ref={chapterSectionRef} className="bg-[#FAF9F6] py-12 md:py-16">
+      <section ref={chapterSectionRef} className="scroll-mt-24 bg-[#FAF9F6] py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E0D8] pb-3 text-xs">
+            <span className="font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
+              Now Reading · {activeChapter.tabLabel}
+            </span>
+            <span className="font-mono text-[#52525B] tabular-nums">
+              Chapter {activeIndex + 1} of {BIOGRAPHY_CHAPTERS.length} · All 4 Chapters Published
+            </span>
+          </div>
+
           <article
             key={activeChapter.id}
             className="animate-page-enter grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12"

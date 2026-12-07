@@ -151,7 +151,13 @@ export function GrassrootsSignupBanner({
                           Your registration under{' '}
                           <span className="font-semibold text-[#5C1319]">{interest}</span> for{' '}
                           <span className="font-semibold text-[#1A1A1A]">{ward}</span> is saved.
-                          You will receive regional updates and upcoming baraza invitations.
+                        </p>
+                        <p className="mt-2 text-sm leading-relaxed text-[#52525B]">
+                          <strong>What happens next:</strong> Your sub-county coordinator will
+                          follow up via SMS or WhatsApp within{' '}
+                          <span className="font-semibold text-[#1A1A1A]">24–48 hours</span> with
+                          local baraza dates. Data is used strictly for Kilifi 2027 coordination and
+                          is never shared with third parties.
                         </p>
 
                         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
@@ -195,6 +201,10 @@ export function GrassrootsSignupBanner({
                         All 7 Sub-Counties
                       </span>
                     </div>
+
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A1C24]">
+                      1. Your Contact Details &amp; Ward
+                    </p>
 
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                       <div>
@@ -270,20 +280,25 @@ export function GrassrootsSignupBanner({
                     </div>
 
                     {/* Area of Interest Selector */}
-                    <fieldset>
-                      <legend className="block text-xs font-bold uppercase tracking-[0.11em] text-[#1A1A1A]">
-                        Area of Interest
+                    <fieldset className="border-t border-[#E4E0D8] pt-5">
+                      <legend className="block text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A1C24]">
+                        2. Choose How You Want to Participate
                       </legend>
-                      <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                        {MOVEMENT_INTEREST_OPTIONS.map((opt) => {
+                      <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                        {MOVEMENT_INTEREST_OPTIONS.map((opt, idx) => {
                           const selected = interest === opt.id;
+                          const isOddLastMobile =
+                            idx === MOVEMENT_INTEREST_OPTIONS.length - 1 &&
+                            MOVEMENT_INTEREST_OPTIONS.length % 2 === 1;
                           return (
                             <button
                               key={opt.id}
                               type="button"
                               aria-pressed={selected}
                               onClick={() => setInterest(opt.id)}
-                              className={`relative flex min-h-[56px] flex-col justify-center rounded-sm border px-3.5 py-2.5 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
+                              className={`relative flex min-h-[58px] flex-col justify-center rounded-sm border px-3.5 py-2.5 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] ${
+                                isOddLastMobile ? 'col-span-2 sm:col-span-1' : ''
+                              } ${
                                 selected
                                   ? 'border-[#5C1319] bg-[#5C1319] text-white shadow-sm'
                                   : 'border-[#D8D2C7] bg-[#FAF9F6] text-[#1A1A1A] hover:border-[#5C1319]/60 hover:bg-white'
@@ -328,8 +343,8 @@ export function GrassrootsSignupBanner({
                     )}
 
                     <div className="flex flex-col gap-3 border-t border-[#E4E0D8] pt-5 sm:flex-row sm:items-center sm:justify-between">
-                      <span className="text-xs leading-relaxed text-[#52525B]">
-                        Used strictly for Kilifi 2027 community coordination and baraza alerts.
+                      <span className="max-w-sm text-xs leading-relaxed text-[#52525B]">
+                        Data is used strictly for Kilifi 2027 coordination &amp; baraza alerts (SMS/WhatsApp reply within 24–48 hrs) and is never shared.
                       </span>
                       <button
                         type="submit"

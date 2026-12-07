@@ -17,7 +17,6 @@ import {
   ArchivedArticle,
   FEATURED_SPEECHES,
   FeaturedSpeech,
-  MEDIA_KIT_TEXT,
   PRESS_KIT_ASSETS,
   PRESS_KIT_SECTIONS,
   PageId,
@@ -42,6 +41,7 @@ import {
 import { Reveal } from '../components/Reveal';
 import { ShareQuoteModal, ShareableQuote } from '../components/ShareQuoteModal';
 import { copyTextToClipboard } from '../utils/clipboard';
+import { downloadPressDossierPdf, downloadPressKitZip } from '../utils/pressKitGenerator';
 
 interface SpeechesPressPageProps {
   onNavigate: (
@@ -96,7 +96,8 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
   // Media & Press Kit interactive state
   const [activeKitId, setActiveKitId] = useState<PressKitSection['id']>('short-bio');
   const [copiedKitId, setCopiedKitId] = useState<PressKitSection['id'] | null>(null);
-  const [kitDownloaded, setKitDownloaded] = useState(false);
+  const [zipStatus, setZipStatus] = useState<'idle' | 'building' | 'done'>('idle');
+  const [pdfDownloaded, setPdfDownloaded] = useState(false);
 
   const activeKitSection =
     PRESS_KIT_SECTIONS.find((sec) => sec.id === activeKitId) ?? PRESS_KIT_SECTIONS[0];
@@ -110,19 +111,25 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
     }
   };
 
-  const handleDownloadFullKit = () => {
-    const blob = new Blob([MEDIA_KIT_TEXT], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'hon-aisha-jumwa-official-media-kit.txt';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    setKitDownloaded(true);
-    trackConversionEvent('press_kit_downloaded', { format: 'txt' });
-    window.setTimeout(() => setKitDownloaded(false), 3200);
+  const handleDownloadFullKit = async () => {
+    if (zipStatus === 'building') return;
+    setZipStatus('building');
+    try {
+      await downloadPressKitZip(PRESS_KIT_ASSETS);
+      setZipStatus('done');
+      trackConversionEvent('press_kit_downloaded', { format: 'zip' });
+      window.setTimeout(() => setZipStatus('idle'), 3200);
+    } catch {
+      downloadPressDossierPdf();
+      setZipStatus('idle');
+    }
+  };
+
+  const handleDownloadDossierPdf = () => {
+    downloadPressDossierPdf();
+    setPdfDownloaded(true);
+    trackConversionEvent('press_kit_downloaded', { format: 'pdf' });
+    window.setTimeout(() => setPdfDownloaded(false), 3200);
   };
 
   const handleAnchorClick = (
@@ -222,24 +229,27 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                 <button
                   type="button"
                   onClick={handleDownloadFullKit}
-                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 bg-[#5C1319] px-5 text-xs font-bold uppercase tracking-[0.13em] text-white transition-colors hover:bg-[#161618] sm:w-auto whitespace-nowrap"
+                  disabled={zipStatus === 'building'}
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 bg-[#5C1319] px-5 text-xs font-bold uppercase tracking-[0.13em] text-white transition-colors hover:bg-[#161618] disabled:opacity-60 sm:w-auto whitespace-nowrap"
                 >
                   <Download className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
-                  <span>{kitDownloaded ? 'Press Kit Downloaded' : 'Download Press Kit (.TXT)'}</span>
+                  <span>
+                    {zipStatus === 'building'
+                      ? 'Preparing Press Kit (.ZIP)...'
+                      : zipStatus === 'done'
+                      ? 'Press Kit (.ZIP) Downloaded'
+                      : 'Download Press Kit (.ZIP)'}
+                  </span>
                 </button>
 
-                <a
-                  href="#media-press-kit"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document
-                      .getElementById('media-press-kit')
-                      ?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="inline-flex min-h-[48px] w-full items-center justify-center border border-[#DDD7CD] bg-white px-5 text-xs font-semibold uppercase tracking-[0.12em] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319] sm:w-auto whitespace-nowrap"
+                <button
+                  type="button"
+                  onClick={handleDownloadDossierPdf}
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 border border-[#5C1319]/40 bg-white px-5 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] transition-colors hover:border-[#5C1319] hover:bg-[#FAF9F6] sm:w-auto whitespace-nowrap"
                 >
-                  Browse Press Kit
-                </a>
+                  <Download className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
+                  <span>{pdfDownloaded ? 'Dossier Downloaded' : 'Press Dossier (.PDF)'}</span>
+                </button>
 
                 <a
                   href={mediaWhatsAppUrl}
@@ -251,6 +261,9 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                   <span>Media Desk WhatsApp</span>
                 </a>
               </div>
+              <p className="mt-2.5 text-xs text-[#52525B]">
+                ZIP bundle includes printable PDF dossier, formatted HTML kit, biographies, and all 4 cleared high-resolution portraits.
+              </p>
             </div>
 
             {/* Right Column: Typographic Broadsheet Briefing Ledger (Photo-Free) */}
@@ -396,10 +409,26 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
                   <button
                     type="button"
                     onClick={handleDownloadFullKit}
-                    className="inline-flex min-h-[48px] items-center gap-2 border border-[#E4E0D8] bg-[#F3EFEA] px-5 text-xs font-semibold uppercase tracking-[0.12em] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319] whitespace-nowrap"
+                    disabled={zipStatus === 'building'}
+                    className="inline-flex min-h-[48px] items-center gap-2 border border-[#E4E0D8] bg-[#F3EFEA] px-5 text-xs font-semibold uppercase tracking-[0.12em] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319] disabled:opacity-60 whitespace-nowrap"
                   >
                     <Download className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
-                    <span>{kitDownloaded ? 'Downloaded (.TXT)' : 'Full Press Kit (.TXT)'}</span>
+                    <span>
+                      {zipStatus === 'building'
+                        ? 'Preparing ZIP...'
+                        : zipStatus === 'done'
+                        ? 'Downloaded (.ZIP)'
+                        : 'Full Kit (.ZIP)'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleDownloadDossierPdf}
+                    className="inline-flex min-h-[48px] items-center gap-2 border border-[#E4E0D8] bg-white px-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] transition-colors hover:border-[#5C1319] whitespace-nowrap"
+                  >
+                    <Download className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
+                    <span>{pdfDownloaded ? 'Downloaded' : 'PDF Dossier'}</span>
                   </button>
                 </div>
               </div>
@@ -557,10 +586,10 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3 lg:gap-10">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-10">
             {FEATURED_SPEECHES.map((speech, idx) => (
               <Reveal key={speech.id} delay={idx * 100}>
-                <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-8 lg:border-b-0 lg:pb-0">
+                <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-8 md:border-b-0 md:pb-0">
                   <div>
                     <button
                       type="button"

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/biography", "destination": "/biography/index.html" },
+    { "source": "/biography/:path*", "destination": "/biography/index.html" },
+    { "source": "/impact", "destination": "/impact/index.html" },
+    { "source": "/impact/:path*", "destination": "/impact/index.html" },
+    { "source": "/speeches-press", "destination": "/speeches-press/index.html" },
+    { "source": "/speeches-press/:path*", "destination": "/speeches-press/index.html" },
+    { "source": "/kilifi-hub", "destination": "/kilifi-hub/index.html" },
+    { "source": "/kilifi-hub/:path*", "destination": "/kilifi-hub/index.html" },
+    { "source": "/((?!assets/|.*\\..*).*)", "destination": "/index.html" }
+  ]
+}

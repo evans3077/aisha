@@ -22,7 +22,7 @@ import {
   KILIFI_SUB_COUNTY_PROFILES,
   KilifiSubCountyId,
   LIAISON_OFFICES,
-  MEDIA_KIT_TEXT,
+  PRESS_KIT_ASSETS,
   PageId,
   READINESS_CHECKLISTS,
   SubCountyProfile,
@@ -48,6 +48,7 @@ import { SubCountyExplorer } from '../components/SubCountyExplorer';
 import { SocialIcon } from '../components/SocialIcon';
 import { SOCIAL_LINKS } from '../config/socialLinks';
 import { copyTextToClipboard } from '../utils/clipboard';
+import { downloadPressDossierPdf, downloadPressKitZip } from '../utils/pressKitGenerator';
 
 interface KilifiHubPageProps {
   onNavigate: (
@@ -78,7 +79,7 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
   const [selectedSubCountyId, setSelectedSubCountyId] = useState<KilifiSubCountyId>('Malindi');
   const [bursaryModalOpen, setBursaryModalOpen] = useState(false);
   const [visionModalOpen, setVisionModalOpen] = useState(false);
-  const [mediaKitDownloaded, setMediaKitDownloaded] = useState(false);
+  const [mediaKitStatus, setMediaKitStatus] = useState<'idle' | 'building' | 'done'>('idle');
 
   // Ward Priority Submission state
   const [visionFocus, setVisionFocus] = useState('Roads & Coastal Connectivity');
@@ -129,19 +130,18 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
     onNavigate(page, options);
   };
 
-  const handleDownloadMediaKit = () => {
-    const blob = new Blob([MEDIA_KIT_TEXT], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'hon-aisha-jumwa-official-media-kit.txt';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    setMediaKitDownloaded(true);
-    trackConversionEvent('press_kit_downloaded', { source: 'kilifi-hub' });
-    window.setTimeout(() => setMediaKitDownloaded(false), 3500);
+  const handleDownloadMediaKit = async () => {
+    if (mediaKitStatus === 'building') return;
+    setMediaKitStatus('building');
+    try {
+      await downloadPressKitZip(PRESS_KIT_ASSETS);
+      setMediaKitStatus('done');
+      trackConversionEvent('press_kit_downloaded', { source: 'kilifi-hub', format: 'zip' });
+      window.setTimeout(() => setMediaKitStatus('idle'), 3500);
+    } catch {
+      downloadPressDossierPdf();
+      setMediaKitStatus('idle');
+    }
   };
 
   const handleVisionSubmit = async (e: FormEvent) => {
@@ -448,7 +448,7 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
       {/* Quick-Action Modules on Pure White Surface */}
       <section className="border-b border-[#E4E0D8] bg-white py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-3 lg:gap-10">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-10">
             <Reveal delay={0}>
               <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-8 md:border-b-0 md:pb-0">
                 <div>
@@ -535,10 +535,15 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
                   <button
                     type="button"
                     onClick={handleDownloadMediaKit}
-                    className="inline-flex min-h-[48px] items-center gap-2 text-sm font-semibold text-[#5C1319] transition-colors hover:text-[#1A1A1A]"
+                    disabled={mediaKitStatus === 'building'}
+                    className="inline-flex min-h-[48px] items-center gap-2 text-sm font-semibold text-[#5C1319] transition-colors hover:text-[#1A1A1A] disabled:opacity-60"
                   >
                     <span className="inline-block after:block after:h-[2px] after:origin-left after:scale-x-0 after:bg-[#D99B26] after:transition-transform after:duration-300 after:content-[''] group-hover:after:scale-x-100">
-                      {mediaKitDownloaded ? 'Media kit downloaded' : 'Download kit (.TXT)'}
+                      {mediaKitStatus === 'building'
+                        ? 'Preparing press kit...'
+                        : mediaKitStatus === 'done'
+                        ? 'Press kit (.ZIP) downloaded'
+                        : 'Download press kit (.ZIP)'}
                     </span>
                     <ArrowRight
                       className="h-4 w-4 text-[#D99B26] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#5C1319]"
@@ -553,7 +558,7 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
                     }
                     className="inline-flex min-h-[48px] items-center text-xs font-semibold uppercase tracking-[0.11em] text-[#7A1C24] underline underline-offset-4 hover:text-[#1A1A1A]"
                   >
-                    Full Photo Kit
+                    PDF Dossier &amp; Photos
                   </a>
                 </div>
               </article>
@@ -592,10 +597,25 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
                   Upcoming Kilifi Engagements &amp; Town Halls
                 </h2>
               </div>
-              <p className="max-w-md text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">
-                Filter listening barazas, Huduma Mashinani camps, and women’s cooperative forums by
-                sub-county to reserve a seat in advance.
-              </p>
+              <div className="max-w-md space-y-3">
+                <p className="text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">
+                  Filter scheduled listening barazas, Huduma Mashinani camps, and women’s
+                  cooperative forums by sub-county to reserve a seat in advance.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setVisionFocus('Request Ward Baraza / Community Listening Visit');
+                    setVisionError('');
+                    setVisionRefCode(null);
+                    setVisionModalOpen(true);
+                  }}
+                  className="inline-flex min-h-[44px] items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] underline decoration-[#D99B26] decoration-2 underline-offset-4 hover:text-[#1A1A1A]"
+                >
+                  <span>Request a Baraza in Your Ward</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
             </div>
           </Reveal>
 
@@ -639,9 +659,12 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
                 <Reveal key={event.id} delay={(idx % 3) * 100}>
                   <article className="flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-8">
                     <div>
-                      <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
-                        {event.subCounty} · {event.ward}
-                      </p>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.13em]">
+                        <span className="text-[#7A1C24]">
+                          {event.subCounty} · {event.ward}
+                        </span>
+                        <span className="text-[#52525B]">Upcoming · Open RSVP</span>
+                      </div>
 
                       <h3 className="mt-2 font-serif text-[22px] font-bold leading-snug text-[#1A1A1A]">
                         {event.title}
@@ -902,10 +925,10 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
       {/* Liaison Offices & Official Channels on Warm Alabaster */}
       <section id="liaison-offices" className="bg-[#FAF9F6] py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-10">
             {LIAISON_OFFICES.map((office, idx) => (
-              <Reveal key={office.name} delay={idx * 100} className="lg:col-span-4">
-                <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-8 lg:border-b-0 lg:pb-0">
+              <Reveal key={office.name} delay={idx * 100}>
+                <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-8 md:border-b-0 md:pb-0">
                   <div>
                     <EditorialImage
                       src={office.image.src}
@@ -946,7 +969,7 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
               </Reveal>
             ))}
 
-            <Reveal delay={200} className="lg:col-span-4">
+            <Reveal delay={200} className="md:col-span-2 lg:col-span-1">
               <div className="flex h-full flex-col justify-between border border-[#E4E0D8] bg-white p-6 sm:p-7">
                 <div>
                   <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
@@ -1069,7 +1092,8 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
                         <span className="font-semibold text-white">
                           {activeRsvpEvent.date}
                         </span>{' '}
-                        ({activeRsvpEvent.time}). Please arrive 15 minutes early for ward
+                        ({activeRsvpEvent.time}). Your sub-county coordinator will send an SMS
+                        venue reminder within 24–48 hours; please arrive 15 minutes early for ward
                         check-in.
                       </p>
                     </div>
@@ -1169,6 +1193,10 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
                       <span>{rsvpError}</span>
                     </div>
                   )}
+
+                  <p className="text-xs leading-relaxed text-[#52525B]">
+                    Contact details are used strictly for Kilifi 2027 baraza attendance and SMS confirmations (24–48 hr follow-up) and are never shared with third parties.
+                  </p>
                 </form>
               )}
             </div>
@@ -1344,7 +1372,9 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
                     <p className="mt-2 text-[16px] leading-[1.65] text-[#52525B]">
                       Thank you for contributing under{' '}
                       <span className="font-semibold text-[#7A1C24]">{visionFocus}</span>. Your
-                      input helps shape ward consultations across Kilifi County.
+                      proposal is routed to the Kilifi 2027 Policy Desk for review within{' '}
+                      <span className="font-semibold text-[#1A1A1A]">5 working days</span>, and
+                      used strictly for ward development planning.
                     </p>
                   </div>
                 </div>
@@ -1401,6 +1431,7 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
                       <option>Schools, Science Labs &amp; Bursaries</option>
                       <option>Clean Water &amp; Rural Electrification</option>
                       <option>Women’s Chamas &amp; Youth Enterprise</option>
+                      <option>Request Ward Baraza / Community Listening Visit</option>
                     </select>
                     <ChevronDown
                       className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5C1319]"
@@ -1452,6 +1483,10 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
                     <span>{visionError}</span>
                   </div>
                 )}
+
+                <p className="text-xs leading-relaxed text-[#52525B]">
+                  Proposals are logged for Kilifi 2027 ward planning and reviewed within 5 working days. Your contact details remain confidential.
+                </p>
               </form>
             )}
           </div>

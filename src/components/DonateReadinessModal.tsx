@@ -188,8 +188,10 @@ export function DonateReadinessModal({ open, onClose }: DonateReadinessModalProp
                   </h3>
                   <p className="mt-2 text-[16px] leading-relaxed text-[#52525B]">
                     Your supporter commitment for{' '}
-                    <span className="font-semibold text-[#5C1319]">{ward}</span> has been recorded
-                    for our Malindi and Kilifi Town coordinating desks.
+                    <span className="font-semibold text-[#5C1319]">{ward}</span> has been recorded.
+                    A coordinator from our Malindi or Kilifi Town desk will follow up within{' '}
+                    <span className="font-semibold text-[#1A1A1A]">24–48 hours</span>. Details are
+                    used exclusively for Kilifi 2027 coordination.
                   </p>
                 </div>
               </div>
@@ -304,6 +306,10 @@ export function DonateReadinessModal({ open, onClose }: DonateReadinessModalProp
                   <span>{error}</span>
                 </div>
               )}
+
+              <p className="text-xs leading-relaxed text-[#52525B]">
+                Handled confidentially by the Kilifi &amp; Malindi Liaison Desks for coordination within 24–48 hours. Never shared with third parties.
+              </p>
             </form>
           )}
         </div>
