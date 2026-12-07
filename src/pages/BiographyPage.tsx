@@ -156,7 +156,7 @@ export function BiographyPage({
       }
     };
 
-    computeChapterProgress();
+    rafId = window.requestAnimationFrame(computeChapterProgress);
     window.addEventListener('scroll', onScrollOrResize, { passive: true });
     window.addEventListener('resize', onScrollOrResize, { passive: true });
     return () => {
@@ -666,10 +666,10 @@ export function BiographyPage({
                     <span>Chapter Progress</span>
                     <span className="tabular-nums text-[#5C1319]">{chapterProgress}%</span>
                   </div>
-                  <div className="mt-1.5 h-1.5 w-full bg-[#E4E0D8]" aria-hidden="true">
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden bg-[#E4E0D8]" aria-hidden="true">
                     <div
-                      style={{ width: `${Math.max(4, chapterProgress)}%` }}
-                      className="h-full bg-[#D99B26] transition-[width] duration-150 ease-out"
+                      style={{ transform: `scaleX(${Math.max(0.04, chapterProgress / 100)})` }}
+                      className="h-full w-full origin-left bg-[#D99B26] transition-transform duration-150 ease-out will-change-transform motion-reduce:transition-none"
                     />
                   </div>
                 </div>

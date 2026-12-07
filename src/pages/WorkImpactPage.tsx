@@ -1,4 +1,4 @@
-import { MouseEvent, useState } from 'react';
+import { MouseEvent, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, Download, FileCheck2 } from 'lucide-react';
 import {
   POLICY_DELIVERY_DETAILS,
@@ -13,6 +13,7 @@ import { EditorialImage } from '../components/EditorialImage';
 import { GrassrootsSignupBanner } from '../components/GrassrootsSignupBanner';
 import { NextStepCountdown } from '../components/NextStepCountdown';
 import { HeroBreadcrumbTrail, StickySubNavBreadcrumbs } from '../components/PageBreadcrumbs';
+import { SectionReadingProgress } from '../components/ReadingProgress';
 import { ParallaxFrame, Reveal } from '../components/Reveal';
 import { SubCountyExplorer } from '../components/SubCountyExplorer';
 import { downloadDeliveryRecordPdf } from '../utils/pressKitGenerator';
@@ -320,6 +321,7 @@ export function WorkImpactPage({
               pillar={pillar}
               idx={idx}
               totalCount={visiblePillars.length}
+              pillarFilter={pillarFilter}
               matchedSummary={matchedSummary}
               onAnchorClick={handleAnchorClick}
             />
@@ -352,6 +354,7 @@ interface PillarArticleSectionProps {
   pillar: PolicyDeliveryDetail;
   idx: number;
   totalCount: number;
+  pillarFilter: WorkPillarFilter;
   matchedSummary?: WorkPillar;
   onAnchorClick: (
     e: MouseEvent<HTMLAnchorElement>,
@@ -368,13 +371,16 @@ function PillarArticleSection({
   pillar,
   idx,
   totalCount,
+  pillarFilter,
   matchedSummary,
   onAnchorClick,
 }: PillarArticleSectionProps) {
   const [evidenceExpanded, setEvidenceExpanded] = useState(false);
+  const sectionRef = useRef<HTMLElement | null>(null);
 
   return (
     <section
+      ref={sectionRef}
       id={pillar.id}
       className={`scroll-mt-28 border-b border-[#E4E0D8] py-12 md:py-16 ${
         idx % 2 === 0 ? 'bg-white' : 'bg-[#FAF9F6]'
@@ -405,6 +411,13 @@ function PillarArticleSection({
             <p className="mt-4 text-[16px] leading-[1.68] text-[#52525B] sm:text-[17px]">
               {pillar.lead}
             </p>
+
+            <SectionReadingProgress
+              targetRef={sectionRef}
+              label="Reading Progress"
+              resetKey={`${pillarFilter}-${evidenceExpanded}`}
+              className="mt-5"
+            />
 
                     {matchedSummary && matchedSummary.metrics.length > 0 && (
                       <dl className="mt-6 grid grid-cols-2 gap-4 border-y border-[#E4E0D8] py-4">

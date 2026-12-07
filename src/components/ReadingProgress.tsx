@@ -39,7 +39,7 @@ export function SectionReadingProgress({
       }
     };
 
-    computeProgress();
+    rafId = window.requestAnimationFrame(computeProgress);
     window.addEventListener('scroll', scheduleCompute, { passive: true });
     window.addEventListener('resize', scheduleCompute, { passive: true });
 
@@ -50,16 +50,18 @@ export function SectionReadingProgress({
     };
   }, [targetRef, resetKey]);
 
+  const fillScale = Math.max(0.04, progress / 100);
+
   return (
     <div className={className}>
       <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.12em] text-[#52525B]">
         <span>{label}</span>
         <span className="tabular-nums text-[#5C1319]">{progress}%</span>
       </div>
-      <div className="mt-1.5 h-1.5 w-full bg-[#E4E0D8]" aria-hidden="true">
+      <div className="mt-1.5 h-1.5 w-full overflow-hidden bg-[#E4E0D8]" aria-hidden="true">
         <div
-          style={{ width: `${Math.max(4, progress)}%` }}
-          className="h-full bg-[#D99B26] transition-[width] duration-150 ease-out"
+          style={{ transform: `scaleX(${fillScale})` }}
+          className="h-full w-full origin-left bg-[#D99B26] transition-transform duration-150 ease-out will-change-transform motion-reduce:transition-none"
         />
       </div>
     </div>
@@ -115,11 +117,12 @@ export function useContainerScrollProgress(
 }
 
 export function DrawerProgressHairline({ progress }: { progress: number }) {
+  const fillScale = Math.max(0.04, progress / 100);
   return (
-    <div aria-hidden="true" className="h-[3px] w-full bg-[#E4E0D8]">
+    <div aria-hidden="true" className="h-[3px] w-full overflow-hidden bg-[#E4E0D8]">
       <div
-        style={{ width: `${Math.max(4, progress)}%` }}
-        className="h-full bg-[#D99B26] transition-[width] duration-150 ease-out"
+        style={{ transform: `scaleX(${fillScale})` }}
+        className="h-full w-full origin-left bg-[#D99B26] transition-transform duration-150 ease-out will-change-transform motion-reduce:transition-none"
       />
     </div>
   );
