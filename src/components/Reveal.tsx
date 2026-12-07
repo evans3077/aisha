@@ -12,7 +12,12 @@ export function useReveal(
   rootMargin = '250px 0px 400px 0px'
 ) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [visible, setVisible] = useState<boolean>(() => prefersReducedMotion());
+  // Start visible on mobile/reduced-motion to eliminate forced initial layout reflow and opacity-0 LCP/Speed Index penalty
+  const [visible, setVisible] = useState<boolean>(
+    () =>
+      prefersReducedMotion() ||
+      (typeof window !== 'undefined' && window.innerWidth < 768)
+  );
 
   useEffect(() => {
     if (visible || typeof window === 'undefined') {
@@ -22,12 +27,6 @@ export function useReveal(
     const el = ref.current;
     if (!el) return;
 
-    const rect = el.getBoundingClientRect();
-    if (rect.top <= window.innerHeight + 400) {
-      setVisible(true);
-      return;
-    }
-
     if (typeof IntersectionObserver === 'undefined') {
       setVisible(true);
       return;
@@ -36,7 +35,7 @@ export function useReveal(
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight + 400) {
+          if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight + 300) {
             setVisible(true);
             observer.disconnect();
             break;
@@ -68,12 +67,16 @@ export function Reveal({ children, delay = 0, className = '' }: RevealProps) {
   return (
     <div
       ref={ref}
-      style={{
-        transitionProperty: 'opacity, transform',
-        transitionDuration: '180ms',
-        transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
-        transitionDelay: `${Math.min(delay, 60)}ms`,
-      }}
+      style={
+        visible
+          ? undefined
+          : {
+              transitionProperty: 'opacity, transform',
+              transitionDuration: '180ms',
+              transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
+              transitionDelay: `${Math.min(delay, 60)}ms`,
+            }
+      }
       className={`${
         visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
       } ${className}`}
@@ -98,7 +101,10 @@ export function ParallaxFrame({
   const innerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (prefersReducedMotion()) return;
+    // Skip scroll listeners completely on mobile viewports (< 768px) or reduced motion
+    if (prefersReducedMotion() || typeof window === 'undefined' || window.innerWidth < 768) {
+      return;
+    }
 
     let rafId = 0;
 
@@ -106,18 +112,9 @@ export function ParallaxFrame({
       rafId = 0;
       const inner = innerRef.current;
       const outer = frameRef.current;
-      if (!inner || !outer) return;
-
-      if (window.innerWidth < 768) {
-        if (inner.style.transform) {
-          inner.style.transform = '';
-          inner.style.willChange = '';
-        }
-        return;
-      }
+      if (!inner || !outer || window.innerWidth < 768) return;
 
       const rect = outer.getBoundingClientRect();
-      // Skip DOM transform writes when far outside viewport
       if (rect.bottom < -120 || rect.top > window.innerHeight + 120) {
         return;
       }
@@ -139,7 +136,6 @@ export function ParallaxFrame({
       }
     };
 
-    updateParallax();
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleScroll, { passive: true });
 

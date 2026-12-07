@@ -121,96 +121,59 @@ export function HomePage({ onNavigate }: HomePageProps) {
               </p>
             </div>
 
-            {/* Right Column: Balanced Native-Landscape Editorial Mosaic */}
+            {/* Right Column: Single Responsive Landscape Editorial Mosaic */}
             <div className="md:col-span-6">
-              {/* Compact Mobile Hero Photos */}
-              <div className="md:hidden">
-                <div className="overflow-hidden rounded-sm border border-[#D99B26]/55 bg-[#460D12] shadow-xl">
-                  <div className="aspect-[16/10] w-full overflow-hidden">
-                    <img
-                      src={HERO_MOSAIC_PHOTOS.primary.src}
-                      alt={HERO_MOSAIC_PHOTOS.primary.alt}
-                      referrerPolicy="no-referrer"
-                      loading="eager"
-                      decoding="async"
-                      fetchPriority="high"
-                      className="h-full w-full object-cover object-[center_18%]"
-                    />
-                  </div>
-                </div>
-
-                <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-                  <div className="overflow-hidden rounded-sm border border-[#D99B26]/40 bg-[#460D12]">
-                    <div className="aspect-[3/2] w-full overflow-hidden">
-                      <img
-                        src={HERO_MOSAIC_PHOTOS.secondaryTop.src}
-                        alt={HERO_MOSAIC_PHOTOS.secondaryTop.alt}
-                        referrerPolicy="no-referrer"
-                        loading="eager"
-                        decoding="async"
-                        className="h-full w-full object-cover object-[center_18%]"
-                      />
-                    </div>
-                  </div>
-                  <div className="overflow-hidden rounded-sm border border-[#D99B26]/40 bg-[#460D12]">
-                    <div className="aspect-[3/2] w-full overflow-hidden">
-                      <img
-                        src={HERO_MOSAIC_PHOTOS.secondaryBottom.src}
-                        alt={HERO_MOSAIC_PHOTOS.secondaryBottom.alt}
-                        referrerPolicy="no-referrer"
-                        loading="eager"
-                        decoding="async"
-                        className="h-full w-full object-cover object-[center_18%]"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Tablet & Desktop Balanced 16:10 Over Dual 3:2 Parallax Mosaic */}
-              <div className="hidden space-y-3.5 md:block">
+              <div className="space-y-2.5 md:space-y-3.5">
                 <ParallaxFrame range={10}>
-                  <div className="group overflow-hidden rounded-sm border border-[#D99B26]/55 bg-[#460D12] shadow-2xl">
+                  <div className="group overflow-hidden rounded-sm border border-[#D99B26]/55 bg-[#460D12] shadow-xl md:shadow-2xl">
                     <div className="aspect-[16/10] w-full overflow-hidden">
                       <img
                         src={HERO_MOSAIC_PHOTOS.primary.src}
                         alt={HERO_MOSAIC_PHOTOS.primary.alt}
+                        width={500}
+                        height={333}
                         referrerPolicy="no-referrer"
                         loading="eager"
                         decoding="async"
                         fetchPriority="high"
-                        className="h-full w-full object-cover object-[center_18%] transition-transform duration-700 ease-out group-hover:scale-105"
+                        className="h-full w-full object-cover object-[center_18%] md:transition-transform md:duration-700 md:ease-out md:group-hover:scale-105"
                       />
                     </div>
                   </div>
                 </ParallaxFrame>
 
-                <div className="grid grid-cols-2 gap-3.5">
+                <div className="grid grid-cols-2 gap-2.5 md:gap-3.5">
                   <ParallaxFrame range={-10}>
-                    <div className="group overflow-hidden rounded-sm border border-[#D99B26]/40 bg-[#460D12] shadow-xl">
+                    <div className="group overflow-hidden rounded-sm border border-[#D99B26]/40 bg-[#460D12] shadow-lg md:shadow-xl">
                       <div className="aspect-[3/2] w-full overflow-hidden">
                         <img
                           src={HERO_MOSAIC_PHOTOS.secondaryTop.src}
                           alt={HERO_MOSAIC_PHOTOS.secondaryTop.alt}
+                          width={500}
+                          height={333}
                           referrerPolicy="no-referrer"
-                          loading="eager"
+                          loading="lazy"
                           decoding="async"
-                          className="h-full w-full object-cover object-[center_18%] transition-transform duration-700 ease-out group-hover:scale-105"
+                          fetchPriority="low"
+                          className="h-full w-full object-cover object-[center_18%] md:transition-transform md:duration-700 md:ease-out md:group-hover:scale-105"
                         />
                       </div>
                     </div>
                   </ParallaxFrame>
 
                   <ParallaxFrame range={12}>
-                    <div className="group overflow-hidden rounded-sm border border-[#D99B26]/40 bg-[#460D12] shadow-xl">
+                    <div className="group overflow-hidden rounded-sm border border-[#D99B26]/40 bg-[#460D12] shadow-lg md:shadow-xl">
                       <div className="aspect-[3/2] w-full overflow-hidden">
                         <img
                           src={HERO_MOSAIC_PHOTOS.secondaryBottom.src}
                           alt={HERO_MOSAIC_PHOTOS.secondaryBottom.alt}
+                          width={768}
+                          height={528}
                           referrerPolicy="no-referrer"
-                          loading="eager"
+                          loading="lazy"
                           decoding="async"
-                          className="h-full w-full object-cover object-[center_18%] transition-transform duration-700 ease-out group-hover:scale-105"
+                          fetchPriority="low"
+                          className="h-full w-full object-cover object-[center_18%] md:transition-transform md:duration-700 md:ease-out md:group-hover:scale-105"
                         />
                       </div>
                     </div>
@@ -258,7 +221,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
       <section
         id="personal-message"
         aria-label="In Her Own Words — A Personal Message"
-        className="border-b border-[#E4E0D8] bg-[#FAF9F6] py-12 md:py-16"
+        className="scroll-mt-28 border-b border-[#E4E0D8] bg-[#FAF9F6] py-12 md:py-16"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">

@@ -82,7 +82,7 @@ export function VisionIdeologiesSection({ onNavigate }: VisionIdeologiesSectionP
     <section
       id="vision-ideologies"
       aria-label="Vision, Mission and Core Ideologies for Kilifi"
-      className="border-b border-[#E4E0D8] bg-[#F3EFEA] py-12 md:py-16"
+      className="scroll-mt-28 border-b border-[#E4E0D8] bg-[#F3EFEA] py-12 md:py-16"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal>

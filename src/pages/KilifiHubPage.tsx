@@ -51,7 +51,6 @@ import { copyTextToClipboard } from '../utils/clipboard';
 import { downloadPressDossierPdf, downloadPressKitZip } from '../utils/pressKitGenerator';
 
 interface KilifiHubPageProps {
-  headerHidden?: boolean;
   onNavigate: (
     page: PageId,
     options?: {
@@ -77,7 +76,6 @@ const MODAL_SELECT_CLASS =
   'min-h-[48px] w-full appearance-none rounded-sm border border-[#CFC8BC] bg-white py-2.5 pl-3.5 pr-10 text-[16px] text-[#1A1A1A] transition-colors focus:border-[#5C1319] focus:outline-none focus:ring-2 focus:ring-[#5C1319]/15';
 
 export function KilifiHubPage({
-  headerHidden = false,
   onNavigate,
   onOpenDonate,
 }: KilifiHubPageProps) {
@@ -451,7 +449,6 @@ export function KilifiHubPage({
       <StickySubNavBreadcrumbs
         pageId="kilifi-hub"
         pageLabel="Kilifi Hub"
-        navbarHidden={headerHidden}
         onNavigateHome={() => onNavigate('home')}
         items={[
           { id: 'hub-quick-services', label: 'Quick Services', sectionId: 'hub-quick-services' },

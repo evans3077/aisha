@@ -52,19 +52,14 @@ export function EditorialImage({
             referrerPolicy="no-referrer"
             loading={priority ? 'eager' : 'lazy'}
             decoding="async"
+            fetchPriority={priority ? 'high' : undefined}
             onLoad={() => setLoaded(true)}
             onError={() => setHasError(true)}
-            style={
-              curtainReveal && !priority
-                ? {
-                    opacity: loaded ? 1 : 0,
-                    transitionProperty: 'opacity, transform',
-                    transitionDuration: '240ms',
-                    transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
-                  }
-                : undefined
-            }
             className={`h-full w-full object-cover ${objectPositionClass} ${
+              curtainReveal && !priority && !loaded
+                ? 'opacity-95 transition-opacity duration-200'
+                : 'opacity-100'
+            } ${
               zoomOnHover
                 ? 'transition-transform duration-700 ease-out group-hover:scale-105'
                 : ''

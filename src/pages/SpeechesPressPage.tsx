@@ -44,7 +44,6 @@ import { copyTextToClipboard } from '../utils/clipboard';
 import { downloadPressDossierPdf, downloadPressKitZip } from '../utils/pressKitGenerator';
 
 interface SpeechesPressPageProps {
-  headerHidden?: boolean;
   onNavigate: (
     page: PageId,
     options?: {
@@ -78,7 +77,6 @@ function sectorDisplayLabel(sector: SectorId): string {
 }
 
 export function SpeechesPressPage({
-  headerHidden = false,
   onNavigate,
 }: SpeechesPressPageProps) {
   const [pressFilter, setPressFilter] = useState<PressFilter>('all');
@@ -329,7 +327,6 @@ export function SpeechesPressPage({
       <StickySubNavBreadcrumbs
         pageId="media"
         pageLabel="Highlights & Press"
-        navbarHidden={headerHidden}
         onNavigateHome={() => onNavigate('home')}
         items={[
           { id: 'media-press-kit', label: 'Press Kit', sectionId: 'media-press-kit' },

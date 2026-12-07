@@ -113,7 +113,6 @@ interface StickySubNavBreadcrumbsProps {
   pageId: Exclude<PageId, 'home'>;
   items: BreadcrumbSubNavItem[];
   activeSubCategoryLabel?: string;
-  navbarHidden?: boolean;
   onNavigateHome: () => void;
 }
 
@@ -122,7 +121,6 @@ export function StickySubNavBreadcrumbs({
   pageId,
   items,
   activeSubCategoryLabel,
-  navbarHidden = false,
   onNavigateHome,
 }: StickySubNavBreadcrumbsProps) {
   const observableIds = useMemo(
@@ -168,7 +166,7 @@ export function StickySubNavBreadcrumbs({
         }
 
         if (bestId) {
-          setObservedSectionId(bestId);
+          setObservedSectionId((prev) => (prev === bestId ? prev : bestId));
         }
       },
       {
@@ -205,8 +203,8 @@ export function StickySubNavBreadcrumbs({
 
   return (
     <div
-      style={{ top: navbarHidden ? '0px' : '61px' }}
-      className="sticky z-30 border-b border-[#E4E0D8] bg-[#FAF9F6]/95 backdrop-blur-md transition-[top] duration-300 ease-out"
+      style={{ top: 'var(--subnav-top, 61px)' }}
+      className="sticky z-30 border-b border-[#E4E0D8] bg-[#FAF9F6]/95 backdrop-blur-md"
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         {/* Desktop Breadcrumb Hierarchy Trail */}

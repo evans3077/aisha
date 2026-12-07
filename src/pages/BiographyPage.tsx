@@ -16,7 +16,6 @@ import { ParallaxFrame, Reveal } from '../components/Reveal';
 interface BiographyPageProps {
   activeChapterId: string;
   onSelectChapter: (chapterId: string) => void;
-  headerHidden?: boolean;
   onNavigate: (
     page: PageId,
     options?: {
@@ -102,7 +101,6 @@ const CHAPTER_ERA_META: Record<string, { roman: string; span: string; shortTitle
 export function BiographyPage({
   activeChapterId,
   onSelectChapter,
-  headerHidden = false,
   onNavigate,
 }: BiographyPageProps) {
   const chapterSectionRef = useRef<HTMLElement | null>(null);
@@ -275,7 +273,6 @@ export function BiographyPage({
         pageId="biography"
         pageLabel="Biography"
         activeSubCategoryLabel={activeChapter.tabLabel}
-        navbarHidden={headerHidden}
         onNavigateHome={() => onNavigate('home')}
         items={[
           {

@@ -1,14 +1,8 @@
-import { MouseEvent, useEffect, useState } from 'react';
+import { MouseEvent, Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { ArrowUp, FolderTree, HeartHandshake } from 'lucide-react';
 import { Navbar } from './components/Navbar';
-import { RepositoryModal } from './components/RepositoryModal';
-import { DonateReadinessModal } from './components/DonateReadinessModal';
 import { PageId, WorkPillarFilter } from './data/biographyData';
 import { HomePage } from './pages/HomePage';
-import { BiographyPage } from './pages/BiographyPage';
-import { WorkImpactPage } from './pages/WorkImpactPage';
-import { SpeechesPressPage } from './pages/SpeechesPressPage';
-import { KilifiHubPage } from './pages/KilifiHubPage';
 import { SOCIAL_LINKS } from './config/socialLinks';
 import { SocialIcon } from './components/SocialIcon';
 import {
@@ -17,7 +11,25 @@ import {
   SITE_ORIGIN,
   parseRouteSelectionFromUrl,
 } from './config/platformConfig';
-import { buildRouteJsonLdGraph } from './config/seoSchemas';
+
+const BiographyPage = lazy(() =>
+  import('./pages/BiographyPage').then((m) => ({ default: m.BiographyPage }))
+);
+const WorkImpactPage = lazy(() =>
+  import('./pages/WorkImpactPage').then((m) => ({ default: m.WorkImpactPage }))
+);
+const SpeechesPressPage = lazy(() =>
+  import('./pages/SpeechesPressPage').then((m) => ({ default: m.SpeechesPressPage }))
+);
+const KilifiHubPage = lazy(() =>
+  import('./pages/KilifiHubPage').then((m) => ({ default: m.KilifiHubPage }))
+);
+const RepositoryModal = lazy(() =>
+  import('./components/RepositoryModal').then((m) => ({ default: m.RepositoryModal }))
+);
+const DonateReadinessModal = lazy(() =>
+  import('./components/DonateReadinessModal').then((m) => ({ default: m.DonateReadinessModal }))
+);
 
 export function App() {
   const initialRoute =
@@ -39,7 +51,7 @@ export function App() {
   const [dossierModalOpen, setDossierModalOpen] = useState(false);
   const [donateModalOpen, setDonateModalOpen] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
-  const [headerHidden, setHeaderHidden] = useState(false);
+  const hasMountedMetaRef = useRef(false);
 
   // Sync page title, canonical URL, Open Graph, Twitter meta, & Schema.org JSON-LD cleanly across routes
   useEffect(() => {
@@ -64,14 +76,30 @@ export function App() {
     updateMetaTag('meta[name="twitter:title"]', meta.title);
     updateMetaTag('meta[name="twitter:description"]', meta.description);
 
-    const ldScript = document.getElementById('structured-data-ldjson');
-    if (ldScript) {
-      const graph = buildRouteJsonLdGraph(currentPage, {
-        activeChapterId,
-        pillarFilter,
-      });
-      ldScript.textContent = JSON.stringify(graph);
+    // Initial mount already has prerendered JSON-LD embedded in HTML; lazy-load generator on route/filter updates
+    if (!hasMountedMetaRef.current) {
+      hasMountedMetaRef.current = true;
+      if (!initialRoute.chapterId && !initialRoute.pillarFilter) {
+        return;
+      }
     }
+
+    let cancelled = false;
+    import('./config/seoSchemas').then(({ buildRouteJsonLdGraph }) => {
+      if (cancelled) return;
+      const ldScript = document.getElementById('structured-data-ldjson');
+      if (ldScript) {
+        const graph = buildRouteJsonLdGraph(currentPage, {
+          activeChapterId,
+          pillarFilter,
+        });
+        ldScript.textContent = JSON.stringify(graph);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, [currentPage, activeChapterId, pillarFilter]);
 
   // Honor URL hash sections (e.g. /speeches-press#media-press-kit or /kilifi-hub#liaison-offices) on mount
@@ -216,47 +244,42 @@ export function App() {
       <Navbar
         currentPage={currentPage}
         forceVisible={dossierModalOpen || donateModalOpen}
-        onHeaderVisibilityChange={setHeaderHidden}
         onNavigate={handleNavigate}
         onOpenDonate={() => setDonateModalOpen(true)}
       />
 
       <main className="flex-1">
         <div key={currentPage} className="animate-page-enter">
-          {currentPage === 'home' && <HomePage onNavigate={handleNavigate} />}
+          <Suspense fallback={<div className="min-h-[60dvh] bg-[#FAF9F6]" aria-busy="true" />}>
+            {currentPage === 'home' && <HomePage onNavigate={handleNavigate} />}
 
-          {currentPage === 'biography' && (
-            <BiographyPage
-              activeChapterId={activeChapterId}
-              onSelectChapter={handleSelectChapter}
-              onNavigate={handleNavigate}
-              headerHidden={headerHidden}
-            />
-          )}
+            {currentPage === 'biography' && (
+              <BiographyPage
+                activeChapterId={activeChapterId}
+                onSelectChapter={handleSelectChapter}
+                onNavigate={handleNavigate}
+              />
+            )}
 
-          {currentPage === 'work' && (
-            <WorkImpactPage
-              pillarFilter={pillarFilter}
-              onSelectFilter={handleSelectPillarFilter}
-              onNavigate={handleNavigate}
-              headerHidden={headerHidden}
-            />
-          )}
+            {currentPage === 'work' && (
+              <WorkImpactPage
+                pillarFilter={pillarFilter}
+                onSelectFilter={handleSelectPillarFilter}
+                onNavigate={handleNavigate}
+              />
+            )}
 
-          {currentPage === 'media' && (
-            <SpeechesPressPage
-              onNavigate={handleNavigate}
-              headerHidden={headerHidden}
-            />
-          )}
+            {currentPage === 'media' && (
+              <SpeechesPressPage onNavigate={handleNavigate} />
+            )}
 
-          {currentPage === 'kilifi-hub' && (
-            <KilifiHubPage
-              onNavigate={handleNavigate}
-              onOpenDonate={() => setDonateModalOpen(true)}
-              headerHidden={headerHidden}
-            />
-          )}
+            {currentPage === 'kilifi-hub' && (
+              <KilifiHubPage
+                onNavigate={handleNavigate}
+                onOpenDonate={() => setDonateModalOpen(true)}
+              />
+            )}
+          </Suspense>
         </div>
       </main>
 
@@ -566,8 +589,16 @@ export function App() {
         </button>
       )}
 
-      <RepositoryModal open={dossierModalOpen} onClose={() => setDossierModalOpen(false)} />
-      <DonateReadinessModal open={donateModalOpen} onClose={() => setDonateModalOpen(false)} />
+      {dossierModalOpen && (
+        <Suspense fallback={null}>
+          <RepositoryModal open={dossierModalOpen} onClose={() => setDossierModalOpen(false)} />
+        </Suspense>
+      )}
+      {donateModalOpen && (
+        <Suspense fallback={null}>
+          <DonateReadinessModal open={donateModalOpen} onClose={() => setDonateModalOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }

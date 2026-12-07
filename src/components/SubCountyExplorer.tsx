@@ -49,7 +49,7 @@ export function SubCountyExplorer({
     <section
       id={sectionId}
       aria-label="Kilifi County Seven Sub-County and Ward Explorer"
-      className={`${sectionBgClass} py-12 md:py-16`}
+      className={`scroll-mt-28 ${sectionBgClass} py-12 md:py-16`}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal>

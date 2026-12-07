@@ -22,6 +22,7 @@ const BASE_PERSON_NODE = {
   '@type': 'Person',
   '@id': PERSON_ID,
   name: 'Hon. Aisha Jumwa Karisa Katana',
+  image: `${SITE_ORIGIN}/og-portrait.jpg`,
   alternateName: ['Aisha Jumwa', 'Aisha Jumwa Karisa', 'Hon. Aisha Jumwa'],
   birthDate: '1975-03-28',
   birthPlace: {

@@ -81,7 +81,7 @@ export function GrassrootsSignupBanner({
     <section
       id={sectionId}
       aria-label={heading}
-      className={`border-t border-[#E4E0D8] ${sectionBgClass} py-14 text-[#1A1A1A] md:py-20`}
+      className={`scroll-mt-28 border-t border-[#E4E0D8] ${sectionBgClass} py-14 text-[#1A1A1A] md:py-20`}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal>

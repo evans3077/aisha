@@ -20,7 +20,6 @@ import { downloadDeliveryRecordPdf } from '../utils/pressKitGenerator';
 interface WorkImpactPageProps {
   pillarFilter: WorkPillarFilter;
   onSelectFilter: (filter: WorkPillarFilter) => void;
-  headerHidden?: boolean;
   onNavigate: (
     page: PageId,
     options?: {
@@ -67,7 +66,6 @@ const GOLD_UNDERLINE_LINK =
 export function WorkImpactPage({
   pillarFilter,
   onSelectFilter,
-  headerHidden = false,
   onNavigate,
 }: WorkImpactPageProps) {
   const activeFilterLabel =
@@ -246,7 +244,6 @@ export function WorkImpactPage({
         pageId="work"
         pageLabel="Our Work"
         activeSubCategoryLabel={pillarFilter === 'all' ? undefined : activeFilterLabel}
-        navbarHidden={headerHidden}
         onNavigateHome={() => onNavigate('home')}
         items={[
           {

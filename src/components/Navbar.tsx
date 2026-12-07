@@ -12,7 +12,6 @@ import { SocialIcon } from './SocialIcon';
 interface NavbarProps {
   currentPage: PageId;
   forceVisible?: boolean;
-  onHeaderVisibilityChange?: (hidden: boolean) => void;
   onNavigate: (
     page: PageId,
     options?: {
@@ -27,7 +26,6 @@ interface NavbarProps {
 export function Navbar({
   currentPage,
   forceVisible = false,
-  onHeaderVisibilityChange,
   onNavigate,
   onOpenDonate,
 }: NavbarProps) {
@@ -206,8 +204,11 @@ export function Navbar({
   const isHeaderHidden = navHidden && !forceVisible && !mobileOpen && !workMenuOpen;
 
   useEffect(() => {
-    onHeaderVisibilityChange?.(isHeaderHidden);
-  }, [isHeaderHidden, onHeaderVisibilityChange]);
+    document.documentElement.style.setProperty(
+      '--subnav-top',
+      isHeaderHidden ? '0px' : '61px'
+    );
+  }, [isHeaderHidden]);
 
   return (
     <>
@@ -224,7 +225,7 @@ export function Navbar({
       </div>
 
       <header
-        className={`sticky top-0 z-40 border-b border-[#E4E0D8] bg-[#FAF9F6]/95 backdrop-blur-md transition-all duration-300 ease-out will-change-transform motion-reduce:transition-none ${
+        className={`sticky top-0 z-40 border-b border-[#E4E0D8] bg-[#FAF9F6]/95 backdrop-blur-md transition-[transform,opacity] duration-300 ease-out will-change-transform motion-reduce:transition-none ${
           isHeaderHidden
             ? '-translate-y-full opacity-0 pointer-events-none'
             : 'translate-y-0 opacity-100'

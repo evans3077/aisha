@@ -33,6 +33,7 @@ const SHARED_PERSON_NODE = {
   '@type': 'Person',
   '@id': PERSON_ID,
   name: 'Hon. Aisha Jumwa Karisa Katana',
+  image: `${SITE_ORIGIN}/og-portrait.jpg`,
   alternateName: ['Aisha Jumwa', 'Aisha Jumwa Karisa', 'Hon. Aisha Jumwa'],
   birthDate: '1975-03-28',
   birthPlace: { '@type': 'Place', name: 'Takaungu, Kilifi County, Kenya' },
@@ -315,6 +316,39 @@ const ROUTE_CONFIGS: PrerenderRouteConfig[] = [
           isPartOf: { '@id': WEBSITE_ID },
           about: { '@id': PERSON_ID },
           breadcrumb: { '@id': `${SITE_ORIGIN}/speeches-press#breadcrumbs` },
+          mainEntity: {
+            '@type': 'ItemList',
+            name: 'Featured Speeches & Official Press Dispatches',
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                item: {
+                  '@type': 'CreativeWork',
+                  name: 'Parliamentary Vetting Address: Putting Citizens First',
+                  about: { '@id': PERSON_ID },
+                },
+              },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                item: {
+                  '@type': 'CreativeWork',
+                  name: 'IGAD Ministerial Remarks on Women, Peace & Security',
+                  about: { '@id': PERSON_ID },
+                },
+              },
+              {
+                '@type': 'ListItem',
+                position: 3,
+                item: {
+                  '@type': 'CreativeWork',
+                  name: 'Kilifi & Coast Town Hall: Education, Roads & Shared Prosperity',
+                  about: { '@id': PERSON_ID },
+                },
+              },
+            ],
+          },
         },
       ],
     }),
@@ -365,6 +399,20 @@ const ROUTE_CONFIGS: PrerenderRouteConfig[] = [
             { '@type': 'AdministrativeArea', name: 'Ganze Sub-County, Kilifi County, Kenya' },
             { '@type': 'AdministrativeArea', name: 'Kaloleni Sub-County, Kilifi County, Kenya' },
             { '@type': 'AdministrativeArea', name: 'Rabai Sub-County, Kilifi County, Kenya' },
+          ],
+        },
+        {
+          '@type': 'FAQPage',
+          '@id': `${SITE_ORIGIN}/kilifi-hub#faq`,
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'How can Kilifi residents access bursaries, Tuinuke (*222#), or ward barazas?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Residents across all 7 Kilifi sub-counties (Malindi, Kilifi North, Kilifi South, Magarini, Ganze, Kaloleni, and Rabai) can use Kilifi Hub to inspect readiness checklists, dial *222# for Women Enterprise Fund Tuinuke Loans, RSVP for upcoming town halls, or visit the Malindi Liaison Office (Civic Road) and Kilifi Coordinating Office (Mombasa-Malindi Highway).',
+              },
+            },
           ],
         },
       ],
@@ -427,12 +475,16 @@ function generateSitemapXml(): string {
     <lastmod>${entry.lastmod}</lastmod>
     <changefreq>${entry.changefreq}</changefreq>
     <priority>${entry.priority}</priority>
+    <image:image>
+      <image:loc>${SITE_ORIGIN}/og-portrait.jpg</image:loc>
+      <image:title>Hon. Aisha Jumwa Karisa Katana — Official Public Leadership Platform</image:title>
+    </image:image>
   </url>`
     )
     .join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${entries}
 </urlset>
 `;
@@ -566,11 +618,34 @@ function seoAndPrerenderPlugin(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), tailwindcss(), seoAndPrerenderPlugin()],
-  server: {
-    host: '0.0.0.0',
-    port: 3000,
-    allowedHosts: true,
-  },
+export default defineConfig(({ command, mode }) => {
+  if (command === 'build' || mode === 'production') {
+    process.env.NODE_ENV = 'production';
+  }
+  return {
+    mode: command === 'build' ? 'production' : mode,
+    plugins: [react(), tailwindcss(), seoAndPrerenderPlugin()],
+    define:
+      command === 'build'
+        ? { 'process.env.NODE_ENV': JSON.stringify('production') }
+        : undefined,
+    build: {
+      target: 'es2020',
+      minify: 'esbuild',
+      cssMinify: true,
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'react-vendor': ['react', 'react-dom', 'react-dom/client'],
+            'lucide-icons': ['lucide-react'],
+          },
+        },
+      },
+    },
+    server: {
+      host: '0.0.0.0',
+      port: 3000,
+      allowedHosts: true,
+    },
+  };
 });
