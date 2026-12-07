@@ -2,7 +2,6 @@ import { MouseEvent, useRef, useState } from 'react';
 import {
   ArrowRight,
   Check,
-  ChevronRight,
   Copy,
   Download,
   ExternalLink,
@@ -38,12 +37,14 @@ import {
   DrawerProgressHairline,
   useContainerScrollProgress,
 } from '../components/ReadingProgress';
+import { HeroBreadcrumbTrail, StickySubNavBreadcrumbs } from '../components/PageBreadcrumbs';
 import { Reveal } from '../components/Reveal';
 import { ShareQuoteModal, ShareableQuote } from '../components/ShareQuoteModal';
 import { copyTextToClipboard } from '../utils/clipboard';
 import { downloadPressDossierPdf, downloadPressKitZip } from '../utils/pressKitGenerator';
 
 interface SpeechesPressPageProps {
+  headerHidden?: boolean;
   onNavigate: (
     page: PageId,
     options?: {
@@ -76,7 +77,10 @@ function sectorDisplayLabel(sector: SectorId): string {
   }
 }
 
-export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
+export function SpeechesPressPage({
+  headerHidden = false,
+  onNavigate,
+}: SpeechesPressPageProps) {
   const [pressFilter, setPressFilter] = useState<PressFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeArticle, setActiveArticle] = useState<ArchivedArticle | null>(null);
@@ -183,20 +187,16 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Masthead Double-Rule Edition Strip */}
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-y border-[#1A1A1A]/15 py-1.5">
-            <nav
-              aria-label="Breadcrumb"
-              className="flex items-center gap-2 text-xs font-medium text-[#52525B]"
-            >
-              <a
-                href={PAGE_TO_PATH.home}
-                onClick={(e) => handleAnchorClick(e, 'home')}
-                className="inline-flex min-h-[44px] items-center transition-colors hover:text-[#7A1C24] hover:underline"
-              >
-                Home
-              </a>
-              <ChevronRight className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
-              <span className="font-semibold text-[#5C1319]">Highlights &amp; Press</span>
-            </nav>
+            <HeroBreadcrumbTrail
+              pageId="media"
+              pageLabel="Highlights & Press"
+              subCategoryLabel={activeKitSection.label}
+              onNavigate={onNavigate}
+              onResetSubCategory={() =>
+                document.getElementById('media-press-kit')?.scrollIntoView({ behavior: 'smooth' })
+              }
+              tone="light"
+            />
 
             <p className="hidden text-xs font-semibold uppercase tracking-[0.14em] text-[#52525B] sm:block tabular-nums">
               {FEATURED_SPEECHES.length} Keynotes · {ARCHIVED_ARTICLES.length} Verified Dispatches ·{' '}
@@ -326,11 +326,25 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
         </div>
       </section>
 
+      <StickySubNavBreadcrumbs
+        pageId="media"
+        pageLabel="Highlights & Press"
+        navbarHidden={headerHidden}
+        onNavigateHome={() => onNavigate('home')}
+        items={[
+          { id: 'media-press-kit', label: 'Press Kit', sectionId: 'media-press-kit' },
+          { id: 'cleared-press-photos', label: 'Press Photos', sectionId: 'cleared-press-photos' },
+          { id: 'featured-speeches', label: 'Speeches', sectionId: 'featured-speeches' },
+          { id: 'press-dispatches', label: 'Dispatches', sectionId: 'press-dispatches' },
+          { id: 'media-grassroots', label: 'Join Movement', sectionId: 'media-grassroots' },
+        ]}
+      />
+
       {/* Complete Media & Press Kit Section on Warm Alabaster */}
       <section
         id="media-press-kit"
         aria-label="Official Media and Press Kit"
-        className="border-b border-[#E4E0D8] bg-[#FAF9F6] py-12 md:py-16"
+        className="scroll-mt-28 border-b border-[#E4E0D8] bg-[#FAF9F6] py-12 md:py-16"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-6 flex flex-col gap-4 border-b border-[#E4E0D8] pb-5 md:mb-8 md:pb-6 lg:flex-row lg:items-end lg:justify-between">
@@ -511,7 +525,7 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
           </div>
 
           {/* High-Resolution Official Press Photographs (Direct Semantic Downloads) */}
-          <div id="cleared-press-photos" className="mt-10 border-t border-[#E4E0D8] pt-8">
+          <div id="cleared-press-photos" className="scroll-mt-28 mt-10 border-t border-[#E4E0D8] pt-8">
             <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#7A1C24]">
@@ -568,8 +582,9 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
 
       {/* Featured Speeches: Crisp White Surface with 3-Column Editorial Grid */}
       <section
+        id="featured-speeches"
         aria-label="Featured Speeches and Broadcasts"
-        className="border-b border-[#E4E0D8] bg-white py-12 md:py-16"
+        className="scroll-mt-28 border-b border-[#E4E0D8] bg-white py-12 md:py-16"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-6 flex flex-col gap-3 border-b border-[#E4E0D8] pb-5 md:mb-8 md:pb-6 sm:flex-row sm:items-end sm:justify-between">
@@ -664,7 +679,11 @@ export function SpeechesPressPage({ onNavigate }: SpeechesPressPageProps) {
       </section>
 
       {/* Searchable Highlights & Press Newsroom on Warm Alabaster */}
-      <section aria-label="Press Highlights Archive" className="bg-[#FAF9F6] py-12 md:py-16">
+      <section
+        id="press-dispatches"
+        aria-label="Press Highlights Archive"
+        className="scroll-mt-28 bg-[#FAF9F6] py-12 md:py-16"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-6 flex flex-col gap-5 border-b border-[#E4E0D8] pb-5 md:mb-8 md:pb-6 lg:flex-row lg:items-end lg:justify-between">
             <div>

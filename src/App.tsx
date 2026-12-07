@@ -17,6 +17,7 @@ import {
   SITE_ORIGIN,
   parseRouteSelectionFromUrl,
 } from './config/platformConfig';
+import { buildRouteJsonLdGraph } from './config/seoSchemas';
 
 export function App() {
   const initialRoute =
@@ -38,8 +39,9 @@ export function App() {
   const [dossierModalOpen, setDossierModalOpen] = useState(false);
   const [donateModalOpen, setDonateModalOpen] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const [headerHidden, setHeaderHidden] = useState(false);
 
-  // Sync page title, canonical URL, & Open Graph / Twitter meta tags cleanly across routes
+  // Sync page title, canonical URL, Open Graph, Twitter meta, & Schema.org JSON-LD cleanly across routes
   useEffect(() => {
     const meta = PAGE_SEO_META[currentPage];
     const canonicalUrl = `${SITE_ORIGIN}${PAGE_TO_PATH[currentPage]}`;
@@ -61,7 +63,16 @@ export function App() {
     updateMetaTag('meta[property="og:description"]', meta.description);
     updateMetaTag('meta[name="twitter:title"]', meta.title);
     updateMetaTag('meta[name="twitter:description"]', meta.description);
-  }, [currentPage]);
+
+    const ldScript = document.getElementById('structured-data-ldjson');
+    if (ldScript) {
+      const graph = buildRouteJsonLdGraph(currentPage, {
+        activeChapterId,
+        pillarFilter,
+      });
+      ldScript.textContent = JSON.stringify(graph);
+    }
+  }, [currentPage, activeChapterId, pillarFilter]);
 
   // Honor URL hash sections (e.g. /speeches-press#media-press-kit or /kilifi-hub#liaison-offices) on mount
   useEffect(() => {
@@ -205,6 +216,7 @@ export function App() {
       <Navbar
         currentPage={currentPage}
         forceVisible={dossierModalOpen || donateModalOpen}
+        onHeaderVisibilityChange={setHeaderHidden}
         onNavigate={handleNavigate}
         onOpenDonate={() => setDonateModalOpen(true)}
       />
@@ -218,6 +230,7 @@ export function App() {
               activeChapterId={activeChapterId}
               onSelectChapter={handleSelectChapter}
               onNavigate={handleNavigate}
+              headerHidden={headerHidden}
             />
           )}
 
@@ -226,15 +239,22 @@ export function App() {
               pillarFilter={pillarFilter}
               onSelectFilter={handleSelectPillarFilter}
               onNavigate={handleNavigate}
+              headerHidden={headerHidden}
             />
           )}
 
-          {currentPage === 'media' && <SpeechesPressPage onNavigate={handleNavigate} />}
+          {currentPage === 'media' && (
+            <SpeechesPressPage
+              onNavigate={handleNavigate}
+              headerHidden={headerHidden}
+            />
+          )}
 
           {currentPage === 'kilifi-hub' && (
             <KilifiHubPage
               onNavigate={handleNavigate}
               onOpenDonate={() => setDonateModalOpen(true)}
+              headerHidden={headerHidden}
             />
           )}
         </div>

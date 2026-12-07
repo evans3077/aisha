@@ -6,7 +6,6 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
-  ChevronRight,
   ClipboardCheck,
   Copy,
   ExternalLink,
@@ -43,6 +42,7 @@ import { EditorialImage } from '../components/EditorialImage';
 import { GrassrootsSignupBanner } from '../components/GrassrootsSignupBanner';
 import { ModalPortal } from '../components/ModalPortal';
 import { NextStepCountdown } from '../components/NextStepCountdown';
+import { HeroBreadcrumbTrail, StickySubNavBreadcrumbs } from '../components/PageBreadcrumbs';
 import { Reveal } from '../components/Reveal';
 import { SubCountyExplorer } from '../components/SubCountyExplorer';
 import { SocialIcon } from '../components/SocialIcon';
@@ -51,6 +51,7 @@ import { copyTextToClipboard } from '../utils/clipboard';
 import { downloadPressDossierPdf, downloadPressKitZip } from '../utils/pressKitGenerator';
 
 interface KilifiHubPageProps {
+  headerHidden?: boolean;
   onNavigate: (
     page: PageId,
     options?: {
@@ -75,7 +76,11 @@ const MODAL_INPUT_CLASS =
 const MODAL_SELECT_CLASS =
   'min-h-[48px] w-full appearance-none rounded-sm border border-[#CFC8BC] bg-white py-2.5 pl-3.5 pr-10 text-[16px] text-[#1A1A1A] transition-colors focus:border-[#5C1319] focus:outline-none focus:ring-2 focus:ring-[#5C1319]/15';
 
-export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) {
+export function KilifiHubPage({
+  headerHidden = false,
+  onNavigate,
+  onOpenDonate,
+}: KilifiHubPageProps) {
   const [selectedSubCountyId, setSelectedSubCountyId] = useState<KilifiSubCountyId>('Malindi');
   const [bursaryModalOpen, setBursaryModalOpen] = useState(false);
   const [visionModalOpen, setVisionModalOpen] = useState(false);
@@ -260,20 +265,18 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
       <section className="border-b border-[#E4E0D8] bg-[#FAF9F6] pt-5 pb-9 sm:pt-8 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E0D8] pb-3">
-            <nav
-              aria-label="Breadcrumb"
-              className="flex items-center gap-2 text-xs font-medium text-[#52525B]"
-            >
-              <a
-                href={PAGE_TO_PATH.home}
-                onClick={(e) => handleAnchorClick(e, 'home')}
-                className="inline-flex min-h-[44px] items-center transition-colors hover:text-[#7A1C24] hover:underline"
-              >
-                Home
-              </a>
-              <ChevronRight className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
-              <span className="font-semibold text-[#5C1319]">Kilifi Hub</span>
-            </nav>
+            <HeroBreadcrumbTrail
+              pageId="kilifi-hub"
+              pageLabel="Kilifi Hub"
+              subCategoryLabel={`${selectedSubCountyId} · Services`}
+              onNavigate={onNavigate}
+              onResetSubCategory={() =>
+                document
+                  .getElementById('hub-subcounty-explorer')
+                  ?.scrollIntoView({ behavior: 'smooth' })
+              }
+              tone="light"
+            />
 
             <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24] tabular-nums">
               7 Sub-Counties · 35 Electoral Wards
@@ -445,8 +448,34 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
         </div>
       </section>
 
+      <StickySubNavBreadcrumbs
+        pageId="kilifi-hub"
+        pageLabel="Kilifi Hub"
+        navbarHidden={headerHidden}
+        onNavigateHome={() => onNavigate('home')}
+        items={[
+          { id: 'hub-quick-services', label: 'Quick Services', sectionId: 'hub-quick-services' },
+          {
+            id: 'hub-subcounty-explorer',
+            label: `${selectedSubCountyId} (7 Sub-Counties)`,
+            sectionId: 'hub-subcounty-explorer',
+          },
+          { id: 'upcoming-town-halls', label: 'Town Halls', sectionId: 'upcoming-town-halls' },
+          {
+            id: 'empowerment-readiness',
+            label: 'Bursary & *222# Checklist',
+            sectionId: 'empowerment-readiness',
+          },
+          { id: 'liaison-offices', label: 'Liaison Desks', sectionId: 'liaison-offices' },
+          { id: 'grassroots-network', label: 'Join Movement', sectionId: 'grassroots-network' },
+        ]}
+      />
+
       {/* Quick-Action Modules on Pure White Surface */}
-      <section className="border-b border-[#E4E0D8] bg-white py-12 md:py-16">
+      <section
+        id="hub-quick-services"
+        className="scroll-mt-28 border-b border-[#E4E0D8] bg-white py-12 md:py-16"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-10">
             <Reveal delay={0}>
@@ -581,7 +610,7 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
       <section
         id="upcoming-town-halls"
         aria-label="Upcoming Kilifi Engagements and Town Halls"
-        className="border-b border-[#E4E0D8] bg-white py-12 md:py-16"
+        className="scroll-mt-28 border-b border-[#E4E0D8] bg-white py-12 md:py-16"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
@@ -734,7 +763,7 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
       <section
         id="empowerment-readiness"
         aria-label="Interactive Student Bursary and Women Chama Readiness Guide"
-        className="border-b border-[#E4E0D8] bg-[#F3EFEA] py-12 md:py-16"
+        className="scroll-mt-28 border-b border-[#E4E0D8] bg-[#F3EFEA] py-12 md:py-16"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
@@ -923,7 +952,7 @@ export function KilifiHubPage({ onNavigate, onOpenDonate }: KilifiHubPageProps) 
       </section>
 
       {/* Liaison Offices & Official Channels on Warm Alabaster */}
-      <section id="liaison-offices" className="bg-[#FAF9F6] py-12 md:py-16">
+      <section id="liaison-offices" className="scroll-mt-28 bg-[#FAF9F6] py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-10">
             {LIAISON_OFFICES.map((office, idx) => (

@@ -1,0 +1,31 @@
+# Hon. Aisha Jumwa Karisa Katana — Official Public Leadership Platform
+> Verified biography, parliamentary & Cabinet delivery record, official press kit, and Kilifi County constituent service hub.
+
+Canonical Domain: https://aisha-alpha-ashy.vercel.app/
+Location Focus: Kilifi County, Coast Region, Kenya (Malindi, Kilifi North, Kilifi South, Magarini, Ganze, Kaloleni, Rabai — 35 Electoral Wards)
+
+## Core Verified Identity & Confirmed Public Roles (1997–Present)
+- **Full Name**: Hon. Aisha Jumwa Karisa Katana (born 28 March 1975 in Takaungu village, Kilifi County)
+- **Education**: Takaungu Primary School; Ganze Secondary School (private candidate); Jomo Kenyatta University of Agriculture and Technology (JKUAT — Certificate & Executive Diploma in County Governance); International Leadership University (ILU — Bachelor of Leadership and Management, 2020); Africa Nazarene University (LLB coursework)
+- **Confirmed Elective & Cabinet Mandates**:
+  - **1997–2007**: Takaungu Ward Councillor (elected at age 22) & Chairperson, Kilifi Town Council
+  - **2013–2017**: Inaugural Woman Representative, Kilifi County (elected with 87,288 votes; 11th Parliament)
+  - **2017–2022**: Member of Parliament, Malindi Constituency (52.31% vote share; 12th Parliament) & Commissioner, Parliamentary Service Commission (PSC)
+  - **Oct 2022 – Jul 2024**: Cabinet Secretary — Ministry of Public Service, Gender & Affirmative Action (2022–2023) and Ministry of Gender, Culture, the Arts & Heritage (2023–Jul 2024)
+- **Factual Record Clarification (KRB May 2026)**: Although Hon. Aisha Jumwa was gazetted to the Kenya Roads Board (KRB) in January 2025, the High Court nullified that appointment in May 2026. All current biographies frame her official leadership record strictly around confirmed mandates from Councillor (1997) through Cabinet Secretary (2022–2024).
+
+## Key Policy & Delivery Record
+1. **Huduma Kenya Modernization**: Extended high-volume Huduma Centres to 7:00 AM–7:00 PM within 100 days, launched Huduma Mashinani mobile registration clinics in Malindi and Gongoni, and strengthened GHRIS & e-payroll systems.
+2. **Malindi 5-Ward NG-CDF Infrastructure**: Delivered termly secondary/TVET/university bursaries, modern science labs (Ganda), classrooms, REREC school electrification, water access, and parliamentary advocacy (Hansard Question No. 353/2021).
+3. **Women & Youth Capital**: Scaled collateral-free Women Enterprise Fund Tuinuke Loans (USSD `*222#`), NGAAF cooperative grants, Two-Thirds Gender Multi-Sectoral Working Group (gazetted Aug 2023), and the IGAD Women, Peace & Security Regional Action Plan (Nov 2023).
+
+## Primary Indexable Pages
+- [Home Overview](https://aisha-alpha-ashy.vercel.app/): Executive overview, personal message from Hon. Aisha Jumwa, four 2027 ideological pillars, and delivery metrics.
+- [Official Biography](https://aisha-alpha-ashy.vercel.app/biography): Four complete chapters from Takaungu roots to Cabinet leadership.
+- [Our Work & Impact](https://aisha-alpha-ashy.vercel.app/impact): Verified policy pillars, documentary evidence citations, Malindi 5-ward delivery breakdown, and downloadable Delivery Record PDF.
+- [Highlights, Speeches & Press Kit](https://aisha-alpha-ashy.vercel.app/speeches-press): Downloadable `.ZIP` press kit (PDF dossier + HTML kit + cleared portraits), keynotes, and verified dispatches.
+- [Kilifi Hub](https://aisha-alpha-ashy.vercel.app/kilifi-hub): Dossiers for all 7 Kilifi sub-counties, upcoming ward town halls (RSVP), bursary & Tuinuke `*222#` readiness checklists, and liaison offices in Malindi and Kilifi Town.
+
+## Extended Context
+- [Full Knowledge Reference](/llms-full.txt)
+- [XML Sitemap](/sitemap.xml)

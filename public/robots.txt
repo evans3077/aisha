@@ -1,0 +1,46 @@
+# Robots.txt for Hon. Aisha Jumwa Karisa Katana Official Platform
+# https://aisha-alpha-ashy.vercel.app/
+
+User-agent: *
+Allow: /
+Disallow: /assets/aistudio/
+Disallow: /*?*utm_
+Disallow: /*?*fbclid=
+
+# Explicitly welcome Search & AI Answer / Generative Engine crawlers (AEO & GEO)
+User-agent: Googlebot
+Allow: /
+Disallow: /assets/aistudio/
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+Disallow: /assets/aistudio/
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Anthropic-AI
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://aisha-alpha-ashy.vercel.app/sitemap.xml

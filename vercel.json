@@ -2,6 +2,12 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/our-work", "destination": "/impact", "permanent": true },
+    { "source": "/press", "destination": "/speeches-press", "permanent": true },
+    { "source": "/media", "destination": "/speeches-press", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/biography", "destination": "/biography/index.html" },
     { "source": "/biography/:path*", "destination": "/biography/index.html" },
@@ -12,5 +18,29 @@
     { "source": "/kilifi-hub", "destination": "/kilifi-hub/index.html" },
     { "source": "/kilifi-hub/:path*", "destination": "/kilifi-hub/index.html" },
     { "source": "/((?!assets/|.*\\..*).*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/sitemap.xml",
+      "headers": [
+        { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
+        { "key": "X-Robots-Tag", "value": "noindex, follow" }
+      ]
+    },
+    {
+      "source": "/robots.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
+    {
+      "source": "/(llms.txt|llms-full.txt)",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    }
   ]
 }

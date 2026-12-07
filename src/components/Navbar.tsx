@@ -12,6 +12,7 @@ import { SocialIcon } from './SocialIcon';
 interface NavbarProps {
   currentPage: PageId;
   forceVisible?: boolean;
+  onHeaderVisibilityChange?: (hidden: boolean) => void;
   onNavigate: (
     page: PageId,
     options?: {
@@ -26,6 +27,7 @@ interface NavbarProps {
 export function Navbar({
   currentPage,
   forceVisible = false,
+  onHeaderVisibilityChange,
   onNavigate,
   onOpenDonate,
 }: NavbarProps) {
@@ -202,6 +204,10 @@ export function Navbar({
     }`;
 
   const isHeaderHidden = navHidden && !forceVisible && !mobileOpen && !workMenuOpen;
+
+  useEffect(() => {
+    onHeaderVisibilityChange?.(isHeaderHidden);
+  }, [isHeaderHidden, onHeaderVisibilityChange]);
 
   return (
     <>

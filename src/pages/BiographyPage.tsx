@@ -1,5 +1,5 @@
 import { MouseEvent, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import {
   BIOGRAPHY_CHAPTERS,
   PAGE_HERO_MEDIA,
@@ -10,11 +10,13 @@ import { PAGE_TO_PATH } from '../config/platformConfig';
 import { EditorialImage } from '../components/EditorialImage';
 import { GrassrootsSignupBanner } from '../components/GrassrootsSignupBanner';
 import { NextStepCountdown } from '../components/NextStepCountdown';
+import { HeroBreadcrumbTrail, StickySubNavBreadcrumbs } from '../components/PageBreadcrumbs';
 import { ParallaxFrame, Reveal } from '../components/Reveal';
 
 interface BiographyPageProps {
   activeChapterId: string;
   onSelectChapter: (chapterId: string) => void;
+  headerHidden?: boolean;
   onNavigate: (
     page: PageId,
     options?: {
@@ -100,6 +102,7 @@ const CHAPTER_ERA_META: Record<string, { roman: string; span: string; shortTitle
 export function BiographyPage({
   activeChapterId,
   onSelectChapter,
+  headerHidden = false,
   onNavigate,
 }: BiographyPageProps) {
   const chapterSectionRef = useRef<HTMLElement | null>(null);
@@ -199,20 +202,18 @@ export function BiographyPage({
       {/* 1. Bespoke Deep Coastal Burgundy Monograph Hero */}
       <section className="bg-[#5C1319] pt-5 pb-10 text-[#FAF9F6] sm:pt-8 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <nav
-            aria-label="Breadcrumb"
-            className="mb-4 flex items-center gap-2 text-xs font-medium text-[#FAF9F6]/75"
-          >
-            <a
-              href={PAGE_TO_PATH.home}
-              onClick={(e) => handleAnchorClick(e, 'home')}
-              className="inline-flex min-h-[44px] items-center transition-colors hover:text-[#EAB34B] hover:underline"
-            >
-              Home
-            </a>
-            <ChevronRight className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
-            <span className="font-semibold text-[#EAB34B]">Biography</span>
-          </nav>
+          <div className="mb-4">
+            <HeroBreadcrumbTrail
+              pageId="biography"
+              pageLabel="Biography"
+              subCategoryLabel={activeChapter.tabLabel}
+              onNavigate={onNavigate}
+              onResetSubCategory={() =>
+                document.getElementById('bio-timeline')?.scrollIntoView({ behavior: 'smooth' })
+              }
+              tone="dark"
+            />
+          </div>
 
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-7">
@@ -270,10 +271,37 @@ export function BiographyPage({
         </div>
       </section>
 
+      <StickySubNavBreadcrumbs
+        pageId="biography"
+        pageLabel="Biography"
+        activeSubCategoryLabel={activeChapter.tabLabel}
+        navbarHidden={headerHidden}
+        onNavigateHome={() => onNavigate('home')}
+        items={[
+          {
+            id: 'bio-timeline',
+            label: 'Timeline',
+            sectionId: 'bio-timeline',
+          },
+          ...BIOGRAPHY_CHAPTERS.map((ch) => ({
+            id: ch.id,
+            label: ch.tabLabel,
+            isActive: ch.id === activeChapter.id,
+            onSelect: () => handleSelectChapter(ch.id, 'chapter'),
+          })),
+          {
+            id: 'biography-grassroots',
+            label: 'Join Movement',
+            sectionId: 'biography-grassroots',
+          },
+        ]}
+      />
+
       {/* 2. Warm Coastal Sand Connected Career Timeline & Chapter Switcher */}
       <section
+        id="bio-timeline"
         aria-label="Career chronological timeline and chapter navigation"
-        className="border-b border-[#E4E0D8] bg-[#F3EFEA] py-6 sm:py-8"
+        className="scroll-mt-28 border-b border-[#E4E0D8] bg-[#F3EFEA] py-6 sm:py-8"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
@@ -600,7 +628,11 @@ export function BiographyPage({
       </section>
 
       {/* Sticky Split-Scroll Editorial Canvas on Warm Alabaster (#FAF9F6) */}
-      <section ref={chapterSectionRef} className="scroll-mt-24 bg-[#FAF9F6] py-12 md:py-16">
+      <section
+        id="bio-narrative"
+        ref={chapterSectionRef}
+        className="scroll-mt-28 bg-[#FAF9F6] py-12 md:py-16"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-8 flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E0D8] pb-3 text-xs">
             <span className="font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">

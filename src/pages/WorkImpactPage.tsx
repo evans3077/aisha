@@ -1,5 +1,5 @@
 import { MouseEvent, useState } from 'react';
-import { ArrowRight, ChevronDown, ChevronRight, Download, FileCheck2 } from 'lucide-react';
+import { ArrowRight, ChevronDown, Download, FileCheck2 } from 'lucide-react';
 import {
   POLICY_DELIVERY_DETAILS,
   PageId,
@@ -12,6 +12,7 @@ import { PAGE_TO_PATH, trackConversionEvent } from '../config/platformConfig';
 import { EditorialImage } from '../components/EditorialImage';
 import { GrassrootsSignupBanner } from '../components/GrassrootsSignupBanner';
 import { NextStepCountdown } from '../components/NextStepCountdown';
+import { HeroBreadcrumbTrail, StickySubNavBreadcrumbs } from '../components/PageBreadcrumbs';
 import { ParallaxFrame, Reveal } from '../components/Reveal';
 import { SubCountyExplorer } from '../components/SubCountyExplorer';
 import { downloadDeliveryRecordPdf } from '../utils/pressKitGenerator';
@@ -19,6 +20,7 @@ import { downloadDeliveryRecordPdf } from '../utils/pressKitGenerator';
 interface WorkImpactPageProps {
   pillarFilter: WorkPillarFilter;
   onSelectFilter: (filter: WorkPillarFilter) => void;
+  headerHidden?: boolean;
   onNavigate: (
     page: PageId,
     options?: {
@@ -65,8 +67,12 @@ const GOLD_UNDERLINE_LINK =
 export function WorkImpactPage({
   pillarFilter,
   onSelectFilter,
+  headerHidden = false,
   onNavigate,
 }: WorkImpactPageProps) {
+  const activeFilterLabel =
+    FILTER_TABS.find((t) => t.id === pillarFilter)?.label ?? 'All Pillars';
+
   const visiblePillars =
     pillarFilter === 'all'
       ? POLICY_DELIVERY_DETAILS
@@ -94,20 +100,14 @@ export function WorkImpactPage({
       <section className="border-b border-[#E4E0D8] bg-[#FAF9F6] pt-5 pb-9 text-[#1A1A1A] sm:pt-8 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E0D8] pb-3">
-            <nav
-              aria-label="Breadcrumb"
-              className="flex items-center gap-2 text-xs font-medium text-[#3F3F46]"
-            >
-              <a
-                href={PAGE_TO_PATH.home}
-                onClick={(e) => handleAnchorClick(e, 'home')}
-                className="inline-flex min-h-[44px] items-center transition-colors hover:text-[#5C1319] hover:underline"
-              >
-                Home
-              </a>
-              <ChevronRight className="h-3.5 w-3.5 text-[#9A6B12]" aria-hidden="true" />
-              <span className="font-semibold text-[#5C1319]">Our Work</span>
-            </nav>
+            <HeroBreadcrumbTrail
+              pageId="work"
+              pageLabel="Our Work"
+              subCategoryLabel={activeFilterLabel}
+              onNavigate={onNavigate}
+              onResetSubCategory={() => onSelectFilter('all')}
+              tone="light"
+            />
 
             <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#5C1319] tabular-nums">
               Record Period · 1997 — 2026
@@ -242,6 +242,74 @@ export function WorkImpactPage({
         </div>
       </section>
 
+      <StickySubNavBreadcrumbs
+        pageId="work"
+        pageLabel="Our Work"
+        activeSubCategoryLabel={pillarFilter === 'all' ? undefined : activeFilterLabel}
+        navbarHidden={headerHidden}
+        onNavigateHome={() => onNavigate('home')}
+        items={[
+          {
+            id: 'all-pillars',
+            label: 'All Pillars',
+            isActive: pillarFilter === 'all' ? undefined : false,
+            onSelect: () => {
+              onSelectFilter('all');
+              window.setTimeout(() => {
+                document.getElementById('public-service')?.scrollIntoView({ behavior: 'smooth' });
+              }, 40);
+            },
+          },
+          {
+            id: 'public-service',
+            label: 'Huduma Reform',
+            sectionId: 'public-service',
+            isActive: pillarFilter === 'public-service' ? true : undefined,
+            onSelect: () => {
+              if (pillarFilter !== 'all' && pillarFilter !== 'public-service') {
+                onSelectFilter('public-service');
+              }
+              window.setTimeout(() => {
+                document.getElementById('public-service')?.scrollIntoView({ behavior: 'smooth' });
+              }, 40);
+            },
+          },
+          {
+            id: 'kilifi-ngcdf',
+            label: 'Malindi NG-CDF',
+            sectionId: 'kilifi-ngcdf',
+            isActive: pillarFilter === 'kilifi-ngcdf' ? true : undefined,
+            onSelect: () => {
+              if (pillarFilter !== 'all' && pillarFilter !== 'kilifi-ngcdf') {
+                onSelectFilter('kilifi-ngcdf');
+              }
+              window.setTimeout(() => {
+                document.getElementById('kilifi-ngcdf')?.scrollIntoView({ behavior: 'smooth' });
+              }, 40);
+            },
+          },
+          {
+            id: 'women-youth',
+            label: 'Women & Youth',
+            sectionId: 'women-youth',
+            isActive: pillarFilter === 'women-youth' ? true : undefined,
+            onSelect: () => {
+              if (pillarFilter !== 'all' && pillarFilter !== 'women-youth') {
+                onSelectFilter('women-youth');
+              }
+              window.setTimeout(() => {
+                document.getElementById('women-youth')?.scrollIntoView({ behavior: 'smooth' });
+              }, 40);
+            },
+          },
+          {
+            id: 'work-subcounty-explorer',
+            label: '7 Sub-Counties',
+            sectionId: 'work-subcounty-explorer',
+          },
+        ]}
+      />
+
       {/* Alternating #FFFFFF / #FAF9F6 Sticky Split-Scroll Pillar Sections */}
       <div>
         {visiblePillars.map((pillar, idx) => {
@@ -311,7 +379,7 @@ function PillarArticleSection({
   return (
     <section
       id={pillar.id}
-      className={`border-b border-[#E4E0D8] py-12 md:py-16 ${
+      className={`scroll-mt-28 border-b border-[#E4E0D8] py-12 md:py-16 ${
         idx % 2 === 0 ? 'bg-white' : 'bg-[#FAF9F6]'
       }`}
     >
