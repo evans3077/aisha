@@ -90,6 +90,7 @@ export function KilifiHubPage({
   const [visionNote, setVisionNote] = useState('');
   const [visionContact, setVisionContact] = useState('');
   const [visionError, setVisionError] = useState('');
+  const [visionFieldErrors, setVisionFieldErrors] = useState<Record<string, string>>({});
   const [visionSubmitting, setVisionSubmitting] = useState(false);
   const [visionRefCode, setVisionRefCode] = useState<string | null>(null);
 
@@ -101,6 +102,7 @@ export function KilifiHubPage({
   const [rsvpWard, setRsvpWard] = useState('');
   const [rsvpSeats, setRsvpSeats] = useState('1');
   const [rsvpError, setRsvpError] = useState('');
+  const [rsvpFieldErrors, setRsvpFieldErrors] = useState<Record<string, string>>({});
   const [rsvpSubmitting, setRsvpSubmitting] = useState(false);
   const [rsvpPassCode, setRsvpPassCode] = useState<string | null>(null);
   const [confirmedEventIds, setConfirmedEventIds] = useState<Record<string, string>>({});
@@ -149,8 +151,10 @@ export function KilifiHubPage({
 
   const handleVisionSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (visionSubmitting) return;
     setVisionSubmitting(true);
     setVisionError('');
+    setVisionFieldErrors({});
 
     const res = await submitWardPriority({
       ward: visionWard,
@@ -161,6 +165,7 @@ export function KilifiHubPage({
 
     setVisionSubmitting(false);
     if (!res.ok) {
+      setVisionFieldErrors(res.fieldErrors ?? {});
       setVisionError(res.error ?? 'Please enter a valid ward priority proposal.');
       return;
     }
@@ -175,6 +180,7 @@ export function KilifiHubPage({
     setVisionWard(matchedWard);
     setVisionFocus(subCounty.recommendedVisionPillar);
     setVisionError('');
+    setVisionFieldErrors({});
     setVisionRefCode(null);
     setVisionModalOpen(true);
   };
@@ -183,14 +189,16 @@ export function KilifiHubPage({
     setActiveRsvpEvent(event);
     setRsvpWard(event.ward);
     setRsvpError('');
+    setRsvpFieldErrors({});
     setRsvpPassCode(confirmedEventIds[event.id] ?? null);
   };
 
   const handleRsvpSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!activeRsvpEvent) return;
+    if (!activeRsvpEvent || rsvpSubmitting) return;
     setRsvpSubmitting(true);
     setRsvpError('');
+    setRsvpFieldErrors({});
 
     const res = await submitTownHallRsvp({
       eventId: activeRsvpEvent.id,
@@ -204,6 +212,7 @@ export function KilifiHubPage({
 
     setRsvpSubmitting(false);
     if (!res.ok) {
+      setRsvpFieldErrors(res.fieldErrors ?? {});
       setRsvpError(res.error ?? 'Please verify your name and phone number.');
       return;
     }
@@ -471,7 +480,7 @@ export function KilifiHubPage({
       {/* Quick-Action Modules on Pure White Surface */}
       <section
         id="hub-quick-services"
-        className="scroll-mt-28 border-b border-[#E4E0D8] bg-white py-12 md:py-16"
+        className="scroll-mt-28 border-b border-[#E4E0D8] bg-white py-10 md:py-14"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-10">
@@ -607,7 +616,7 @@ export function KilifiHubPage({
       <section
         id="upcoming-town-halls"
         aria-label="Upcoming Kilifi Engagements and Town Halls"
-        className="scroll-mt-28 border-b border-[#E4E0D8] bg-white py-12 md:py-16"
+        className="scroll-mt-28 border-b border-[#E4E0D8] bg-white py-10 md:py-14"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
@@ -760,7 +769,7 @@ export function KilifiHubPage({
       <section
         id="empowerment-readiness"
         aria-label="Interactive Student Bursary and Women Chama Readiness Guide"
-        className="scroll-mt-28 border-b border-[#E4E0D8] bg-[#F3EFEA] py-12 md:py-16"
+        className="scroll-mt-28 border-b border-[#E4E0D8] bg-[#F3EFEA] py-10 md:py-14"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
@@ -949,7 +958,7 @@ export function KilifiHubPage({
       </section>
 
       {/* Liaison Offices & Official Channels on Warm Alabaster */}
-      <section id="liaison-offices" className="scroll-mt-28 bg-[#FAF9F6] py-12 md:py-16">
+      <section id="liaison-offices" className="scroll-mt-28 bg-[#FAF9F6] py-10 md:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-10">
             {LIAISON_OFFICES.map((office, idx) => (
@@ -1142,11 +1151,27 @@ export function KilifiHubPage({
                     <input
                       id="rsvp-name"
                       type="text"
+                      aria-invalid={Boolean(rsvpFieldErrors.fullName)}
                       value={rsvpName}
-                      onChange={(e) => setRsvpName(e.target.value)}
+                      onChange={(e) => {
+                        setRsvpName(e.target.value);
+                        if (rsvpFieldErrors.fullName) {
+                          setRsvpFieldErrors((prev) => ({ ...prev, fullName: '' }));
+                        }
+                        if (rsvpError) setRsvpError('');
+                      }}
                       placeholder="e.g. Halima Karisa"
-                      className={MODAL_INPUT_CLASS}
+                      className={`${MODAL_INPUT_CLASS} ${
+                        rsvpFieldErrors.fullName
+                          ? 'border-[#7A1C24] focus:border-[#7A1C24] focus:ring-[#7A1C24]/20'
+                          : ''
+                      }`}
                     />
+                    {rsvpFieldErrors.fullName && (
+                      <p className="mt-1 text-xs font-medium text-[#7A1C24]">
+                        {rsvpFieldErrors.fullName}
+                      </p>
+                    )}
                   </div>
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1160,11 +1185,27 @@ export function KilifiHubPage({
                       <input
                         id="rsvp-phone"
                         type="tel"
+                        aria-invalid={Boolean(rsvpFieldErrors.phone)}
                         value={rsvpPhone}
-                        onChange={(e) => setRsvpPhone(e.target.value)}
+                        onChange={(e) => {
+                          setRsvpPhone(e.target.value);
+                          if (rsvpFieldErrors.phone) {
+                            setRsvpFieldErrors((prev) => ({ ...prev, phone: '' }));
+                          }
+                          if (rsvpError) setRsvpError('');
+                        }}
                         placeholder="07XX XXX XXX"
-                        className={MODAL_INPUT_CLASS}
+                        className={`${MODAL_INPUT_CLASS} ${
+                          rsvpFieldErrors.phone
+                            ? 'border-[#7A1C24] focus:border-[#7A1C24] focus:ring-[#7A1C24]/20'
+                            : ''
+                        }`}
                       />
+                      {rsvpFieldErrors.phone && (
+                        <p className="mt-1 text-xs font-medium text-[#7A1C24]">
+                          {rsvpFieldErrors.phone}
+                        </p>
+                      )}
                     </div>
 
                     <div>
@@ -1476,11 +1517,27 @@ export function KilifiHubPage({
                   <textarea
                     id="vision-note"
                     rows={3}
+                    aria-invalid={Boolean(visionFieldErrors.proposal)}
                     value={visionNote}
-                    onChange={(e) => setVisionNote(e.target.value)}
+                    onChange={(e) => {
+                      setVisionNote(e.target.value);
+                      if (visionFieldErrors.proposal) {
+                        setVisionFieldErrors((prev) => ({ ...prev, proposal: '' }));
+                      }
+                      if (visionError) setVisionError('');
+                    }}
                     placeholder="Describe a road, school facility, water point, or empowerment priority in your ward..."
-                    className="mt-1.5 w-full rounded-sm border border-[#CFC8BC] bg-white px-3.5 py-2.5 text-[16px] text-[#1A1A1A] placeholder:text-[#71717A] transition-colors focus:border-[#5C1319] focus:outline-none focus:ring-2 focus:ring-[#5C1319]/15"
+                    className={`mt-1.5 w-full rounded-sm border bg-white px-3.5 py-2.5 text-[16px] text-[#1A1A1A] placeholder:text-[#71717A] transition-colors focus:outline-none focus:ring-2 ${
+                      visionFieldErrors.proposal
+                        ? 'border-[#7A1C24] focus:border-[#7A1C24] focus:ring-[#7A1C24]/20'
+                        : 'border-[#CFC8BC] focus:border-[#5C1319] focus:ring-[#5C1319]/15'
+                    }`}
                   />
+                  {visionFieldErrors.proposal && (
+                    <p className="mt-1 text-xs font-medium text-[#7A1C24]">
+                      {visionFieldErrors.proposal}
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -1493,11 +1550,27 @@ export function KilifiHubPage({
                   <input
                     id="vision-contact"
                     type="text"
+                    aria-invalid={Boolean(visionFieldErrors.contact)}
                     value={visionContact}
-                    onChange={(e) => setVisionContact(e.target.value)}
+                    onChange={(e) => {
+                      setVisionContact(e.target.value);
+                      if (visionFieldErrors.contact) {
+                        setVisionFieldErrors((prev) => ({ ...prev, contact: '' }));
+                      }
+                      if (visionError) setVisionError('');
+                    }}
                     placeholder="07XX XXX XXX or email"
-                    className={MODAL_INPUT_CLASS}
+                    className={`${MODAL_INPUT_CLASS} ${
+                      visionFieldErrors.contact
+                        ? 'border-[#7A1C24] focus:border-[#7A1C24] focus:ring-[#7A1C24]/20'
+                        : ''
+                    }`}
                   />
+                  {visionFieldErrors.contact && (
+                    <p className="mt-1 text-xs font-medium text-[#7A1C24]">
+                      {visionFieldErrors.contact}
+                    </p>
+                  )}
                 </div>
 
                 {visionError && (

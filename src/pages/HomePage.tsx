@@ -1,16 +1,17 @@
 import { MouseEvent, useState } from 'react';
-import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronUp, Download, FileText, ImageOff } from 'lucide-react';
 import {
   ARCHIVED_ARTICLES,
   HERO_MOSAIC_PHOTOS,
   HUMANIZING_MILESTONES,
   LEADERSHIP_NUMBERS,
   PERSONAL_LETTER,
+  PRESS_KIT_ASSETS,
   PageId,
   WORK_PILLARS,
   WorkPillarFilter,
 } from '../data/biographyData';
-import { PAGE_TO_PATH } from '../config/platformConfig';
+import { PAGE_TO_PATH, trackConversionEvent } from '../config/platformConfig';
 import { EditorialImage } from '../components/EditorialImage';
 import { GrassrootsSignupBanner } from '../components/GrassrootsSignupBanner';
 import { ParallaxFrame, Reveal } from '../components/Reveal';
@@ -33,11 +34,81 @@ const PILLAR_TO_FILTER: Record<string, WorkPillarFilter> = {
   'pillar-women-youth': 'women-youth',
 };
 
+interface StatDestination {
+  href: string;
+  page: PageId;
+  options?: {
+    pillarFilter?: WorkPillarFilter;
+    chapterId?: string;
+    scrollToId?: string;
+  };
+}
+
+const STAT_DESTINATIONS: StatDestination[] = [
+  { href: PAGE_TO_PATH.biography, page: 'biography' },
+  {
+    href: `${PAGE_TO_PATH.biography}?chapter=chapter-kilifi-mandate`,
+    page: 'biography',
+    options: { chapterId: 'chapter-kilifi-mandate' },
+  },
+  {
+    href: `${PAGE_TO_PATH.work}#public-service`,
+    page: 'work',
+    options: { pillarFilter: 'public-service' },
+  },
+  {
+    href: `${PAGE_TO_PATH['kilifi-hub']}#hub-subcounty-explorer`,
+    page: 'kilifi-hub',
+    options: { scrollToId: 'hub-subcounty-explorer' },
+  },
+];
+
 const GOLD_UNDERLINE_LINK =
   "inline-block after:content-[''] after:block after:h-[2px] after:bg-[#D99B26] after:scale-x-0 group-hover:after:scale-x-100 hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-300";
 
+function ResilientHeroPhoto({
+  src,
+  alt,
+  width,
+  height,
+  priority = false,
+}: {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  priority?: boolean;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return (
+      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#460D12] p-4 text-center text-[#FAF9F6]/80">
+        <ImageOff className="h-5 w-5 text-[#D99B26]" aria-hidden="true" />
+        <p className="max-w-xs font-serif text-xs italic">{alt}</p>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      referrerPolicy="no-referrer"
+      loading={priority ? 'eager' : 'lazy'}
+      decoding="async"
+      fetchPriority={priority ? 'high' : 'low'}
+      onError={() => setFailed(true)}
+      className="h-full w-full object-cover object-[center_18%] md:transition-transform md:duration-700 md:ease-out md:group-hover:scale-105"
+    />
+  );
+}
+
 export function HomePage({ onNavigate }: HomePageProps) {
   const [letterExpanded, setLetterExpanded] = useState(false);
+  const [pressKitState, setPressKitState] = useState<'idle' | 'building' | 'done'>('idle');
   const topHighlights = ARCHIVED_ARTICLES.slice(0, 3);
 
   const handleAnchorClick = (
@@ -56,10 +127,41 @@ export function HomePage({ onNavigate }: HomePageProps) {
     onNavigate(page, options);
   };
 
+  const handleQuickPressKitZip = async () => {
+    if (pressKitState === 'building') return;
+    setPressKitState('building');
+    try {
+      const { downloadPressKitZip, downloadPressDossierPdf } = await import(
+        '../utils/pressKitGenerator'
+      );
+      try {
+        await downloadPressKitZip(PRESS_KIT_ASSETS);
+        setPressKitState('done');
+        trackConversionEvent('press_kit_downloaded', { source: 'home-press', format: 'zip' });
+        window.setTimeout(() => setPressKitState('idle'), 3500);
+      } catch {
+        downloadPressDossierPdf();
+        setPressKitState('idle');
+      }
+    } catch {
+      setPressKitState('idle');
+    }
+  };
+
+  const handleQuickPressDossierPdf = async () => {
+    try {
+      const { downloadPressDossierPdf } = await import('../utils/pressKitGenerator');
+      downloadPressDossierPdf();
+      trackConversionEvent('press_kit_downloaded', { source: 'home-press', format: 'pdf' });
+    } catch {
+      onNavigate('media', { scrollToId: 'media-press-kit' });
+    }
+  };
+
   return (
     <div>
       {/* 1. Deep Coastal Burgundy Hero: Dominant Join CTA + Balanced Landscape Framing */}
-      <section className="flex items-center overflow-hidden bg-[#5C1319] py-10 text-[#FAF9F6] md:min-h-[min(74dvh,720px)] md:py-16">
+      <section className="flex items-center overflow-hidden bg-[#5C1319] py-9 text-[#FAF9F6] md:min-h-[min(72dvh,700px)] md:py-14">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-12 md:gap-10 lg:gap-12">
             <div className="md:col-span-6">
@@ -70,17 +172,17 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 </p>
               </div>
 
-              <h1 className="mt-3.5 font-serif text-[clamp(1.9rem,4.5vw,3.4rem)] font-bold leading-[1.08] tracking-tight text-white text-balance sm:mt-4">
+              <h1 className="mt-3 font-serif text-[clamp(1.9rem,4.5vw,3.4rem)] font-bold leading-[1.08] tracking-tight text-white text-balance sm:mt-4">
                 Coastal Roots. Proven Delivery. A Stronger Kilifi.
               </h1>
 
-              <p className="mt-4 max-w-xl text-[16px] leading-[1.62] text-[#FAF9F6]/90 sm:text-[18px] sm:leading-[1.65]">
+              <p className="mt-3.5 max-w-xl text-[16px] leading-[1.6] text-[#FAF9F6]/90 sm:text-[18px] sm:leading-[1.65]">
                 From Takaungu Ward Councillor at 22 to Malindi MP and Cabinet Secretary, Hon. Aisha
-                Jumwa fights for mama mboga capital, girls’ education, and coastal roads that deliver
-                in every ward.
+                Jumwa champions mama mboga capital, girls’ education, and road and water delivery in
+                every ward.
               </p>
 
-              <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+              <div className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
                 <a
                   href="#home-grassroots"
                   onClick={(e) => {
@@ -104,7 +206,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 </a>
               </div>
 
-              <p className="mt-5 border-t border-white/15 pt-4 text-xs font-medium tracking-wide text-[#FAF9F6]/80">
+              <p className="mt-5 border-t border-white/15 pt-3.5 text-xs font-medium tracking-wide text-[#FAF9F6]/85">
                 Active grassroots network across all 7 Kilifi sub-counties &amp; 35 wards ·{' '}
                 <a
                   href="#personal-message"
@@ -123,57 +225,43 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
             {/* Right Column: Single Responsive Landscape Editorial Mosaic */}
             <div className="md:col-span-6">
-              <div className="space-y-2.5 md:space-y-3.5">
+              <div className="space-y-2.5 md:space-y-3">
                 <ParallaxFrame range={10}>
-                  <div className="group overflow-hidden rounded-sm border border-[#D99B26]/55 bg-[#460D12] shadow-xl md:shadow-2xl">
+                  <div className="group overflow-hidden rounded-sm border border-[#D99B26]/65 bg-[#460D12] shadow-xl md:shadow-2xl">
                     <div className="aspect-[16/10] w-full overflow-hidden">
-                      <img
+                      <ResilientHeroPhoto
                         src={HERO_MOSAIC_PHOTOS.primary.src}
                         alt={HERO_MOSAIC_PHOTOS.primary.alt}
                         width={500}
                         height={333}
-                        referrerPolicy="no-referrer"
-                        loading="eager"
-                        decoding="async"
-                        fetchPriority="high"
-                        className="h-full w-full object-cover object-[center_18%] md:transition-transform md:duration-700 md:ease-out md:group-hover:scale-105"
+                        priority
                       />
                     </div>
                   </div>
                 </ParallaxFrame>
 
-                <div className="grid grid-cols-2 gap-2.5 md:gap-3.5">
+                <div className="grid grid-cols-2 gap-2.5 md:gap-3">
                   <ParallaxFrame range={-10}>
-                    <div className="group overflow-hidden rounded-sm border border-[#D99B26]/40 bg-[#460D12] shadow-lg md:shadow-xl">
+                    <div className="group overflow-hidden rounded-sm border border-[#D99B26]/25 bg-[#460D12] shadow-lg">
                       <div className="aspect-[3/2] w-full overflow-hidden">
-                        <img
+                        <ResilientHeroPhoto
                           src={HERO_MOSAIC_PHOTOS.secondaryTop.src}
                           alt={HERO_MOSAIC_PHOTOS.secondaryTop.alt}
                           width={500}
                           height={333}
-                          referrerPolicy="no-referrer"
-                          loading="lazy"
-                          decoding="async"
-                          fetchPriority="low"
-                          className="h-full w-full object-cover object-[center_18%] md:transition-transform md:duration-700 md:ease-out md:group-hover:scale-105"
                         />
                       </div>
                     </div>
                   </ParallaxFrame>
 
                   <ParallaxFrame range={12}>
-                    <div className="group overflow-hidden rounded-sm border border-[#D99B26]/40 bg-[#460D12] shadow-lg md:shadow-xl">
+                    <div className="group overflow-hidden rounded-sm border border-[#D99B26]/25 bg-[#460D12] shadow-lg">
                       <div className="aspect-[3/2] w-full overflow-hidden">
-                        <img
+                        <ResilientHeroPhoto
                           src={HERO_MOSAIC_PHOTOS.secondaryBottom.src}
                           alt={HERO_MOSAIC_PHOTOS.secondaryBottom.alt}
                           width={768}
                           height={528}
-                          referrerPolicy="no-referrer"
-                          loading="lazy"
-                          decoding="async"
-                          fetchPriority="low"
-                          className="h-full w-full object-cover object-[center_18%] md:transition-transform md:duration-700 md:ease-out md:group-hover:scale-105"
                         />
                       </div>
                     </div>
@@ -185,7 +273,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      {/* 2. Instant-Render Credibility Stats Bar on Pure White (#FFFFFF) */}
+      {/* 2. Interactive Credibility Stats Bar on Pure White (#FFFFFF) */}
       <section aria-label="Leadership by the Numbers" className="border-b border-[#E4E0D8] bg-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <dl className="grid grid-cols-2 md:grid-cols-4">
@@ -199,18 +287,26 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   ? 'border-r border-[#E4E0D8]'
                   : '';
 
+              const dest = STAT_DESTINATIONS[idx] ?? STAT_DESTINATIONS[0];
+
               return (
-                <div
+                <a
                   key={item.figure}
-                  className={`px-3.5 py-5 sm:px-6 md:py-7 ${borderClasses}`}
+                  href={dest.href}
+                  onClick={(e) => handleAnchorClick(e, dest.page, dest.options)}
+                  className={`group block px-3.5 py-4 transition-colors hover:bg-[#FAF9F6] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#5C1319] sm:px-6 md:py-6 ${borderClasses}`}
                 >
-                  <dt className="font-serif text-[clamp(1.375rem,3vw,2.25rem)] font-bold leading-tight tracking-tight tabular-nums text-[#5C1319]">
-                    {item.figure}
+                  <dt className="flex items-center justify-between gap-2 font-serif text-[clamp(1.375rem,3vw,2.25rem)] font-bold leading-tight tracking-tight tabular-nums text-[#5C1319]">
+                    <span>{item.figure}</span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 shrink-0 text-[#D99B26] opacity-70 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:opacity-100"
+                      aria-hidden="true"
+                    />
                   </dt>
-                  <dd className="mt-1 text-xs font-medium leading-snug text-[#52525B] sm:text-sm">
+                  <dd className="mt-1 text-xs font-medium leading-snug text-[#3F3F46] group-hover:text-[#1A1A1A] sm:text-sm">
                     {item.label}
                   </dd>
-                </div>
+                </a>
               );
             })}
           </dl>
@@ -221,7 +317,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
       <section
         id="personal-message"
         aria-label="In Her Own Words — A Personal Message"
-        className="scroll-mt-28 border-b border-[#E4E0D8] bg-[#FAF9F6] py-12 md:py-16"
+        className="scroll-mt-28 border-b border-[#E4E0D8] bg-[#FAF9F6] py-10 md:py-14"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
@@ -277,7 +373,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                     </p>
                   ))
                 ) : (
-                  <p className="text-[16px] leading-[1.7] text-[#52525B] sm:text-[17px]">
+                  <p className="text-[16px] leading-[1.7] text-[#3F3F46] sm:text-[17px]">
                     {PERSONAL_LETTER.paragraphs[1]}
                   </p>
                 )}
@@ -316,13 +412,13 @@ export function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      {/* 4. My Vision & Core Ideologies for Kilifi (Equal-Weight Interactive Pillars) */}
+      {/* 4. Vision & Core Ideologies for Kilifi (Equal-Weight Interactive Pillars) */}
       <VisionIdeologiesSection onNavigate={onNavigate} />
 
       {/* 5. The Woman Behind the Leadership — 3 Visual Entry Cards into Biography */}
       <section
         aria-label="The Woman Behind the Leadership"
-        className="border-b border-[#E4E0D8] bg-white py-12 md:py-16"
+        className="border-b border-[#E4E0D8] bg-white py-10 md:py-14"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
@@ -344,16 +440,16 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 onClick={(e) => handleAnchorClick(e, 'biography')}
                 className="inline-flex min-h-[48px] items-center gap-2 self-start bg-[#5C1319] px-6 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#161618] md:self-auto whitespace-nowrap"
               >
-                <span>Read Her Full Story</span>
+                <span>Read Full Biography</span>
                 <ArrowRight className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
               </a>
             </div>
           </Reveal>
 
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-10">
+          <div className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3 lg:gap-10">
             {HUMANIZING_MILESTONES.map((milestone, idx) => (
               <Reveal key={milestone.title} delay={idx * 100}>
-                <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-6 md:border-b-0 md:pb-0">
+                <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-5 md:border-b-0 md:pb-0">
                   <div>
                     <a
                       href={PAGE_TO_PATH.biography}
@@ -400,7 +496,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                       </a>
                     </h3>
 
-                    <p className="mt-2 text-[16px] leading-[1.62] text-[#52525B]">
+                    <p className="mt-2 text-[16px] leading-[1.62] text-[#3F3F46]">
                       {milestone.detail}
                     </p>
                   </div>
@@ -430,7 +526,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
       </section>
 
       {/* 6. Our Work & Impact — Hard Metrics + Prominent Pillar Links */}
-      <section className="bg-[#FAF9F6] py-12 md:py-16">
+      <section className="bg-[#FAF9F6] py-10 md:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <div className="mb-6 flex flex-col gap-4 border-b border-[#E4E0D8] pb-5 md:mb-8 md:flex-row md:items-end md:justify-between md:pb-6">
@@ -457,7 +553,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             </div>
           </Reveal>
 
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-10">
+          <div className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3 lg:gap-10">
             {WORK_PILLARS.map((pillar, idx) => {
               const targetFilter = PILLAR_TO_FILTER[pillar.id] ?? 'all';
               const keyMetric = pillar.metrics[0];
@@ -484,7 +580,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
                       {keyMetric && (
                         <div className="mt-4 flex items-baseline justify-between gap-3 border-y border-[#E4E0D8] bg-[#FAF9F6] px-3.5 py-2.5">
-                          <span className="text-[11px] font-semibold uppercase tracking-[0.13em] text-[#52525B]">
+                          <span className="text-[11px] font-semibold uppercase tracking-[0.13em] text-[#3F3F46]">
                             {keyMetric.label}
                           </span>
                           <span className="font-serif text-lg font-bold tabular-nums text-[#5C1319]">
@@ -509,7 +605,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                         </a>
                       </h3>
 
-                      <p className="mt-2 text-[15px] leading-[1.62] text-[#52525B] sm:text-[16px]">
+                      <p className="mt-2 text-[15px] leading-[1.62] text-[#3F3F46] sm:text-[16px]">
                         {pillar.summary}
                       </p>
                     </div>
@@ -520,7 +616,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                         onClick={(e) =>
                           handleAnchorClick(e, 'work', { pillarFilter: targetFilter })
                         }
-                        className="inline-flex min-h-[48px] w-full items-center justify-between gap-2 border border-[#5C1319] bg-white px-4 text-xs font-semibold uppercase tracking-[0.13em] text-[#5C1319] transition-colors hover:bg-[#5C1319] hover:text-white"
+                        className="inline-flex min-h-[48px] w-full items-center justify-between gap-2 border border-[#5C1319] bg-[#FAF9F6] px-4 text-xs font-bold uppercase tracking-[0.13em] text-[#5C1319] transition-colors hover:bg-[#5C1319] hover:text-white"
                       >
                         <span>View Pillar Record</span>
                         <ArrowRight className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
@@ -534,8 +630,8 @@ export function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      {/* 7. Highlights & Press Strip on Warm Coastal Sand (#F3EFEA) */}
-      <section className="border-t border-[#E4E0D8] bg-[#F3EFEA] py-12 md:py-16">
+      {/* 7. Highlights & Press Strip + Direct Press Kit Download */}
+      <section className="border-t border-[#E4E0D8] bg-[#F3EFEA] py-10 md:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <div className="mb-6 flex flex-col gap-4 border-b border-[#E4E0D8] pb-5 md:mb-8 md:flex-row md:items-end md:justify-between md:pb-6">
@@ -543,7 +639,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 <div className="flex items-center gap-3">
                   <span aria-hidden="true" className="h-[2px] w-10 bg-[#D99B26]" />
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
-                    Latest Press
+                    Latest Press &amp; Media Desk
                   </p>
                 </div>
                 <h2 className="mt-2.5 font-serif text-[clamp(1.65rem,3.2vw,2.25rem)] font-bold leading-[1.15] tracking-tight text-[#1A1A1A] text-balance">
@@ -551,21 +647,48 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 </h2>
               </div>
 
-              <a
-                href={PAGE_TO_PATH.media}
-                onClick={(e) => handleAnchorClick(e, 'media')}
-                className="group inline-flex min-h-[48px] items-center gap-2 self-start text-xs font-semibold uppercase tracking-[0.14em] text-[#5C1319] md:self-auto"
-              >
-                <span className={GOLD_UNDERLINE_LINK}>Explore Highlights &amp; Press</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                <button
+                  type="button"
+                  onClick={handleQuickPressKitZip}
+                  disabled={pressKitState === 'building'}
+                  className="inline-flex min-h-[46px] items-center gap-2 bg-[#5C1319] px-4 text-xs font-bold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#161618] disabled:opacity-60 whitespace-nowrap"
+                >
+                  <Download className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
+                  <span>
+                    {pressKitState === 'building'
+                      ? 'Building ZIP...'
+                      : pressKitState === 'done'
+                      ? 'Press Kit (.ZIP) Ready'
+                      : 'Press Kit (.ZIP)'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleQuickPressDossierPdf}
+                  className="inline-flex min-h-[46px] items-center gap-2 border border-[#5C1319]/40 bg-white px-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] transition-colors hover:border-[#5C1319] hover:bg-[#FAF9F6] whitespace-nowrap"
+                >
+                  <FileText className="h-3.5 w-3.5 text-[#D99B26]" aria-hidden="true" />
+                  <span>Dossier (.PDF)</span>
+                </button>
+
+                <a
+                  href={PAGE_TO_PATH.media}
+                  onClick={(e) => handleAnchorClick(e, 'media')}
+                  className="group inline-flex min-h-[46px] items-center gap-1.5 px-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1319] whitespace-nowrap"
+                >
+                  <span className={GOLD_UNDERLINE_LINK}>All Press</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
             </div>
           </Reveal>
 
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-10">
+          <div className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3 lg:gap-10">
             {topHighlights.map((article, idx) => (
               <Reveal key={article.id} delay={idx * 100}>
-                <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-6 md:border-b-0 md:pb-0">
+                <article className="group flex h-full flex-col justify-between border-b border-[#E4E0D8] pb-5 md:border-b-0 md:pb-0">
                   <div>
                     <a
                       href={PAGE_TO_PATH.media}
@@ -596,7 +719,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                       </a>
                     </h3>
 
-                    <p className="mt-2 text-[16px] leading-[1.62] text-[#52525B]">
+                    <p className="mt-2 text-[16px] leading-[1.62] text-[#3F3F46]">
                       {article.summary}
                     </p>
                   </div>
@@ -623,15 +746,15 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
       <GrassrootsSignupBanner sectionId="home-grassroots" />
 
-      {/* Clean Static Monograph Continuation Band */}
+      {/* Clean Static Biography Continuation Band */}
       <section
-        aria-label="Continue Reading Official Biography"
+        aria-label="Continue Reading Biography"
         className="border-t border-[#D99B26]/40 bg-[#5C1319] text-white"
       >
         <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#EAB34B]">
-              Continue Exploring · Official Monograph
+              Continue Exploring · Leadership Monograph
             </p>
             <h2 className="mt-1 font-serif text-xl font-bold text-white sm:text-2xl">
               From Takaungu Councillor to National Cabinet Leadership
@@ -644,7 +767,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
               onClick={(e) => handleAnchorClick(e, 'biography')}
               className="inline-flex min-h-[48px] items-center justify-center gap-2 bg-[#D99B26] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#161618] transition-colors hover:bg-white whitespace-nowrap"
             >
-              <span>Read Official Biography</span>
+              <span>Read Full Biography</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
             <a

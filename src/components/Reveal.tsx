@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useRef, useState } from 'react';
+import { ReactNode, useEffect, useRef } from 'react';
 
 function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -8,51 +8,11 @@ function prefersReducedMotion(): boolean {
 }
 
 export function useReveal(
-  threshold = 0.01,
-  rootMargin = '250px 0px 400px 0px'
+  _threshold = 0.01,
+  _rootMargin = '250px 0px 400px 0px'
 ) {
   const ref = useRef<HTMLDivElement | null>(null);
-  // Start visible on mobile/reduced-motion to eliminate forced initial layout reflow and opacity-0 LCP/Speed Index penalty
-  const [visible, setVisible] = useState<boolean>(
-    () =>
-      prefersReducedMotion() ||
-      (typeof window !== 'undefined' && window.innerWidth < 768)
-  );
-
-  useEffect(() => {
-    if (visible || typeof window === 'undefined') {
-      return;
-    }
-
-    const el = ref.current;
-    if (!el) return;
-
-    if (typeof IntersectionObserver === 'undefined') {
-      setVisible(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight + 300) {
-            setVisible(true);
-            observer.disconnect();
-            break;
-          }
-        }
-      },
-      { threshold, rootMargin }
-    );
-
-    observer.observe(el);
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [threshold, rootMargin, visible]);
-
-  return { ref, visible };
+  return { ref, visible: true };
 }
 
 interface RevealProps {
@@ -61,29 +21,8 @@ interface RevealProps {
   className?: string;
 }
 
-export function Reveal({ children, delay = 0, className = '' }: RevealProps) {
-  const { ref, visible } = useReveal(0.01, '250px 0px 400px 0px');
-
-  return (
-    <div
-      ref={ref}
-      style={
-        visible
-          ? undefined
-          : {
-              transitionProperty: 'opacity, transform',
-              transitionDuration: '180ms',
-              transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
-              transitionDelay: `${Math.min(delay, 60)}ms`,
-            }
-      }
-      className={`${
-        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
+export function Reveal({ children, className = '' }: RevealProps) {
+  return <div className={className}>{children}</div>;
 }
 
 interface ParallaxFrameProps {

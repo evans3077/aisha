@@ -1,5 +1,5 @@
 import { MouseEvent, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ImageOff } from 'lucide-react';
 import {
   BIOGRAPHY_CHAPTERS,
   PAGE_HERO_MEDIA,
@@ -105,6 +105,7 @@ export function BiographyPage({
 }: BiographyPageProps) {
   const chapterSectionRef = useRef<HTMLElement | null>(null);
   const [chapterProgress, setChapterProgress] = useState(0);
+  const [heroImgFailed, setHeroImgFailed] = useState(false);
 
   const activeIndex = Math.max(
     0,
@@ -250,16 +251,25 @@ export function BiographyPage({
             <div className="lg:col-span-5">
               <figure className="overflow-hidden rounded-sm border border-[#D99B26]/55 bg-[#460D12] p-2 shadow-2xl">
                 <div className="aspect-[16/10] w-full overflow-hidden rounded-sm">
-                  <img
-                    src={heroPhoto.src}
-                    alt={heroPhoto.alt}
-                    referrerPolicy="no-referrer"
-                    loading="eager"
-                    decoding="async"
-                    className="h-full w-full object-cover object-[center_18%]"
-                  />
+                  {heroImgFailed ? (
+                    <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#460D12] p-4 text-center text-[#FAF9F6]/80">
+                      <ImageOff className="h-5 w-5 text-[#D99B26]" aria-hidden="true" />
+                      <p className="max-w-xs font-serif text-xs italic">{heroPhoto.alt}</p>
+                    </div>
+                  ) : (
+                    <img
+                      src={heroPhoto.src}
+                      alt={heroPhoto.alt}
+                      referrerPolicy="no-referrer"
+                      loading="eager"
+                      decoding="async"
+                      fetchPriority="high"
+                      onError={() => setHeroImgFailed(true)}
+                      className="h-full w-full object-cover object-[center_18%]"
+                    />
+                  )}
                 </div>
-                <figcaption className="px-1.5 pt-2.5 pb-1 text-xs leading-snug text-[#FAF9F6]/85">
+                <figcaption className="px-1.5 pt-2.5 pb-1 text-xs leading-snug text-[#FAF9F6]/90">
                   <span className="font-semibold text-[#EAB34B]">Archival Plate · </span>
                   {heroPhoto.caption}
                 </figcaption>
@@ -309,7 +319,7 @@ export function BiographyPage({
                 <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#7A1C24]">
                   Confirmed Public Service Mandates · Select Any Role to Read
                 </p>
-                <p className="mt-0.5 text-xs text-[#52525B]">
+                <p className="mt-0.5 text-xs text-[#3F3F46]">
                   Councillor (1997) → Woman Rep (2013) → Malindi MP (2017) → Cabinet Secretary (2022–24)
                 </p>
               </div>
@@ -628,21 +638,21 @@ export function BiographyPage({
       <section
         id="bio-narrative"
         ref={chapterSectionRef}
-        className="scroll-mt-28 bg-[#FAF9F6] py-12 md:py-16"
+        className="scroll-mt-28 bg-[#FAF9F6] py-10 md:py-14"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E0D8] pb-3 text-xs">
+          <div className="mb-7 flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E0D8] pb-3 text-xs">
             <span className="font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
               Now Reading · {activeChapter.tabLabel}
             </span>
-            <span className="font-mono text-[#52525B] tabular-nums">
+            <span className="font-mono text-[#3F3F46] tabular-nums">
               Chapter {activeIndex + 1} of {BIOGRAPHY_CHAPTERS.length} · All 4 Chapters Published
             </span>
           </div>
 
           <article
             key={activeChapter.id}
-            className="animate-page-enter grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12"
+            className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12"
           >
             {/* Left Column: Sticky Chapter Title, Reading Progress, Pull-Quote & Navigation */}
             <div className="space-y-6 lg:col-span-5 lg:sticky lg:top-28 self-start">
@@ -651,7 +661,7 @@ export function BiographyPage({
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A1C24]">
                     {activeChapter.kicker}
                   </p>
-                  <span className="font-mono text-xs font-medium tabular-nums text-[#52525B]">
+                  <span className="font-mono text-xs font-medium tabular-nums text-[#3F3F46]">
                     Chapter {activeIndex + 1}/{BIOGRAPHY_CHAPTERS.length}
                   </span>
                 </div>
@@ -662,7 +672,7 @@ export function BiographyPage({
 
                 {/* Chapter Reading Depth Progress Bar */}
                 <div className="mt-4">
-                  <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.12em] text-[#52525B]">
+                  <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.12em] text-[#3F3F46]">
                     <span>Chapter Progress</span>
                     <span className="tabular-nums text-[#5C1319]">{chapterProgress}%</span>
                   </div>
@@ -681,7 +691,7 @@ export function BiographyPage({
                     “{pullQuote.text}”
                   </p>
                   {pullQuote.attribution && (
-                    <footer className="mt-4 font-sans text-xs font-semibold uppercase tracking-[0.14em] text-[#52525B]">
+                    <footer className="mt-4 font-sans text-xs font-semibold uppercase tracking-[0.14em] text-[#3F3F46]">
                       {pullQuote.attribution}
                     </footer>
                   )}

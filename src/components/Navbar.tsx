@@ -7,6 +7,7 @@ import {
 } from '../data/biographyData';
 import { PAGE_TO_PATH } from '../config/platformConfig';
 import { SOCIAL_LINKS } from '../config/socialLinks';
+import { prefetchRoute } from '../App';
 import { SocialIcon } from './SocialIcon';
 
 interface NavbarProps {
@@ -261,6 +262,8 @@ export function Navbar({
             <a
               href={buildHref('biography')}
               aria-current={currentPage === 'biography' ? 'page' : undefined}
+              onMouseEnter={() => prefetchRoute('biography')}
+              onFocus={() => prefetchRoute('biography')}
               onClick={(e) => handleLinkClick(e, 'biography')}
               className={navLinkClass(currentPage === 'biography')}
             >
@@ -273,13 +276,17 @@ export function Navbar({
             {/* Our Work with Desktop Hover Mega-Menu */}
             <div
               className="relative"
-              onMouseEnter={() => setWorkMenuOpen(true)}
+              onMouseEnter={() => {
+                setWorkMenuOpen(true);
+                prefetchRoute('work');
+              }}
               onMouseLeave={() => setWorkMenuOpen(false)}
             >
               <a
                 href={buildHref('work')}
                 aria-expanded={workMenuOpen}
                 aria-current={currentPage === 'work' ? 'page' : undefined}
+                onFocus={() => prefetchRoute('work')}
                 onClick={(e) => handleLinkClick(e, 'work', { pillarFilter: 'all' })}
                 className={`gap-1 ${navLinkClass(currentPage === 'work')}`}
               >
@@ -355,6 +362,8 @@ export function Navbar({
             <a
               href={buildHref('media')}
               aria-current={currentPage === 'media' ? 'page' : undefined}
+              onMouseEnter={() => prefetchRoute('media')}
+              onFocus={() => prefetchRoute('media')}
               onClick={(e) => handleLinkClick(e, 'media')}
               className={navLinkClass(currentPage === 'media')}
             >
@@ -367,6 +376,8 @@ export function Navbar({
             <a
               href={buildHref('kilifi-hub')}
               aria-current={currentPage === 'kilifi-hub' ? 'page' : undefined}
+              onMouseEnter={() => prefetchRoute('kilifi-hub')}
+              onFocus={() => prefetchRoute('kilifi-hub')}
               onClick={(e) => handleLinkClick(e, 'kilifi-hub')}
               className={navLinkClass(currentPage === 'kilifi-hub')}
             >

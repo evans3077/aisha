@@ -5,15 +5,19 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  Copy,
+  Mail,
   MessageCircle,
 } from 'lucide-react';
 import { KILIFI_SUB_COUNTIES } from '../data/biographyData';
-import { buildWhatsAppCoordinatorUrl } from '../config/platformConfig';
+import { PLATFORM_INTEGRATIONS, buildWhatsAppCoordinatorUrl } from '../config/platformConfig';
 import {
   MOVEMENT_INTEREST_OPTIONS,
   MovementInterest,
+  formatSubmissionReceiptText,
   submitJoinMovement,
 } from '../services/submissions';
+import { copyTextToClipboard } from '../utils/clipboard';
 import { Reveal } from './Reveal';
 
 interface GrassrootsSignupBannerProps {
@@ -24,8 +28,8 @@ interface GrassrootsSignupBannerProps {
   surface?: 'alabaster' | 'sand';
 }
 
-const INPUT_FIELD_CLASS =
-  'mt-1.5 min-h-[48px] w-full rounded-sm border border-[#CFC8BC] bg-[#FAF9F6] px-3.5 py-2.5 text-[16px] text-[#1A1A1A] placeholder:text-[#71717A] transition-colors duration-150 focus:border-[#5C1319] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5C1319]/15';
+const INPUT_BASE_CLASS =
+  'mt-1.5 min-h-[48px] w-full rounded-sm border bg-[#FAF9F6] px-3.5 py-2.5 text-[16px] text-[#1A1A1A] placeholder:text-[#71717A] transition-colors duration-150 focus:bg-white focus:outline-none focus:ring-2';
 
 const SIGNUP_BENEFITS = [
   'Receive SMS or email alerts ahead of ward town halls and Huduma Mashinani clinics.',
@@ -45,13 +49,19 @@ export function GrassrootsSignupBanner({
   const [ward, setWard] = useState(KILIFI_SUB_COUNTIES[0]);
   const [interest, setInterest] = useState<MovementInterest>('Volunteer');
   const [signupError, setSignupError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [referenceCode, setReferenceCode] = useState<string | null>(null);
+  const [receiptCopied, setReceiptCopied] = useState(false);
 
   const handleJoinSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
+
     setSubmitting(true);
     setSignupError('');
+    setFieldErrors({});
+    setReceiptCopied(false);
 
     const res = await submitJoinMovement({
       fullName,
@@ -62,11 +72,28 @@ export function GrassrootsSignupBanner({
 
     setSubmitting(false);
     if (!res.ok) {
+      setFieldErrors(res.fieldErrors ?? {});
       setSignupError(res.error ?? 'Please review your details and try again.');
       return;
     }
 
     setReferenceCode(res.referenceCode);
+  };
+
+  const handleCopyReceipt = async () => {
+    if (!referenceCode) return;
+    const receipt = formatSubmissionReceiptText({
+      title: 'Kilifi 2027 Grassroots Registration',
+      referenceCode,
+      fullName,
+      ward,
+      category: interest,
+    });
+    const ok = await copyTextToClipboard(receipt);
+    if (ok) {
+      setReceiptCopied(true);
+      window.setTimeout(() => setReceiptCopied(false), 3000);
+    }
   };
 
   const coordinatorWhatsAppUrl = buildWhatsAppCoordinatorUrl(
@@ -75,13 +102,22 @@ export function GrassrootsSignupBanner({
       : `Habari Kilifi 2027 Desk, I want to connect with the ${ward} grassroots coordination team.`
   );
 
+  const emailSubject = encodeURIComponent(
+    `Kilifi 2027 Grassroots Registration · ${ward} (Ref ${referenceCode ?? 'Draft'})`
+  );
+  const emailBody = encodeURIComponent(
+    `Name: ${fullName.trim()}\nContact: ${contact.trim()}\nSub-County/Ward: ${ward}\nParticipation Track: ${interest}\nReference: ${referenceCode ?? 'Pending'}`
+  );
+
   const sectionBgClass = surface === 'sand' ? 'bg-[#F3EFEA]' : 'bg-[#FAF9F6]';
+  const nameInvalid = Boolean(fieldErrors.fullName);
+  const contactInvalid = Boolean(fieldErrors.contact);
 
   return (
     <section
       id={sectionId}
       aria-label={heading}
-      className={`scroll-mt-28 border-t border-[#E4E0D8] ${sectionBgClass} py-14 text-[#1A1A1A] md:py-20`}
+      className={`scroll-mt-28 border-t border-[#E4E0D8] ${sectionBgClass} py-10 text-[#1A1A1A] md:py-16`}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal>
@@ -117,7 +153,7 @@ export function GrassrootsSignupBanner({
                 ))}
               </ul>
 
-              <div className="mt-6">
+              <div className="mt-6 flex flex-wrap items-center gap-3">
                 <a
                   href={coordinatorWhatsAppUrl}
                   target="_blank"
@@ -134,30 +170,30 @@ export function GrassrootsSignupBanner({
             <div className="lg:col-span-7">
               <div className="border border-[#E4E0D8] border-t-[3px] border-t-[#5C1319] bg-white p-5 shadow-[0_14px_38px_-20px_rgba(26,26,26,0.16)] sm:p-8">
                 {referenceCode ? (
-                  <div className="py-2">
+                  <div className="py-2" aria-live="polite">
                     <div className="flex items-start gap-4">
                       <CheckCircle2
                         className="mt-0.5 h-7 w-7 shrink-0 text-[#5C1319]"
                         aria-hidden="true"
                       />
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
                           Confirmed · Member Ref {referenceCode}
                         </p>
                         <h3 className="mt-1.5 font-serif text-2xl font-bold text-[#1A1A1A] sm:text-3xl">
-                          Asante, {fullName}. Karibu Mashinani.
+                          Asante, {fullName.trim()}. Karibu Mashinani.
                         </h3>
                         <p className="mt-2.5 text-[16px] leading-[1.65] text-[#3F3F46] sm:text-[17px]">
                           Your registration under{' '}
                           <span className="font-semibold text-[#5C1319]">{interest}</span> for{' '}
-                          <span className="font-semibold text-[#1A1A1A]">{ward}</span> is saved.
+                          <span className="font-semibold text-[#1A1A1A]">{ward}</span> is recorded.
                         </p>
-                        <p className="mt-2 text-sm leading-relaxed text-[#52525B]">
-                          <strong>What happens next:</strong> Your sub-county coordinator will
-                          follow up via SMS or WhatsApp within{' '}
+                        <p className="mt-2 text-sm leading-relaxed text-[#3F3F46]">
+                          <strong>What happens next:</strong> Your sub-county coordinator follows
+                          up via SMS or WhatsApp within{' '}
                           <span className="font-semibold text-[#1A1A1A]">24–48 hours</span> with
-                          local baraza dates. Data is used strictly for Kilifi 2027 coordination and
-                          is never shared with third parties.
+                          local baraza schedules. Data is used strictly for Kilifi 2027 coordination
+                          and is never shared with third parties.
                         </p>
 
                         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
@@ -165,11 +201,39 @@ export function GrassrootsSignupBanner({
                             href={coordinatorWhatsAppUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex min-h-[48px] items-center justify-center gap-2 bg-[#5C1319] px-6 text-xs font-bold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#161618]"
+                            className="inline-flex min-h-[48px] items-center justify-center gap-2 bg-[#5C1319] px-5 text-xs font-bold uppercase tracking-[0.13em] text-white transition-colors hover:bg-[#161618]"
                           >
                             <MessageCircle className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
-                            <span>Share / Connect on WhatsApp</span>
+                            <span>Connect on WhatsApp</span>
                           </a>
+
+                          <button
+                            type="button"
+                            onClick={handleCopyReceipt}
+                            className="inline-flex min-h-[48px] items-center justify-center gap-2 border border-[#5C1319]/40 bg-[#FAF9F6] px-5 text-xs font-semibold uppercase tracking-[0.13em] text-[#5C1319] transition-colors hover:border-[#5C1319] hover:bg-white"
+                          >
+                            {receiptCopied ? (
+                              <>
+                                <Check className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
+                                <span>Receipt Copied</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-4 w-4" aria-hidden="true" />
+                                <span>Copy Receipt</span>
+                              </>
+                            )}
+                          </button>
+
+                          {PLATFORM_INTEGRATIONS.pressEmail && (
+                            <a
+                              href={`mailto:${PLATFORM_INTEGRATIONS.pressEmail}?subject=${emailSubject}&body=${emailBody}`}
+                              className="inline-flex min-h-[48px] items-center justify-center gap-2 border border-[#E4E0D8] bg-white px-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#1A1A1A] transition-colors hover:border-[#5C1319] hover:text-[#5C1319]"
+                            >
+                              <Mail className="h-4 w-4 text-[#7A1C24]" aria-hidden="true" />
+                              <span>Email Desk</span>
+                            </a>
+                          )}
 
                           <button
                             type="button"
@@ -177,8 +241,11 @@ export function GrassrootsSignupBanner({
                               setReferenceCode(null);
                               setFullName('');
                               setContact('');
+                              setFieldErrors({});
+                              setSignupError('');
+                              setReceiptCopied(false);
                             }}
-                            className="inline-flex min-h-[48px] items-center justify-center border border-[#5C1319]/35 bg-[#FAF9F6] px-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#5C1319] transition-colors hover:border-[#5C1319] hover:bg-white"
+                            className="inline-flex min-h-[48px] items-center justify-center px-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#52525B] underline underline-offset-4 hover:text-[#1A1A1A]"
                           >
                             Add Another Supporter
                           </button>
@@ -187,7 +254,7 @@ export function GrassrootsSignupBanner({
                     </div>
                   </div>
                 ) : (
-                  <form onSubmit={handleJoinSubmit} noValidate className="space-y-6">
+                  <form onSubmit={handleJoinSubmit} noValidate className="space-y-5">
                     <div className="flex flex-col gap-1 border-b border-[#E4E0D8] pb-4 sm:flex-row sm:items-end sm:justify-between">
                       <div>
                         <h3 className="font-serif text-xl font-bold text-[#1A1A1A] sm:text-2xl">
@@ -206,7 +273,7 @@ export function GrassrootsSignupBanner({
                       1. Your Contact Details &amp; Ward
                     </p>
 
-                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
                       <div>
                         <label
                           htmlFor={`${sectionId}-full-name`}
@@ -219,14 +286,33 @@ export function GrassrootsSignupBanner({
                           type="text"
                           autoComplete="name"
                           required
+                          aria-invalid={nameInvalid}
+                          aria-describedby={
+                            nameInvalid ? `${sectionId}-full-name-error` : undefined
+                          }
                           value={fullName}
                           onChange={(e) => {
                             setFullName(e.target.value);
+                            if (fieldErrors.fullName) {
+                              setFieldErrors((prev) => ({ ...prev, fullName: '' }));
+                            }
                             if (signupError) setSignupError('');
                           }}
                           placeholder="e.g. Kadzo Charo"
-                          className={INPUT_FIELD_CLASS}
+                          className={`${INPUT_BASE_CLASS} ${
+                            nameInvalid
+                              ? 'border-[#7A1C24] focus:border-[#7A1C24] focus:ring-[#7A1C24]/20'
+                              : 'border-[#CFC8BC] focus:border-[#5C1319] focus:ring-[#5C1319]/15'
+                          }`}
                         />
+                        {fieldErrors.fullName && (
+                          <p
+                            id={`${sectionId}-full-name-error`}
+                            className="mt-1.5 text-xs font-medium text-[#7A1C24]"
+                          >
+                            {fieldErrors.fullName}
+                          </p>
+                        )}
                       </div>
 
                       <div>
@@ -241,14 +327,33 @@ export function GrassrootsSignupBanner({
                           type="text"
                           autoComplete="tel"
                           required
+                          aria-invalid={contactInvalid}
+                          aria-describedby={
+                            contactInvalid ? `${sectionId}-contact-error` : undefined
+                          }
                           value={contact}
                           onChange={(e) => {
                             setContact(e.target.value);
+                            if (fieldErrors.contact) {
+                              setFieldErrors((prev) => ({ ...prev, contact: '' }));
+                            }
                             if (signupError) setSignupError('');
                           }}
                           placeholder="07XX XXX XXX or email"
-                          className={INPUT_FIELD_CLASS}
+                          className={`${INPUT_BASE_CLASS} ${
+                            contactInvalid
+                              ? 'border-[#7A1C24] focus:border-[#7A1C24] focus:ring-[#7A1C24]/20'
+                              : 'border-[#CFC8BC] focus:border-[#5C1319] focus:ring-[#5C1319]/15'
+                          }`}
                         />
+                        {fieldErrors.contact && (
+                          <p
+                            id={`${sectionId}-contact-error`}
+                            className="mt-1.5 text-xs font-medium text-[#7A1C24]"
+                          >
+                            {fieldErrors.contact}
+                          </p>
+                        )}
                       </div>
                     </div>
 
@@ -351,7 +456,7 @@ export function GrassrootsSignupBanner({
                         disabled={submitting}
                         className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 bg-[#5C1319] px-7 text-xs font-bold uppercase tracking-[0.14em] text-white transition-colors duration-200 hover:bg-[#161618] sm:w-auto whitespace-nowrap shrink-0 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319]"
                       >
-                        <span>{submitting ? 'Joining...' : 'Join 2027 Movement'}</span>
+                        <span>{submitting ? 'Submitting...' : 'Join 2027 Movement'}</span>
                         <ArrowRight className="h-4 w-4 text-[#D99B26]" aria-hidden="true" />
                       </button>
                     </div>

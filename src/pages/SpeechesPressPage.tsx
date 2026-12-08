@@ -341,7 +341,7 @@ export function SpeechesPressPage({
       <section
         id="media-press-kit"
         aria-label="Official Media and Press Kit"
-        className="scroll-mt-28 border-b border-[#E4E0D8] bg-[#FAF9F6] py-12 md:py-16"
+        className="scroll-mt-28 border-b border-[#E4E0D8] bg-[#FAF9F6] py-10 md:py-14"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-6 flex flex-col gap-4 border-b border-[#E4E0D8] pb-5 md:mb-8 md:pb-6 lg:flex-row lg:items-end lg:justify-between">

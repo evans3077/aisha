@@ -18,6 +18,7 @@ const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
 
 interface PrerenderRouteConfig {
   routePath: string;
+  chunkPrefix: string;
   label: string;
   canonical: string;
   title: string;
@@ -134,6 +135,7 @@ const SHARED_WEBSITE_NODE = {
 const ROUTE_CONFIGS: PrerenderRouteConfig[] = [
   {
     routePath: 'biography',
+    chunkPrefix: 'BiographyPage-',
     label: 'Biography',
     canonical: `${SITE_ORIGIN}/biography`,
     title: 'Biography — Hon. Aisha Jumwa Karisa Katana | Takaungu to National Cabinet',
@@ -210,6 +212,7 @@ const ROUTE_CONFIGS: PrerenderRouteConfig[] = [
   },
   {
     routePath: 'impact',
+    chunkPrefix: 'WorkImpactPage-',
     label: 'Our Work & Impact',
     canonical: `${SITE_ORIGIN}/impact`,
     title: 'Our Work & Impact — Hon. Aisha Jumwa | Huduma Reform, NG-CDF & Women’s Capital',
@@ -280,6 +283,7 @@ const ROUTE_CONFIGS: PrerenderRouteConfig[] = [
   },
   {
     routePath: 'speeches-press',
+    chunkPrefix: 'SpeechesPressPage-',
     label: 'Highlights & Press',
     canonical: `${SITE_ORIGIN}/speeches-press`,
     title: 'Highlights, Speeches & Official Press Kit — Hon. Aisha Jumwa',
@@ -363,6 +367,7 @@ const ROUTE_CONFIGS: PrerenderRouteConfig[] = [
   },
   {
     routePath: 'kilifi-hub',
+    chunkPrefix: 'KilifiHubPage-',
     label: 'Kilifi Hub',
     canonical: `${SITE_ORIGIN}/kilifi-hub`,
     title: 'Kilifi Hub — Sub-County Delivery, Bursary Guide & Town Halls | Hon. Aisha Jumwa',
@@ -564,14 +569,24 @@ function seoAndPrerenderPlugin(): Plugin {
         'utf-8'
       );
 
-      // Generate dedicated static HTML entrypoints with per-route SEO meta, @graph JSON-LD, and <noscript>
+      const assetsDir = resolve(distDir, 'assets');
+      const assetFiles = existsSync(assetsDir) ? readdirSync(assetsDir) : [];
+
+      // Generate dedicated static HTML entrypoints with per-route SEO meta, @graph JSON-LD, modulepreload, and <noscript>
       for (const route of ROUTE_CONFIGS) {
         const safeTitle = escapeHtmlAttr(route.title);
         const safeDesc = escapeHtmlAttr(route.description);
         const safeUrl = escapeHtmlAttr(route.canonical);
         const routeJsonLd = JSON.stringify(route.jsonLdGraph(), null, 2);
+        const routeChunk = assetFiles.find(
+          (f) => f.startsWith(route.chunkPrefix) && f.endsWith('.js')
+        );
+        const preloadTag = routeChunk
+          ? `    <link rel="modulepreload" crossorigin href="/assets/${routeChunk}" />\n`
+          : '';
 
         const routeHtml = originalBaseHtml
+          .replace('</head>', `${preloadTag}  </head>`)
           .replace(/<title>[\s\S]*?<\/title>/, `<title>${safeTitle}</title>`)
           .replace(
             /<link rel="canonical" href="[^"]*" \/>/,

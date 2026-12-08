@@ -32,6 +32,7 @@ export function DonateReadinessModal({ open, onClose }: DonateReadinessModalProp
   const [ward, setWard] = useState(KILIFI_SUB_COUNTIES[0]);
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [referenceCode, setReferenceCode] = useState<string | null>(null);
   const [copiedField, setCopiedField] = useState<'paybill' | 'account' | null>(null);
@@ -48,8 +49,10 @@ export function DonateReadinessModal({ open, onClose }: DonateReadinessModalProp
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setSubmitting(true);
     setError('');
+    setFieldErrors({});
 
     const result = await submitSupporterPledge({
       fullName,
@@ -60,6 +63,7 @@ export function DonateReadinessModal({ open, onClose }: DonateReadinessModalProp
 
     setSubmitting(false);
     if (!result.ok) {
+      setFieldErrors(result.fieldErrors ?? {});
       setError(result.error ?? 'Please check your details and try again.');
       return;
     }
@@ -227,11 +231,25 @@ export function DonateReadinessModal({ open, onClose }: DonateReadinessModalProp
                 <input
                   id="supporter-name"
                   type="text"
+                  aria-invalid={Boolean(fieldErrors.fullName)}
                   value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
+                  onChange={(e) => {
+                    setFullName(e.target.value);
+                    if (fieldErrors.fullName) {
+                      setFieldErrors((prev) => ({ ...prev, fullName: '' }));
+                    }
+                    if (error) setError('');
+                  }}
                   placeholder="e.g. Samuel Katana"
-                  className={BOXED_INPUT_CLASS}
+                  className={`${BOXED_INPUT_CLASS} ${
+                    fieldErrors.fullName
+                      ? 'border-[#7A1C24] focus:border-[#7A1C24] focus:ring-[#7A1C24]/20'
+                      : ''
+                  }`}
                 />
+                {fieldErrors.fullName && (
+                  <p className="mt-1 text-xs font-medium text-[#7A1C24]">{fieldErrors.fullName}</p>
+                )}
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -245,11 +263,25 @@ export function DonateReadinessModal({ open, onClose }: DonateReadinessModalProp
                   <input
                     id="supporter-contact"
                     type="text"
+                    aria-invalid={Boolean(fieldErrors.contact)}
                     value={contact}
-                    onChange={(e) => setContact(e.target.value)}
+                    onChange={(e) => {
+                      setContact(e.target.value);
+                      if (fieldErrors.contact) {
+                        setFieldErrors((prev) => ({ ...prev, contact: '' }));
+                      }
+                      if (error) setError('');
+                    }}
                     placeholder="07XX XXX XXX or email"
-                    className={BOXED_INPUT_CLASS}
+                    className={`${BOXED_INPUT_CLASS} ${
+                      fieldErrors.contact
+                        ? 'border-[#7A1C24] focus:border-[#7A1C24] focus:ring-[#7A1C24]/20'
+                        : ''
+                    }`}
                   />
+                  {fieldErrors.contact && (
+                    <p className="mt-1 text-xs font-medium text-[#7A1C24]">{fieldErrors.contact}</p>
+                  )}
                 </div>
 
                 <div>

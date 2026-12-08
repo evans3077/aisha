@@ -382,7 +382,7 @@ function PillarArticleSection({
     <section
       ref={sectionRef}
       id={pillar.id}
-      className={`scroll-mt-28 border-b border-[#E4E0D8] py-12 md:py-16 ${
+      className={`scroll-mt-28 border-b border-[#E4E0D8] py-10 md:py-14 ${
         idx % 2 === 0 ? 'bg-white' : 'bg-[#FAF9F6]'
       }`}
     >
@@ -390,7 +390,7 @@ function PillarArticleSection({
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Sticky Left Column */}
           <div className="lg:col-span-5 lg:sticky lg:top-28 self-start">
-            <div className="flex items-center justify-between gap-3 text-xs text-[#52525B]">
+            <div className="flex items-center justify-between gap-3 text-xs text-[#3F3F46]">
               <div className="flex flex-wrap items-center gap-3">
                 <span aria-hidden="true" className="h-[2px] w-8 bg-[#D99B26]" />
                 <span className="font-semibold uppercase tracking-[0.14em] text-[#7A1C24]">
@@ -399,7 +399,7 @@ function PillarArticleSection({
                 <span aria-hidden="true">·</span>
                 <span className="tabular-nums">{pillar.timeframe}</span>
               </div>
-              <span className="font-mono text-xs font-medium tabular-nums text-[#52525B] shrink-0">
+              <span className="font-mono text-xs font-medium tabular-nums text-[#3F3F46] shrink-0">
                 Pillar {idx + 1}/{totalCount}
               </span>
             </div>
@@ -408,7 +408,7 @@ function PillarArticleSection({
               {pillar.title}
             </h2>
 
-            <p className="mt-4 text-[16px] leading-[1.68] text-[#52525B] sm:text-[17px]">
+            <p className="mt-4 text-[16px] leading-[1.68] text-[#3F3F46] sm:text-[17px]">
               {pillar.lead}
             </p>
 

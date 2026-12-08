@@ -188,7 +188,14 @@ export function StickySubNavBreadcrumbs({
 
   const displayTrailSection = activeSubCategoryLabel ?? currentTrailItem?.label;
 
-  const handleItemActivate = (item: BreadcrumbSubNavItem) => {
+  const handleAnchorActivate = (
+    e: MouseEvent<HTMLAnchorElement>,
+    item: BreadcrumbSubNavItem
+  ) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
     if (item.onSelect) {
       item.onSelect();
       return;
@@ -210,7 +217,7 @@ export function StickySubNavBreadcrumbs({
         {/* Desktop Breadcrumb Hierarchy Trail */}
         <nav
           aria-label="Section breadcrumb position"
-          className="hidden shrink-0 items-center gap-1.5 text-xs text-[#52525B] lg:flex"
+          className="hidden shrink-0 items-center gap-1.5 text-xs text-[#3F3F46] lg:flex"
         >
           <a
             href={PAGE_TO_PATH.home}
@@ -255,16 +262,24 @@ export function StickySubNavBreadcrumbs({
               ? Boolean(item.isActive)
               : Boolean(item.sectionId && item.sectionId === observedSectionId);
 
+            const resolvedHref =
+              item.href ??
+              (item.sectionId
+                ? `${PAGE_TO_PATH[pageId]}#${item.sectionId}`
+                : item.id.startsWith('chapter-')
+                ? `${PAGE_TO_PATH.biography}?chapter=${item.id}`
+                : `${PAGE_TO_PATH[pageId]}#${item.id}`);
+
             return (
-              <button
+              <a
                 key={item.id}
-                type="button"
-                onClick={() => handleItemActivate(item)}
+                href={resolvedHref}
+                onClick={(e) => handleAnchorActivate(e, item)}
                 aria-current={isActive ? 'location' : undefined}
                 className={`relative inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.11em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1319] sm:text-xs ${
                   isActive
                     ? 'text-[#5C1319]'
-                    : 'text-[#52525B] hover:text-[#1A1A1A]'
+                    : 'text-[#3F3F46] hover:text-[#1A1A1A]'
                 }`}
               >
                 <span>{item.label}</span>
@@ -274,7 +289,7 @@ export function StickySubNavBreadcrumbs({
                     className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D99B26]"
                   />
                 )}
-              </button>
+              </a>
             );
           })}
         </nav>

@@ -12,6 +12,19 @@ import {
   parseRouteSelectionFromUrl,
 } from './config/platformConfig';
 
+const PAGE_IMPORTERS: Record<Exclude<PageId, 'home'>, () => Promise<unknown>> = {
+  biography: () => import('./pages/BiographyPage'),
+  work: () => import('./pages/WorkImpactPage'),
+  media: () => import('./pages/SpeechesPressPage'),
+  'kilifi-hub': () => import('./pages/KilifiHubPage'),
+};
+
+export function prefetchRoute(page: PageId): void {
+  if (page !== 'home') {
+    PAGE_IMPORTERS[page]?.().catch(() => {});
+  }
+}
+
 const BiographyPage = lazy(() =>
   import('./pages/BiographyPage').then((m) => ({ default: m.BiographyPage }))
 );
@@ -30,6 +43,27 @@ const RepositoryModal = lazy(() =>
 const DonateReadinessModal = lazy(() =>
   import('./components/DonateReadinessModal').then((m) => ({ default: m.DonateReadinessModal }))
 );
+
+function RouteLoadingSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Loading page content" className="bg-[#FAF9F6]">
+      <div className="border-b border-[#E4E0D8] bg-[#F3EFEA] py-10 sm:py-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="h-3 w-36 bg-[#E4E0D8]" />
+          <div className="mt-4 h-9 w-2/3 max-w-xl bg-[#DDD7CD]" />
+          <div className="mt-3 h-4 w-full max-w-2xl bg-[#E4E0D8]" />
+        </div>
+      </div>
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="h-44 border border-[#E4E0D8] bg-white" />
+          <div className="h-44 border border-[#E4E0D8] bg-white" />
+          <div className="h-44 border border-[#E4E0D8] bg-white" />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function App() {
   const initialRoute =
@@ -249,8 +283,8 @@ export function App() {
       />
 
       <main className="flex-1">
-        <div key={currentPage} className="animate-page-enter">
-          <Suspense fallback={<div className="min-h-[60dvh] bg-[#FAF9F6]" aria-busy="true" />}>
+        <div key={currentPage}>
+          <Suspense fallback={<RouteLoadingSkeleton />}>
             {currentPage === 'home' && <HomePage onNavigate={handleNavigate} />}
 
             {currentPage === 'biography' && (
